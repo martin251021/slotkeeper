@@ -1,5 +1,7 @@
 # Slotkeeper
 
+[![CI](https://github.com/martin251021/slotkeeper/actions/workflows/ci.yml/badge.svg)](https://github.com/martin251021/slotkeeper/actions/workflows/ci.yml)
+
 A scheduling app: an owner sets weekly availability, guests book a time slot on the owner's public page.
 
 > Work in progress. Currently in place: project setup, database schema, migrations and demo data. See [Roadmap](#roadmap).

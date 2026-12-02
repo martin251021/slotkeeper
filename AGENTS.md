@@ -35,5 +35,12 @@ Each app has its own `AGENTS.md` with framework-specific notes — read it befor
 - English for code, comments, UI text and commit messages.
 - Formatting and linting: Biome, configured once in the root `biome.json`. `apps/web` additionally runs ESLint with `eslint-config-next` only for Next.js and React rules. Do not add Prettier or other linters.
 - New environment variables: add them to the app's `.env.example`, and in the API also to `src/config/env.validation.ts`. Never commit `.env` files.
-- Before finishing a change: `pnpm lint`, `pnpm typecheck`, `pnpm test` (and `test:e2e` when database behaviour changed).
+- Before finishing a change: `pnpm lint`, `pnpm typecheck`, `pnpm test` (and `test:e2e` when database behaviour changed). CI (`.github/workflows/ci.yml`) runs the same checks on every pull request.
 - When a project-wide decision is made, record it in this file.
+
+## Git workflow
+
+- Every change goes through its own branch and a pull request into `main`; do not commit to `main` directly.
+- Types: `feat` (new behaviour), `fix` (bug fix), `ref` (refactoring without behaviour change), `ci` (CI workflows), `docs` (documentation only), `chore` (dependencies, configuration, tooling).
+- Branch names: `<type>/<short-kebab-description>`, e.g. `feat/public-booking-page`, `fix/slot-dst-gap`.
+- Commit messages and pull request titles: `<type>: <imperative summary>`, e.g. `feat: add slot calculation`. Keep the first line under about 72 characters.
