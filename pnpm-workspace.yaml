@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  "@scarf/scarf": false
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
+  sharp: false
+  unrs-resolver: false

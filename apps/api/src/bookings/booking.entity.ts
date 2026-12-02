@@ -1,0 +1,69 @@
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Exclusion,
+  Generated,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  type Relation,
+} from 'typeorm';
+import { User } from '../users/user.entity.js';
+
+export const BOOKING_STATUSES = ['confirmed', 'cancelled'] as const;
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+
+/**
+ * A concrete booked time range, stored as absolute instants (timestamptz / UTC).
+ *
+ * `bookings_no_overlap` makes double booking impossible at the database level:
+ * two CONFIRMED bookings of the same user can never have overlapping ranges,
+ * no matter how many requests race each other. Violations raise SQLSTATE 23P01.
+ * The ranges are half-open ('[)'), so 9:00–9:30 and 9:30–10:00 do not overlap.
+ *
+ * The migration is the source of truth for this constraint; the decorator keeps
+ * TypeORM's metadata in sync with it.
+ */
+@Entity('bookings')
+@Check('bookings_time_order', `"starts_at" < "ends_at"`)
+@Check('bookings_status', `"status" IN ('confirmed', 'cancelled')`)
+@Exclusion(
+  'bookings_no_overlap',
+  `USING gist ("user_id" WITH =, tstzrange("starts_at", "ends_at", '[)') WITH &&) WHERE ("status" = 'confirmed')`,
+)
+export class Booking {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ name: 'user_id', type: 'uuid' })
+  userId: string;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id', foreignKeyConstraintName: 'bookings_user_id_fkey' })
+  user: Relation<User>;
+
+  @Column({ name: 'guest_name', type: 'text' })
+  guestName: string;
+
+  @Column({ name: 'guest_email', type: 'text' })
+  guestEmail: string;
+
+  @Column({ name: 'starts_at', type: 'timestamptz' })
+  startsAt: Date;
+
+  @Column({ name: 'ends_at', type: 'timestamptz' })
+  endsAt: Date;
+
+  @Column({ type: 'text', default: 'confirmed' })
+  status: BookingStatus;
+
+  /** Secret sent to the guest so they can cancel without an account. */
+  @Column({ name: 'cancel_token', type: 'uuid', unique: true })
+  @Generated('uuid') // DEFAULT gen_random_uuid()
+  cancelToken: string;
+
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  createdAt: Date;
+}

@@ -1,0 +1,39 @@
+# AGENTS.md — Slotkeeper
+
+Scheduling app: an owner sets weekly availability, guests book a slot on the owner's public page (`/u/:slug`).
+pnpm monorepo: `apps/web` (Next.js 16) and `apps/api` (NestJS 12 + TypeORM 1), PostgreSQL 17 in Docker.
+Each app has its own `AGENTS.md` with framework-specific notes — read it before changing that app.
+
+**Setup, commands and ports are in `README.md`** — read it first. This file only holds the rules that are not written anywhere else. Keep it that way: facts about running the project go to the README, not here.
+
+## Architecture rules
+
+- **The browser never calls the API.** The web app calls it only from the server (Server Components, Server Actions) through `apps/web/src/lib/api.ts`. The API URL is the server-only `API_URL`; never add `NEXT_PUBLIC_API_URL` or a client-side fetch to the API.
+- **Auth (planned):** Clerk handles sign-in in Next.js; the API verifies Clerk's JWT in a guard via JWKS. Owners are upserted into `users` by `auth_provider_id`. Guests never sign in.
+- **Time:** availability rules are wall-clock time in the owner's IANA time zone (`time` + `users.timezone`); bookings are `timestamptz`. The API speaks UTC ISO strings; the web app shows times in the guest's browser time zone. Use Luxon for time-zone math.
+- **Double booking** is prevented by the `bookings_no_overlap` exclusion constraint. Do not add check-then-insert logic for it; let the insert fail. `DatabaseExceptionFilter` maps SQLSTATE `23P01` to `409 Conflict`. Still validate in the API that a requested slot lies within availability — the constraint only prevents overlaps.
+
+## Database and migrations
+
+- Schema changes go through migrations only. `synchronize` and `installExtensions` stay off.
+- Workflow for a schema change:
+  1. Change the entity.
+  2. `pnpm --filter api migration:generate src/database/migrations/<Name>` (Postgres must be running and migrated).
+  3. Review the generated SQL and fix it if needed.
+  4. Register the migration class in the `migrations` array in `apps/api/src/database/database.options.ts` (listed explicitly, not globbed).
+  5. The API applies pending migrations on startup (or `pnpm db:migrate`).
+- Write by hand only what the generator cannot express: extensions, exclusion constraints, data migrations.
+- Entities must match the migrations exactly, so that `pnpm --filter api migration:check` reports no changes: name constraints and foreign keys explicitly (`foreignKeyConstraintName`), and use `@Generated('uuid')` for `gen_random_uuid()` defaults.
+
+## Testing
+
+- Pure logic (e.g. slot calculation): unit tests without a database, next to the code as `*.spec.ts`.
+- Behaviour that depends on the database (constraints, concurrency, queries, migrations, API flows): `apps/api/test/*.e2e-spec.ts` against a real Postgres via Testcontainers. Never mocks or SQLite for these.
+
+## Conventions
+
+- English for code, comments, UI text and commit messages.
+- Formatting and linting: Biome, configured once in the root `biome.json`. `apps/web` additionally runs ESLint with `eslint-config-next` only for Next.js and React rules. Do not add Prettier or other linters.
+- New environment variables: add them to the app's `.env.example`, and in the API also to `src/config/env.validation.ts`. Never commit `.env` files.
+- Before finishing a change: `pnpm lint`, `pnpm typecheck`, `pnpm test` (and `test:e2e` when database behaviour changed).
+- When a project-wide decision is made, record it in this file.

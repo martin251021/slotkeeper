@@ -1,0 +1,74 @@
+# Slotkeeper
+
+A scheduling app: an owner sets weekly availability, guests book a time slot on the owner's public page.
+
+> Work in progress. Currently in place: project setup, database schema, migrations and demo data. See [Roadmap](#roadmap).
+
+## Stack
+
+|            |                                                                      |
+| ---------- | -------------------------------------------------------------------- |
+| `apps/web` | Next.js 16 (App Router, Cache Components), Tailwind CSS              |
+| `apps/api` | NestJS 12 (ESM), TypeORM 1, class-validator, Swagger, pino, Terminus |
+| Database   | PostgreSQL 17 (`btree_gist`, exclusion constraints, `timestamptz`)   |
+| Tooling    | pnpm workspaces, Biome, Vitest, Testcontainers, Docker Compose       |
+
+## Notes
+
+- Overlapping bookings are prevented by a Postgres exclusion constraint (`bookings_no_overlap`) rather than by a check in application code. Tests: [`booking-constraints.e2e-spec.ts`](apps/api/test/booking-constraints.e2e-spec.ts).
+- Availability rules are stored in the owner's local time (`time` + IANA time zone), bookings as `timestamptz`.
+- Schema changes go through migrations only; the API applies pending ones on startup.
+- The web app calls the API from the server only.
+
+## Getting started
+
+Requirements: Node 24, pnpm, Docker (running).
+
+```bash
+pnpm bootstrap   # first run only: install, .env files, Postgres, migrations, demo data
+pnpm dev         # Postgres (if not running) + API + web, with hot reload
+```
+
+- Web: http://localhost:3300
+- API docs (Swagger): http://localhost:4000/docs
+- Health check: http://localhost:4000/health
+
+`pnpm bootstrap` is safe to re-run: it keeps existing `.env` files and resets the demo data.
+
+`pnpm dev` starts things in order: Postgres (waits for its health check), then the API, and the web app only once the API's `/health` responds — so the first page load never sees the API as down. Output from both apps is prefixed `[api]` / `[web]`; Ctrl+C stops both. Postgres keeps running afterwards, so the next start is fast.
+
+### Other commands
+
+| Command                                                               | What it does                                                        |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev:api` / `pnpm dev:web`                                       | Run just one app                                                    |
+| `pnpm db:up` / `pnpm db:down`                                         | Start / stop Postgres (data kept in a Docker volume)                |
+| `pnpm db:migrate`                                                     | Apply pending migrations (the API also does this on startup)        |
+| `pnpm db:seed`                                                        | Reset the demo calendar at `/u/demo`                                |
+| `pnpm --filter api migration:generate src/database/migrations/<Name>` | Generate a migration from entity changes (Postgres must be running) |
+| `pnpm --filter api migration:check`                                   | Verify entities and database schema match                           |
+| `pnpm --filter api migration:revert` / `migration:show`               | Undo the last migration / list applied and pending ones             |
+| `pnpm build` / `pnpm lint` / `pnpm typecheck` / `pnpm test`           | Across all apps                                                     |
+| `pnpm format`                                                         | Format and apply safe lint fixes (Biome)                            |
+
+### Ports and local database
+
+|          |                                                           |
+| -------- | --------------------------------------------------------- |
+| Web      | `3300`                                                    |
+| API      | `4000` (Swagger at `/docs`, OpenAPI JSON at `/docs-json`) |
+| Postgres | `5433` — user, password and database are all `slotkeeper` |
+
+## Tests
+
+```bash
+pnpm --filter api test       # unit tests
+pnpm --filter api test:e2e   # database tests (needs Docker running)
+```
+
+## Roadmap
+
+- [x] Monorepo, schema with exclusion constraint, migrations, demo seed, health check
+- [ ] Public booking page `/u/:slug`: slot calculation (time zones, DST) and booking endpoint
+- [ ] Owner area: sign-in (Clerk, JWT verified in NestJS via JWKS), availability editor, bookings list
+- [ ] Cancel links, rate limiting, daily demo reset, CI, deployment

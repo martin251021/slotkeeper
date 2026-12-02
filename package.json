@@ -1,0 +1,29 @@
+{
+  "name": "slotkeeper",
+  "private": true,
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "dev": "pnpm db:up && concurrently --names api,web --prefix-colors blue,magenta --kill-others \"pnpm dev:api\" \"pnpm dev:web:after-api\"",
+    "dev:web:after-api": "wait-on --timeout 120s --interval 500 http-get://localhost:4000/health && pnpm dev:web",
+    "dev:api": "pnpm --filter api dev",
+    "dev:web": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "lint": "biome check . && pnpm --filter web lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter api migration:run",
+    "db:seed": "pnpm --filter api seed",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "concurrently": "^10.0.7",
+    "wait-on": "^9.5.1"
+  }
+}

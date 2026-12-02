@@ -1,0 +1,33 @@
+import type { DataSourceOptions } from 'typeorm';
+import { AvailabilityRule } from '../availability/availability-rule.entity.js';
+import { Booking } from '../bookings/booking.entity.js';
+import { User } from '../users/user.entity.js';
+import { InitialSchema1764633600000 } from './migrations/1764633600000-InitialSchema.js';
+
+export const entities = [User, AvailabilityRule, Booking];
+
+// Listed explicitly instead of globbed: works the same from src (tests) and dist (runtime).
+export const migrations = [InitialSchema1764633600000];
+
+export interface DatabaseEnv {
+  databaseUrl: string;
+  ssl: boolean;
+}
+
+/** Shared by the Nest app, the TypeORM CLI, the seed script and the tests. */
+export function buildDataSourceOptions({ databaseUrl, ssl }: DatabaseEnv): DataSourceOptions {
+  return {
+    type: 'postgres',
+    url: databaseUrl,
+    ssl: ssl ? { rejectUnauthorized: true } : false,
+    entities,
+    migrations,
+    // Schema changes only ever happen through reviewed migrations —
+    // including extensions, which TypeORM would otherwise install on connect.
+    synchronize: false,
+    installExtensions: false,
+    // UUID defaults use the built-in gen_random_uuid() (Postgres 13+), so the
+    // migration generator compares against what the migrations actually create.
+    uuidExtension: 'pgcrypto',
+  };
+}
