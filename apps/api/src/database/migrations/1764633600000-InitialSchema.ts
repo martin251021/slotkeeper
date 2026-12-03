@@ -1,15 +1,15 @@
-import type { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm'
 
 /**
  * Hand-written: the migration generator cannot create extensions
  * or exclusion constraints.
  */
 export class InitialSchema1764633600000 implements MigrationInterface {
-  name = 'InitialSchema1764633600000';
+  name = 'InitialSchema1764633600000'
 
   async up(queryRunner: QueryRunner): Promise<void> {
     // Lets a GiST index combine a scalar equality (user_id =) with a range overlap (&&).
-    await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS btree_gist`);
+    await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS btree_gist`)
 
     await queryRunner.query(`
       CREATE TABLE users (
@@ -24,7 +24,7 @@ export class InitialSchema1764633600000 implements MigrationInterface {
         CONSTRAINT users_slug_format CHECK (slug ~ '^[a-z0-9-]{3,40}$'),
         CONSTRAINT users_slot_duration CHECK (slot_duration_minutes IN (15, 30, 45, 60))
       )
-    `);
+    `)
 
     await queryRunner.query(`
       CREATE TABLE availability_rules (
@@ -37,7 +37,7 @@ export class InitialSchema1764633600000 implements MigrationInterface {
         CONSTRAINT availability_rules_time_order CHECK (start_time < end_time),
         CONSTRAINT availability_rules_user_weekday_start UNIQUE (user_id, weekday, start_time)
       )
-    `);
+    `)
 
     await queryRunner.query(`
       CREATE TABLE bookings (
@@ -57,13 +57,13 @@ export class InitialSchema1764633600000 implements MigrationInterface {
           tstzrange(starts_at, ends_at, '[)') WITH &&
         ) WHERE (status = 'confirmed')
       )
-    `);
+    `)
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`DROP TABLE bookings`);
-    await queryRunner.query(`DROP TABLE availability_rules`);
-    await queryRunner.query(`DROP TABLE users`);
+    await queryRunner.query(`DROP TABLE bookings`)
+    await queryRunner.query(`DROP TABLE availability_rules`)
+    await queryRunner.query(`DROP TABLE users`)
     // btree_gist is intentionally left installed; other objects may rely on it.
   }
 }

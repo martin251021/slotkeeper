@@ -9,11 +9,11 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   type Relation,
-} from 'typeorm';
-import { User } from '../users/user.entity.js';
+} from 'typeorm'
+import { User } from '../users/user.entity.js'
 
-export const BOOKING_STATUSES = ['confirmed', 'cancelled'] as const;
-export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+export const BOOKING_STATUSES = ['confirmed', 'cancelled'] as const
+export type BookingStatus = (typeof BOOKING_STATUSES)[number]
 
 /**
  * A concrete booked time range, stored as absolute instants (timestamptz / UTC).
@@ -35,35 +35,35 @@ export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 )
 export class Booking {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id: string
 
   @Column({ name: 'user_id', type: 'uuid' })
-  userId: string;
+  userId: string
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id', foreignKeyConstraintName: 'bookings_user_id_fkey' })
-  user: Relation<User>;
+  user: Relation<User>
 
   @Column({ name: 'guest_name', type: 'text' })
-  guestName: string;
+  guestName: string
 
   @Column({ name: 'guest_email', type: 'text' })
-  guestEmail: string;
+  guestEmail: string
 
   @Column({ name: 'starts_at', type: 'timestamptz' })
-  startsAt: Date;
+  startsAt: Date
 
   @Column({ name: 'ends_at', type: 'timestamptz' })
-  endsAt: Date;
+  endsAt: Date
 
   @Column({ type: 'text', default: 'confirmed' })
-  status: BookingStatus;
+  status: BookingStatus
 
   /** Secret sent to the guest so they can cancel without an account. */
   @Column({ name: 'cancel_token', type: 'uuid', unique: true })
   @Generated('uuid') // DEFAULT gen_random_uuid()
-  cancelToken: string;
+  cancelToken: string
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt: Date
 }

@@ -1,14 +1,14 @@
-import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_FILTER } from '@nestjs/core';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { LoggerModule } from 'nestjs-pino';
-import { DatabaseExceptionFilter } from './common/filters/database-exception.filter.js';
-import { type EnvironmentVariables, validateEnv } from './config/env.validation.js';
-import { buildDataSourceOptions } from './database/database.options.js';
-import { HealthModule } from './health/health.module.js';
+import { Module } from '@nestjs/common'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+import { APP_FILTER } from '@nestjs/core'
+import { TypeOrmModule } from '@nestjs/typeorm'
+import { LoggerModule } from 'nestjs-pino'
+import { DatabaseExceptionFilter } from './common/filters/database-exception.filter.js'
+import { type EnvironmentVariables, validateEnv } from './config/env.validation.js'
+import { buildDataSourceOptions } from './database/database.options.js'
+import { HealthModule } from './health/health.module.js'
 
-type Config = ConfigService<EnvironmentVariables, true>;
+type Config = ConfigService<EnvironmentVariables, true>
 
 @Module({
   imports: [
