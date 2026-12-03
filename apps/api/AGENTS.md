@@ -11,9 +11,9 @@ Project-wide rules are in the root `AGENTS.md`. This file covers the NestJS app 
 
 ## Layout
 
-- `src/main.ts` — bootstrap: pino logger, validation pipe, Swagger at `/docs` (JSON at `/docs-json`), listens on `PORT`.
-- `src/app.module.ts` — root module: config (validated by `src/config/env.validation.ts`), logger, TypeORM, feature modules, global `DatabaseExceptionFilter`.
-- `src/<feature>/` — entities, services and controllers per feature (`users`, `availability`, `bookings`, `health`).
+- `src/main.ts` — bootstrap: pino logger, Swagger at `/docs` (JSON at `/docs-json`), listens on `PORT`.
+- `src/app.module.ts` — root module: config (validated by `src/config/env.validation.ts`), logger, TypeORM, feature modules, global `ValidationPipe` and `DatabaseExceptionFilter` (registered here, not in `main.ts`, so e2e tests that import `AppModule` get them too).
+- `src/<feature>/` — entities, services and controllers per feature (`users`, `availability`, `bookings`, `public-booking`, `health`).
 - `src/database/` — `database.options.ts` (shared DataSource options, entity and migration lists), `data-source.ts` (for the TypeORM CLI), `migrations/`, `seed.ts`.
 - `src/demo/demo-data.ts` — idempotent reset of the demo calendar (used by the seed).
 
