@@ -25,6 +25,15 @@ export function SlotPicker({ slug, slots, durationMinutes }: Props) {
 
   if (!isClient) return <div className="h-64 animate-pulse rounded-xl bg-muted" />
 
+  // Checked first: after a booking the slot leaves the list, but its confirmation must stay.
+  if (startsAt) {
+    const slot = slots.find((s) => s.startsAt === startsAt) ?? {
+      startsAt,
+      endsAt: new Date(Date.parse(startsAt) + durationMinutes * 60_000).toISOString(),
+    }
+    return <BookingForm slug={slug} slot={slot} onBack={() => setStartsAt(null)} />
+  }
+
   if (slots.length === 0) {
     return (
       <Card>
@@ -35,20 +44,9 @@ export function SlotPicker({ slug, slots, durationMinutes }: Props) {
     )
   }
 
-  const byDay = Map.groupBy(slots, (slot) => dayKey(slot.startsAt))
+  const byDay = groupByDay(slots)
   const selectedDay = day && byDay.has(day) ? day : byDay.keys().next().value
-  const selectedSlot = slots.find((slot) => slot.startsAt === startsAt)
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-
-  if (startsAt) {
-    return (
-      <BookingForm
-        slug={slug}
-        slot={selectedSlot ?? { startsAt, endsAt: startsAt }}
-        onBack={() => setStartsAt(null)}
-      />
-    )
-  }
 
   return (
     <section className="flex flex-col gap-6" aria-label="Choose a time">
@@ -90,6 +88,18 @@ export function SlotPicker({ slug, slots, durationMinutes }: Props) {
       </p>
     </section>
   )
+}
+
+/** Slots by local day, in order. (Not `Map.groupBy`: it is missing in Safari before 17.4.) */
+function groupByDay(slots: Slot[]): Map<string, Slot[]> {
+  const byDay = new Map<string, Slot[]>()
+  for (const slot of slots) {
+    const key = dayKey(slot.startsAt)
+    const list = byDay.get(key)
+    if (list) list.push(slot)
+    else byDay.set(key, [slot])
+  }
+  return byDay
 }
 
 function noop() {

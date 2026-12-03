@@ -75,7 +75,7 @@ export function BookingForm({ slug, slot, onBack }: Props) {
               autoComplete="email"
             />
           </div>
-          {state.status === 'invalid' && (
+          {state.status === 'error' && (
             <p role="alert" className="text-sm text-destructive">
               {state.message}
             </p>

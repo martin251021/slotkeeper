@@ -2,7 +2,9 @@
 
 /** Local calendar date of an instant, as YYYY-MM-DD. */
 export function dayKey(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-CA')
+  const date = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
 /** "Mon 8" for a YYYY-MM-DD key. */
