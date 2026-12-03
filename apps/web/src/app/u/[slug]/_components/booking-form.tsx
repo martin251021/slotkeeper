@@ -1,0 +1,95 @@
+'use client'
+
+import { useActionState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import type { Slot } from '@/lib/api'
+import { type BookingState, bookSlot } from '../actions'
+import { formatRange } from './format'
+
+type Props = { slug: string; slot: Slot; onBack: () => void }
+
+export function BookingForm({ slug, slot, onBack }: Props) {
+  const [state, formAction, pending] = useActionState<BookingState, FormData>(
+    bookSlot.bind(null, slug),
+    { status: 'idle' },
+  )
+
+  if (state.status === 'booked') {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>You are booked</CardTitle>
+          <CardDescription>
+            {formatRange(state.booking.startsAt, state.booking.endsAt)}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button variant="outline" onClick={onBack}>
+            Book another time
+          </Button>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (state.status === 'taken') {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>This time was just taken</CardTitle>
+          <CardDescription>
+            Someone booked it a moment ago. Please pick another time.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button onClick={onBack}>Choose another time</Button>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Your details</CardTitle>
+        <CardDescription>{formatRange(slot.startsAt, slot.endsAt)}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form action={formAction} className="flex flex-col gap-4">
+          <input type="hidden" name="startsAt" value={slot.startsAt} />
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="guestName">Name</Label>
+            <Input id="guestName" name="guestName" required maxLength={100} autoComplete="name" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="guestEmail">Email</Label>
+            <Input
+              id="guestEmail"
+              name="guestEmail"
+              type="email"
+              required
+              maxLength={254}
+              autoComplete="email"
+            />
+          </div>
+          {state.status === 'invalid' && (
+            <p role="alert" className="text-sm text-destructive">
+              {state.message}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <Button type="submit" disabled={pending}>
+              {pending ? 'Booking…' : 'Book'}
+            </Button>
+            <Button type="button" variant="ghost" onClick={onBack} disabled={pending}>
+              Back
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  )
+}

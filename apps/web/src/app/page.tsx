@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Suspense } from 'react'
 import { getApiHealth } from '@/lib/api'
 
@@ -18,6 +19,9 @@ export default function Home() {
       <p className="text-lg text-zinc-600 dark:text-zinc-400">
         Share your availability, let people book a slot — and never get double-booked.
       </p>
+      <Link href="/u/demo" className="text-sm font-medium underline underline-offset-4">
+        Try the demo calendar
+      </Link>
       <p className="text-sm text-zinc-500">
         <Suspense fallback={<span>Checking API…</span>}>
           <ApiStatus />

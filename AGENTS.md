@@ -8,6 +8,7 @@ Each app has its own `AGENTS.md` with framework-specific notes — read it befor
 
 ## Architecture rules
 
+- **API types are generated, not written.** After changing an endpoint or DTO, run `pnpm api:types` and commit the updated `apps/api/openapi.json` and `apps/web/src/lib/api-schema.d.ts`; CI fails when they are out of date.
 - **The browser never calls the API.** The web app calls it only from the server (Server Components, Server Actions) through `apps/web/src/lib/api.ts`. The API URL is the server-only `API_URL`; never add `NEXT_PUBLIC_API_URL` or a client-side fetch to the API.
 - **Auth (planned):** Clerk handles sign-in in Next.js; the API verifies Clerk's JWT in a guard via JWKS. Owners are upserted into `users` by `auth_provider_id`. Guests never sign in.
 - **Time:** availability rules are wall-clock time in the owner's IANA time zone (`time` + `users.timezone`); bookings are `timestamptz`. The API speaks UTC ISO strings; the web app shows times in the guest's browser time zone. Use Luxon for time-zone math.
@@ -34,6 +35,7 @@ Each app has its own `AGENTS.md` with framework-specific notes — read it befor
 
 - English for code, comments, UI text and commit messages.
 - Formatting and linting: Biome, configured once in the root `biome.json`. `apps/web` additionally runs ESLint with `eslint-config-next` only for Next.js and React rules. Do not add Prettier or other linters.
+- Tailwind classes in `apps/web`: when a `className` does not fit on one line, split it with `cn()` into several strings grouped by concern (layout, spacing, colours, states), one string per line. A combination that repeats belongs in a component or a `cva` variant, not in `@apply`.
 - New environment variables: add them to the app's `.env.example`, and in the API also to `src/config/env.validation.ts`. Never commit `.env` files.
 - Before finishing a change: `pnpm lint`, `pnpm typecheck`, `pnpm test` (and `test:e2e` when database behaviour changed). CI (`.github/workflows/ci.yml`) runs the same checks on every pull request.
 - When a project-wide decision is made, record it in this file.
