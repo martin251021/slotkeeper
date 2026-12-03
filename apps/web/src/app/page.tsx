@@ -1,14 +1,14 @@
-import { Suspense } from 'react';
-import { getApiHealth } from '@/lib/api';
+import { Suspense } from 'react'
+import { getApiHealth } from '@/lib/api'
 
 async function ApiStatus() {
-  const { ok } = await getApiHealth();
+  const { ok } = await getApiHealth()
   return (
     <span className="inline-flex items-center gap-2">
       <span className={`size-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-red-500'}`} />
       API {ok ? 'online' : 'unreachable'}
     </span>
-  );
+  )
 }
 
 export default function Home() {
@@ -24,5 +24,5 @@ export default function Home() {
         </Suspense>
       </p>
     </main>
-  );
+  )
 }

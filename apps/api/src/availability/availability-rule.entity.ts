@@ -7,8 +7,8 @@ import {
   PrimaryGeneratedColumn,
   type Relation,
   Unique,
-} from 'typeorm';
-import { User } from '../users/user.entity.js';
+} from 'typeorm'
+import { User } from '../users/user.entity.js'
 
 /**
  * Weekly recurring availability, in the owner's LOCAL time (users.timezone).
@@ -20,23 +20,23 @@ import { User } from '../users/user.entity.js';
 @Unique('availability_rules_user_weekday_start', ['userId', 'weekday', 'startTime'])
 export class AvailabilityRule {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id: string
 
   @Column({ name: 'user_id', type: 'uuid' })
-  userId: string;
+  userId: string
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id', foreignKeyConstraintName: 'availability_rules_user_id_fkey' })
-  user: Relation<User>;
+  user: Relation<User>
 
   /** ISO weekday: 1 = Monday … 7 = Sunday (matches Luxon's DateTime#weekday). */
   @Column({ type: 'smallint' })
-  weekday: number;
+  weekday: number
 
   /** "HH:MM:SS" — Postgres `time` comes back as a string. */
   @Column({ name: 'start_time', type: 'time' })
-  startTime: string;
+  startTime: string
 
   @Column({ name: 'end_time', type: 'time' })
-  endTime: string;
+  endTime: string
 }

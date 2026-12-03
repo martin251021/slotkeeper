@@ -1,25 +1,25 @@
-import { plainToInstance, Transform } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsString, Max, Min, validateSync } from 'class-validator';
+import { plainToInstance, Transform } from 'class-transformer'
+import { IsBoolean, IsIn, IsInt, IsString, Max, Min, validateSync } from 'class-validator'
 
 export class EnvironmentVariables {
   @IsIn(['development', 'production', 'test'])
-  NODE_ENV: 'development' | 'production' | 'test' = 'development';
+  NODE_ENV: 'development' | 'production' | 'test' = 'development'
 
   @Transform(({ value }) => Number(value))
   @IsInt()
   @Min(1)
   @Max(65535)
-  PORT = 4000;
+  PORT = 4000
 
   @IsString()
-  DATABASE_URL!: string;
+  DATABASE_URL!: string
 
   @Transform(({ value }) => value === true || value === 'true')
   @IsBoolean()
-  DB_SSL = false;
+  DB_SSL = false
 
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
-  LOG_LEVEL = 'info';
+  LOG_LEVEL = 'info'
 }
 
 /**
@@ -29,15 +29,15 @@ export class EnvironmentVariables {
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {
   const validated = plainToInstance(EnvironmentVariables, config, {
     exposeDefaultValues: true,
-  });
-  const errors = validateSync(validated, { skipMissingProperties: false });
+  })
+  const errors = validateSync(validated, { skipMissingProperties: false })
 
   if (errors.length > 0) {
     const details = errors
       .map((e) => `  - ${e.property}: ${Object.values(e.constraints ?? {}).join(', ')}`)
-      .join('\n');
-    throw new Error(`Invalid environment configuration:\n${details}`);
+      .join('\n')
+    throw new Error(`Invalid environment configuration:\n${details}`)
   }
 
-  return validated;
+  return validated
 }
