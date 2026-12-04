@@ -3,8 +3,11 @@ import { generateKeyPairSync, sign } from 'node:crypto'
 export const INTERNAL_KEY = 'e2e-internal-key-of-at-least-32-chars'
 export const WEB_ORIGIN = 'http://localhost:3300'
 
-/** Stands in for Clerk's signing key: tokens signed here verify against TEST_JWT_PUBLIC_KEY. */
-const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+/**
+ * Stands in for Clerk's signing key (3072-bit RSA, like real Clerk instances): tokens signed
+ * here verify against TEST_JWT_PUBLIC_KEY.
+ */
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 3072 })
 const TEST_JWT_PUBLIC_KEY = publicKey.export({ type: 'spki', format: 'pem' }).toString()
 
 /**
@@ -43,11 +46,11 @@ export function ownerToken(claims: Record<string, unknown> = {}, key = privateKe
       ...claims,
     }).filter(([, value]) => value !== undefined),
   )
-  // cat: the header mark of Clerk session tokens; the SDK rejects tokens without it.
+  // cat marks Clerk session tokens; kept so the tokens look like the real ones.
   const header = { alg: 'RS256', typ: 'JWT', kid: 'ins_test', cat: 'cl_B7d4PD111AAA' }
   const unsigned = `${base64url(header)}.${base64url(payload)}`
   return `${unsigned}.${sign('sha256', Buffer.from(unsigned), key).toString('base64url')}`
 }
 
 /** A key Clerk never used: tokens signed with it must be rejected. */
-export const foreignKey = () => generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
+export const foreignKey = () => generateKeyPairSync('rsa', { modulusLength: 3072 }).privateKey

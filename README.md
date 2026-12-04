@@ -4,9 +4,9 @@
 
 A scheduling app: an owner sets weekly availability, guests book a time slot on the owner's public page.
 
-**Live demo:** [slotkeeper.vercel.app/u/demo](https://slotkeeper.vercel.app/u/demo) — the API sleeps when idle, so the first load can take about a minute. The demo resets each time the API wakes up, so bookings made there do not stay long.
+**Live demo:** [slotkeeper.dev/u/demo](https://slotkeeper.dev/u/demo) — the API sleeps when idle, so the first load can take about a minute. The demo resets each time the API wakes up, so bookings made there do not stay long.
 
-> Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data. See [Roadmap](#roadmap).
+> Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data, and owner sign-in with onboarding. See [Roadmap](#roadmap).
 
 ## Stack
 
@@ -15,6 +15,7 @@ A scheduling app: an owner sets weekly availability, guests book a time slot on 
 | `apps/web` | Next.js 16 (App Router, Cache Components), Tailwind CSS              |
 | `apps/api` | NestJS 12 (ESM), TypeORM 1, class-validator, Swagger, pino, Terminus |
 | Database   | PostgreSQL 17 (`btree_gist`, exclusion constraints, `timestamptz`)   |
+| Sign-in    | Clerk (owners only; the API verifies session tokens itself)          |
 | Tooling    | pnpm workspaces, Biome, Vitest, Testcontainers, Docker Compose       |
 
 ## Notes
@@ -41,6 +42,15 @@ pnpm dev         # Postgres (if not running) + API + web, with hot reload
 `pnpm bootstrap` is safe to re-run: it keeps existing `.env` files and resets the demo data.
 
 `pnpm dev` starts things in order: Postgres (waits for its health check), then the API, and the web app only once the API's `/health` responds — so the first page load never sees the API as down. Output from both apps is prefixed `[api]` / `[web]`; Ctrl+C stops both. Postgres keeps running afterwards, so the next start is fast.
+
+### Owner sign-in (optional)
+
+Owners sign in with [Clerk](https://clerk.com). Without Clerk keys everything else runs, and the sign-in link is hidden. To try the owner side locally:
+
+1. Create an application in the Clerk dashboard (free) with Email (verification code), Google and GitHub.
+2. **Sessions → Customize session token**: add the claim `{ "email": "{{user.primary_email_address}}" }`.
+3. **API keys**: put the publishable and secret key into `apps/web/.env.local`, and the **PEM public key** into `apps/api/.env` as `CLERK_JWT_KEY` (in double quotes, line breaks kept). The `.env.example` files list the variables.
+4. Restart `pnpm dev` and open http://localhost:3300/dashboard.
 
 ### Other commands
 
@@ -80,7 +90,9 @@ Web on Vercel, API on Render, Postgres on Neon, all in Frankfurt. Every merge in
 
 - [x] Monorepo, schema with exclusion constraint, migrations, demo seed, health check
 - [x] Public booking page `/u/:slug`: slot calculation (time zones, DST) and booking endpoint
-- [ ] Owner area: sign-in (Clerk, JWT verified in NestJS via JWKS), availability editor, bookings list
+- [x] Owner sign-in (Clerk, session token verified in NestJS) and onboarding
+- [ ] Owner availability editor
+- [ ] Owner bookings list
 - [x] CI and deployment (Vercel, Render, Neon)
 - [x] Rate limiting and demo reset
 - [ ] Cancel links

@@ -1,7 +1,7 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import { api, apiError, type BookingCreated, guestHeaders } from '@/lib/api'
+import { api, apiError, apiErrorMessage, type BookingCreated, guestHeaders } from '@/lib/api'
 
 export type GuestValues = { guestName: string; guestEmail: string }
 
@@ -53,15 +53,12 @@ export async function bookSlot(
     return { status: 'error', message: TOO_MANY, values }
   }
   if (response.status === 400) {
-    return { status: 'error', message: errorMessage(error), values }
+    return {
+      status: 'error',
+      message: apiErrorMessage(error, 'Please check the form and try again.'),
+      values,
+    }
   }
-  console.error(apiError('Booking', response.status).message, error)
+  console.error(apiError('Booking', response.status, error).message)
   return { status: 'error', message: TRY_AGAIN, values }
-}
-
-/** Nest returns `message` as a string or, for validation errors, a list of strings. */
-function errorMessage(error: unknown): string {
-  const message = (error as { message?: unknown } | undefined)?.message
-  if (Array.isArray(message)) return message.join('. ')
-  return typeof message === 'string' ? message : 'Please check the form and try again.'
 }

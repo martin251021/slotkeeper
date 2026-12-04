@@ -14,11 +14,11 @@ export async function getPublicProfile(slug: string): Promise<PublicProfile | nu
   'use cache'
   cacheLife('minutes')
 
-  const { data, response } = await api.GET('/public/users/{slug}', {
+  const { data, error, response } = await api.GET('/public/users/{slug}', {
     params: { path: { slug } },
   })
   if (response.status === 404) return null
-  if (!data) throw apiError('Loading the profile', response.status)
+  if (!data) throw apiError('Loading the profile', response.status, error)
   return data
 }
 
@@ -32,7 +32,7 @@ export async function getUpcomingSlots(slug: string): Promise<UpcomingSlots> {
   await connection() // read the current time per request, not at build time
   const now = Date.now()
 
-  const { data, response } = await api.GET('/public/users/{slug}/slots', {
+  const { data, error, response } = await api.GET('/public/users/{slug}/slots', {
     headers: await guestHeaders(),
     params: {
       path: { slug },
@@ -45,6 +45,6 @@ export async function getUpcomingSlots(slug: string): Promise<UpcomingSlots> {
   })
   if (response.status === 404) return { status: 'not-found' }
   if (response.status === 429) return { status: 'rate-limited' }
-  if (!data) throw apiError('Loading slots', response.status)
+  if (!data) throw apiError('Loading slots', response.status, error)
   return { status: 'ok', slots: data }
 }

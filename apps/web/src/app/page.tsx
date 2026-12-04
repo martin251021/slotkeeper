@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { getApiHealth } from '@/lib/api'
+import { signInEnabled } from '@/lib/clerk'
 
 async function ApiStatus() {
   const { ok } = await getApiHealth()
@@ -19,9 +20,17 @@ export default function Home() {
       <p className="text-lg text-zinc-600 dark:text-zinc-400">
         Share your availability, let people book a slot — and never get double-booked.
       </p>
-      <Link href="/u/demo" className="text-sm font-medium underline underline-offset-4">
-        Try the demo calendar
-      </Link>
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+        <Link href="/u/demo" className="underline underline-offset-4">
+          Try the demo calendar
+        </Link>
+        {/* The dashboard sends signed-out visitors to sign-in first. */}
+        {signInEnabled && (
+          <Link href="/dashboard" className="underline underline-offset-4">
+            Create your own booking page
+          </Link>
+        )}
+      </div>
       <p className="text-sm text-zinc-500">
         <Suspense fallback={<span>Checking API…</span>}>
           <ApiStatus />
