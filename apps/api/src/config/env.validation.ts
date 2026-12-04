@@ -1,14 +1,22 @@
 import { plainToInstance, Transform } from 'class-transformer'
 import {
+  ArrayNotEmpty,
+  Contains,
   IsBoolean,
   IsIn,
   IsInt,
+  IsOptional,
   IsString,
+  Matches,
   Max,
   Min,
   MinLength,
+  ValidateIf,
   validateSync,
 } from 'class-validator'
+
+/** scheme://host[:port], nothing after it. */
+const ORIGIN = /^https?:\/\/[^/\s]+$/
 
 export class EnvironmentVariables {
   @IsIn(['development', 'production', 'test'])
@@ -31,6 +39,37 @@ export class EnvironmentVariables {
   @IsString()
   @MinLength(32)
   INTERNAL_API_KEY!: string
+
+  /**
+   * Clerk's JWT public key (PEM): verifies owner session tokens without calling Clerk.
+   * Optional so the public pages run without a Clerk account; owner sign-in is then off.
+   */
+  @Transform(({ value }) => (value === '' ? undefined : value))
+  @IsOptional()
+  @IsString()
+  @Contains('BEGIN PUBLIC KEY')
+  CLERK_JWT_KEY?: string
+
+  /**
+   * Web origins whose owner tokens are accepted (the token's azp claim), comma-separated.
+   * Exact origins: Clerk compares them as strings, so no path and no trailing slash.
+   */
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? value
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean)
+      : value,
+  )
+  @ValidateIf((env: EnvironmentVariables) => env.CLERK_JWT_KEY !== undefined)
+  @ArrayNotEmpty({ message: 'CLERK_AUTHORIZED_PARTIES is required when CLERK_JWT_KEY is set' })
+  @Matches(ORIGIN, {
+    each: true,
+    message:
+      'CLERK_AUTHORIZED_PARTIES must be origins like https://example.com (no path or trailing slash)',
+  })
+  CLERK_AUTHORIZED_PARTIES: string[] = []
 
   /** Reset the demo calendar (/u/demo) every time the API starts; on in production. */
   @Transform(({ value }) => value === true || value === 'true')

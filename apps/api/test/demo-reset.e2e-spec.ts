@@ -7,6 +7,7 @@ import { AvailabilityRule } from '../src/availability/availability-rule.entity.j
 import { Booking } from '../src/bookings/booking.entity.js'
 import { buildDataSourceOptions } from '../src/database/database.options.js'
 import { resetDemoData } from '../src/demo/demo-data.js'
+import { setTestEnv } from './support/test-env.js'
 
 /** Starting the app with DEMO_RESET_ON_START=true puts the demo calendar back into its seeded state. */
 describe('demo reset on startup', () => {
@@ -42,11 +43,7 @@ describe('demo reset on startup', () => {
     })
     await dataSource.getRepository(AvailabilityRule).delete({ userId: demo.id, weekday: 1 })
 
-    // ConfigModule reads the environment when AppModule is imported, so import it afterwards.
-    process.env.DATABASE_URL = container.getConnectionUri()
-    process.env.INTERNAL_API_KEY = 'e2e-internal-key-of-at-least-32-chars'
-    process.env.LOG_LEVEL = 'silent'
-    process.env.DEMO_RESET_ON_START = 'true'
+    setTestEnv(container.getConnectionUri(), { DEMO_RESET_ON_START: 'true' })
     const { AppModule } = await import('../src/app.module.js')
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile()
     app = moduleRef.createNestApplication()
