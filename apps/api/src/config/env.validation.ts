@@ -1,5 +1,14 @@
 import { plainToInstance, Transform } from 'class-transformer'
-import { IsBoolean, IsIn, IsInt, IsString, Max, Min, validateSync } from 'class-validator'
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsString,
+  Max,
+  Min,
+  MinLength,
+  validateSync,
+} from 'class-validator'
 
 export class EnvironmentVariables {
   @IsIn(['development', 'production', 'test'])
@@ -17,6 +26,11 @@ export class EnvironmentVariables {
   @Transform(({ value }) => value === true || value === 'true')
   @IsBoolean()
   DB_SSL = false
+
+  /** Shared secret the web server sends with every call; see common/internal-api. */
+  @IsString()
+  @MinLength(32)
+  INTERNAL_API_KEY!: string
 
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL = 'info'

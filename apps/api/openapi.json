@@ -107,10 +107,21 @@
               }
             }
           },
+          "401": {
+            "description": "Missing or invalid internal API key."
+          },
           "404": {
             "description": "No owner with this slug."
+          },
+          "429": {
+            "description": "Too many requests for this guest."
           }
         },
+        "security": [
+          {
+            "internal-key": []
+          }
+        ],
         "tags": ["public"]
       }
     },
@@ -166,10 +177,21 @@
           "400": {
             "description": "Invalid or too long range."
           },
+          "401": {
+            "description": "Missing or invalid internal API key."
+          },
           "404": {
             "description": "No owner with this slug."
+          },
+          "429": {
+            "description": "Too many requests for this guest."
           }
         },
+        "security": [
+          {
+            "internal-key": []
+          }
+        ],
         "tags": ["public"]
       }
     },
@@ -210,13 +232,24 @@
           "400": {
             "description": "Invalid input, or the time is not an available slot."
           },
+          "401": {
+            "description": "Missing or invalid internal API key."
+          },
           "404": {
             "description": "No owner with this slug."
           },
           "409": {
             "description": "The slot has just been booked by someone else."
+          },
+          "429": {
+            "description": "Too many requests for this guest."
           }
         },
+        "security": [
+          {
+            "internal-key": []
+          }
+        ],
         "tags": ["public"]
       }
     }
@@ -235,6 +268,11 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "type": "http"
+      },
+      "internal-key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-internal-key"
       }
     },
     "schemas": {

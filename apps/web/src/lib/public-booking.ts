@@ -1,12 +1,15 @@
 import 'server-only'
 import { cacheLife } from 'next/cache'
 import { connection } from 'next/server'
-import { api, type PublicProfile, type Slot } from './api'
+import { api, apiError, guestHeaders, type PublicProfile, type Slot } from './api'
 
 /** How far ahead the booking page lists slots; matches the API's default horizon. */
 const LISTED_DAYS = 14
 
-/** The owner's public profile, or null for an unknown slug. Rarely changes, so it is cached. */
+/**
+ * The owner's public profile, or null for an unknown slug. Rarely changes, so it is cached.
+ * Cached results are shared by all guests, so this call carries no guest IP.
+ */
 export async function getPublicProfile(slug: string): Promise<PublicProfile | null> {
   'use cache'
   cacheLife('minutes')
@@ -15,16 +18,22 @@ export async function getPublicProfile(slug: string): Promise<PublicProfile | nu
     params: { path: { slug } },
   })
   if (response.status === 404) return null
-  if (!data) throw new Error(`Loading the profile failed with ${response.status}`)
+  if (!data) throw apiError('Loading the profile', response.status)
   return data
 }
 
-/** Free slots from now until the end of the booking horizon, or null for an unknown slug. Always fresh. */
-export async function getUpcomingSlots(slug: string): Promise<Slot[] | null> {
+export type UpcomingSlots =
+  | { status: 'ok'; slots: Slot[] }
+  | { status: 'not-found' }
+  | { status: 'rate-limited' }
+
+/** Free slots from now until the end of the booking horizon. Always fresh. */
+export async function getUpcomingSlots(slug: string): Promise<UpcomingSlots> {
   await connection() // read the current time per request, not at build time
   const now = Date.now()
 
   const { data, response } = await api.GET('/public/users/{slug}/slots', {
+    headers: await guestHeaders(),
     params: {
       path: { slug },
       query: {
@@ -34,7 +43,8 @@ export async function getUpcomingSlots(slug: string): Promise<Slot[] | null> {
       },
     },
   })
-  if (response.status === 404) return null
-  if (!data) throw new Error(`Loading slots failed with ${response.status}`)
-  return data
+  if (response.status === 404) return { status: 'not-found' }
+  if (response.status === 429) return { status: 'rate-limited' }
+  if (!data) throw apiError('Loading slots', response.status)
+  return { status: 'ok', slots: data }
 }

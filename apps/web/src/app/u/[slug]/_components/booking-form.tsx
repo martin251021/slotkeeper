@@ -51,6 +51,9 @@ export function BookingForm({ slug, slot, onBack }: Props) {
     )
   }
 
+  // React resets the form after each submit; these defaults refill it after an error.
+  const previous = state.status === 'error' ? state.values : undefined
+
   return (
     <Card>
       <CardHeader>
@@ -62,7 +65,14 @@ export function BookingForm({ slug, slot, onBack }: Props) {
           <input type="hidden" name="startsAt" value={slot.startsAt} />
           <div className="flex flex-col gap-2">
             <Label htmlFor="guestName">Name</Label>
-            <Input id="guestName" name="guestName" required maxLength={100} autoComplete="name" />
+            <Input
+              id="guestName"
+              name="guestName"
+              required
+              maxLength={100}
+              autoComplete="name"
+              defaultValue={previous?.guestName}
+            />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="guestEmail">Email</Label>
@@ -73,6 +83,7 @@ export function BookingForm({ slug, slot, onBack }: Props) {
               required
               maxLength={254}
               autoComplete="email"
+              defaultValue={previous?.guestEmail}
             />
           </div>
           {state.status === 'error' && (
