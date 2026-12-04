@@ -32,6 +32,11 @@ export class EnvironmentVariables {
   @MinLength(32)
   INTERNAL_API_KEY!: string
 
+  /** Reset the demo calendar (/u/demo) every time the API starts; on in production. */
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  DEMO_RESET_ON_START = false
+
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL = 'info'
 }

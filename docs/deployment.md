@@ -23,6 +23,7 @@ The API accepts only requests with the shared `INTERNAL_API_KEY` (except `/healt
 - Render's `buildFilter` skips API deploys for web-only changes.
 - Vercel builds a preview for every branch. Previews are behind Vercel login and use the **production** API and database: bookings made there are real, and API changes from the branch are not in the preview.
 - Render's free plan stops the API after 15 minutes without traffic; the first request after that takes about a minute. Neon suspends the database too but resumes in about a second.
+- `DEMO_RESET_ON_START=true` (set in `render.yaml`) resets the demo calendar `/u/demo` on every start, so each wake-up gives a clean demo with sample bookings on the coming days. Bookings made on the demo last until the API next sleeps.
 
 ## First-time setup
 

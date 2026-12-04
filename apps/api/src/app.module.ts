@@ -13,6 +13,7 @@ import {
 } from './common/internal-api/internal-api.js'
 import { type EnvironmentVariables, validateEnv } from './config/env.validation.js'
 import { buildDataSourceOptions } from './database/database.options.js'
+import { DemoModule } from './demo/demo.module.js'
 import { HealthModule } from './health/health.module.js'
 import { PublicBookingModule } from './public-booking/public-booking.module.js'
 
@@ -65,6 +66,7 @@ type Config = ConfigService<EnvironmentVariables, true>
 
     HealthModule,
     PublicBookingModule,
+    DemoModule,
   ],
   providers: [
     // Guards run in this order: first the internal key, then the rate limit.
