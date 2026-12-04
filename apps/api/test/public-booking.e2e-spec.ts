@@ -8,9 +8,9 @@ import { DataSource } from 'typeorm'
 import { AvailabilityRule } from '../src/availability/availability-rule.entity.js'
 import { CLIENT_IP_HEADER, INTERNAL_KEY_HEADER } from '../src/common/internal-api/internal-api.js'
 import { User } from '../src/users/user.entity.js'
+import { INTERNAL_KEY, setTestEnv } from './support/test-env.js'
 
 const ZONE = 'Europe/Bratislava'
-const INTERNAL_KEY = 'e2e-internal-key-of-at-least-32-chars'
 
 /** The whole public booking flow over HTTP, against the real app and a real Postgres. */
 describe('public booking API', () => {
@@ -44,10 +44,7 @@ describe('public booking API', () => {
 
   beforeAll(async () => {
     container = await new PostgreSqlContainer('postgres:17-alpine').start()
-    // ConfigModule reads the environment when AppModule is imported, so import it afterwards.
-    process.env.DATABASE_URL = container.getConnectionUri()
-    process.env.LOG_LEVEL = 'silent'
-    process.env.INTERNAL_API_KEY = INTERNAL_KEY
+    setTestEnv(container.getConnectionUri())
     const { AppModule } = await import('../src/app.module.js')
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile()

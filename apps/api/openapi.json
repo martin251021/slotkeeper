@@ -252,6 +252,85 @@
         ],
         "tags": ["public"]
       }
+    },
+    "/me": {
+      "get": {
+        "operationId": "MeController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerProfileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid internal key or session token."
+          },
+          "404": {
+            "description": "Signed in, but onboarding is not finished yet."
+          },
+          "503": {
+            "description": "Owner sign-in is not configured on this server."
+          }
+        },
+        "security": [
+          {
+            "internal-key": [],
+            "bearer": []
+          }
+        ],
+        "tags": ["owner"]
+      },
+      "put": {
+        "operationId": "MeController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOwnerProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerProfileDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input."
+          },
+          "401": {
+            "description": "Missing or invalid internal key or session token."
+          },
+          "409": {
+            "description": "The slug or the email is used by another owner."
+          },
+          "503": {
+            "description": "Owner sign-in is not configured on this server."
+          }
+        },
+        "security": [
+          {
+            "internal-key": [],
+            "bearer": []
+          }
+        ],
+        "tags": ["owner"]
+      }
     }
   },
   "info": {
@@ -449,6 +528,62 @@
           }
         },
         "required": ["startsAt", "endsAt", "id", "cancelToken"]
+      },
+      "OwnerProfileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Demo Owner"
+          },
+          "slug": {
+            "type": "string",
+            "example": "demo"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Europe/Bratislava",
+            "description": "Owner's IANA time zone."
+          },
+          "slotDurationMinutes": {
+            "type": "number",
+            "enum": [15, 30, 45, 60],
+            "example": 30
+          },
+          "email": {
+            "type": "string",
+            "example": "jana@example.com"
+          }
+        },
+        "required": ["name", "slug", "timezone", "slotDurationMinutes", "email"]
+      },
+      "SaveOwnerProfileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Jana Nováková",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "slug": {
+            "type": "string",
+            "example": "jana",
+            "pattern": "^[a-z0-9-]{3,40}$",
+            "description": "Address of the public booking page: /u/{slug}."
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Europe/Bratislava",
+            "description": "IANA time zone."
+          },
+          "slotDurationMinutes": {
+            "type": "number",
+            "enum": [15, 30, 45, 60],
+            "example": 30
+          }
+        },
+        "required": ["name", "slug", "timezone", "slotDurationMinutes"]
       }
     }
   }

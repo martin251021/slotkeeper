@@ -15,6 +15,7 @@ import { type EnvironmentVariables, validateEnv } from './config/env.validation.
 import { buildDataSourceOptions } from './database/database.options.js'
 import { DemoModule } from './demo/demo.module.js'
 import { HealthModule } from './health/health.module.js'
+import { OwnerModule } from './owner/owner.module.js'
 import { PublicBookingModule } from './public-booking/public-booking.module.js'
 
 type Config = ConfigService<EnvironmentVariables, true>
@@ -66,6 +67,7 @@ type Config = ConfigService<EnvironmentVariables, true>
 
     HealthModule,
     PublicBookingModule,
+    OwnerModule,
     DemoModule,
   ],
   providers: [

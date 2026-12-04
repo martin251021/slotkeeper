@@ -35,9 +35,15 @@ services:
       # The free plan sleeps when idle; each wake-up resets the demo calendar.
       - key: DEMO_RESET_ON_START
         value: "true"
+      # Owner tokens are accepted only when issued for the production web app.
+      - key: CLERK_AUTHORIZED_PARTIES
+        value: https://slotkeeper.dev
       # Secrets entered in the Render dashboard, never committed:
       # the Neon connection string and the key shared with the web app on Vercel.
       - key: DATABASE_URL
         sync: false
       - key: INTERNAL_API_KEY
+        sync: false
+      # Not secret, but tied to the Clerk production instance: its PEM public key.
+      - key: CLERK_JWT_KEY
         sync: false

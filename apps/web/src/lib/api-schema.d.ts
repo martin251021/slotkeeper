@@ -68,6 +68,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/me': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['MeController_get']
+    put: operations['MeController_save']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -180,6 +196,43 @@ export interface components {
        * @description Secret that lets the guest cancel the booking.
        */
       cancelToken: string
+    }
+    OwnerProfileDto: {
+      /** @example Demo Owner */
+      name: string
+      /** @example demo */
+      slug: string
+      /**
+       * @description Owner's IANA time zone.
+       * @example Europe/Bratislava
+       */
+      timezone: string
+      /**
+       * @example 30
+       * @enum {number}
+       */
+      slotDurationMinutes: 15 | 30 | 45 | 60
+      /** @example jana@example.com */
+      email: string
+    }
+    SaveOwnerProfileDto: {
+      /** @example Jana Nováková */
+      name: string
+      /**
+       * @description Address of the public booking page: /u/{slug}.
+       * @example jana
+       */
+      slug: string
+      /**
+       * @description IANA time zone.
+       * @example Europe/Bratislava
+       */
+      timezone: string
+      /**
+       * @example 30
+       * @enum {number}
+       */
+      slotDurationMinutes: 15 | 30 | 45 | 60
     }
   }
   responses: never
@@ -416,6 +469,97 @@ export interface operations {
       }
       /** @description Too many requests for this guest. */
       429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  MeController_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnerProfileDto']
+        }
+      }
+      /** @description Missing or invalid internal key or session token. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Signed in, but onboarding is not finished yet. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Owner sign-in is not configured on this server. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  MeController_save: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveOwnerProfileDto']
+      }
+    }
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnerProfileDto']
+        }
+      }
+      /** @description Invalid input. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Missing or invalid internal key or session token. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The slug or the email is used by another owner. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Owner sign-in is not configured on this server. */
+      503: {
         headers: {
           [name: string]: unknown
         }
