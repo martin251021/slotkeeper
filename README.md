@@ -23,6 +23,7 @@ A scheduling app: an owner sets weekly availability, guests book a time slot on 
 - Availability rules are stored in the owner's local time (`time` + IANA time zone), bookings as `timestamptz`.
 - Schema changes go through migrations only; the API applies pending ones on startup.
 - The web app calls the API from the server only, with types generated from the API's OpenAPI document (`pnpm api:types`).
+- The API accepts only calls from the web server (shared key) and rate-limits each guest by the IP the web server reports.
 
 ## Getting started
 

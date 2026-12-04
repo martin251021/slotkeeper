@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
+import { Card, CardContent } from '@/components/ui/card'
 import { getPublicProfile, getUpcomingSlots } from '@/lib/public-booking'
 import { SlotPicker } from './_components/slot-picker'
 
@@ -22,7 +23,7 @@ export default function BookingPage({ params }: PageProps<'/u/[slug]'>) {
 async function Booking({ params }: Pick<PageProps<'/u/[slug]'>, 'params'>) {
   const { slug } = await params
   const [profile, slots] = await Promise.all([getPublicProfile(slug), getUpcomingSlots(slug)])
-  if (!profile || !slots) notFound()
+  if (!profile || slots.status === 'not-found') notFound()
 
   return (
     <>
@@ -33,7 +34,15 @@ async function Booking({ params }: Pick<PageProps<'/u/[slug]'>, 'params'>) {
           {profile.slotDurationMinutes}-minute meeting
         </p>
       </header>
-      <SlotPicker slug={slug} slots={slots} durationMinutes={profile.slotDurationMinutes} />
+      {slots.status === 'rate-limited' ? (
+        <Card>
+          <CardContent className="text-muted-foreground">
+            Too many requests. Please wait a minute and reload the page.
+          </CardContent>
+        </Card>
+      ) : (
+        <SlotPicker slug={slug} slots={slots.slots} durationMinutes={profile.slotDurationMinutes} />
+      )}
     </>
   )
 }

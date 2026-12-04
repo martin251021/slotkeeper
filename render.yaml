@@ -32,6 +32,9 @@ services:
         value: "true"
       - key: LOG_LEVEL
         value: info
-      # Neon connection string; entered in the Render dashboard, never committed.
+      # Secrets entered in the Render dashboard, never committed:
+      # the Neon connection string and the key shared with the web app on Vercel.
       - key: DATABASE_URL
+        sync: false
+      - key: INTERNAL_API_KEY
         sync: false

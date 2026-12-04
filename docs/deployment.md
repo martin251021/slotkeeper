@@ -2,17 +2,19 @@
 
 Slotkeeper runs on three free plans, all in Frankfurt:
 
-| Part     | Host   | Configuration                                                    |
-| -------- | ------ | ---------------------------------------------------------------- |
-| Web      | Vercel | Root directory `apps/web`; env `API_URL`; function region `fra1` |
-| API      | Render | [`render.yaml`](../render.yaml) Blueprint; env `DATABASE_URL`    |
-| Database | Neon   | Postgres 17, direct connection (no pooling)                      |
+| Part     | Host   | Configuration                                                                        |
+| -------- | ------ | ------------------------------------------------------------------------------------ |
+| Web      | Vercel | Root directory `apps/web`; env `API_URL`, `INTERNAL_API_KEY`; function region `fra1` |
+| API      | Render | [`render.yaml`](../render.yaml) Blueprint; env `DATABASE_URL`, `INTERNAL_API_KEY`    |
+| Database | Neon   | Postgres 17, direct connection (no pooling)                                          |
 
 ```
 browser ──► Vercel (web) ──► Render (API) ──► Neon (Postgres)
 ```
 
 The browser only talks to Vercel; the web server calls the API, so there is no CORS setup. Keep everything in one region: server code should sit next to the data.
+
+The API accepts only requests with the shared `INTERNAL_API_KEY` (except `/health` and `/docs`). The web server sends the key and the guest's IP, so the API rate-limits each guest separately: 60 requests and 5 bookings per minute.
 
 ## How deploys work
 
@@ -24,7 +26,11 @@ The browser only talks to Vercel; the web server calls the API, so there is no C
 
 ## First-time setup
 
-Secrets (the Neon connection string) are entered in the hosts' dashboards only, never committed.
+Secrets (the Neon connection string and the internal API key) are entered in the hosts' dashboards only, never committed. Generate the internal key once and use the same value on Render and Vercel:
+
+```bash
+openssl rand -hex 32
+```
 
 ### 1. Neon
 
@@ -47,15 +53,19 @@ Neon's onboarding offers an "agent setup" (CLI, MCP server, skills). It is not n
 ### 2. Render
 
 1. **New → Blueprint**, connect GitHub with access to this repository only, branch `main`, Blueprint path `render.yaml`.
-2. Enter the Neon connection string as `DATABASE_URL` and apply.
+2. Enter the Neon connection string as `DATABASE_URL`, the internal key as `INTERNAL_API_KEY`, and apply.
 3. The first deploy starts immediately. When the service is live, `<service URL>/health` returns `"status":"ok"` and `/docs` shows Swagger.
 
 ### 3. Vercel
 
 1. **Add New → Project**, import this repository (GitHub access to this repository only).
 2. **Root Directory**: `apps/web`. Framework, build and install commands stay on their defaults (pnpm workspace is detected).
-3. Environment variable `API_URL` = the Render service URL without a trailing slash, for **Production** and **Preview**.
+3. Environment variables for **Production** and **Preview**: `API_URL` = the Render service URL without a trailing slash, `INTERNAL_API_KEY` = the same key as on Render (mark it Sensitive).
 4. Deploy, then **Settings → Functions → Function Region → Frankfurt (fra1)** and redeploy.
 5. Check the production domain: the home page shows "API online" and `/u/demo` lists free times.
 
 Use the production domain (`<project>.vercel.app`) for links; branch and deployment URLs are protected previews.
+
+## Changing the internal key
+
+Set the new value on Render and on Vercel, then redeploy both (Vercel uses new variables only in a new deployment). Until both run with the new key, the API rejects the web app's requests.

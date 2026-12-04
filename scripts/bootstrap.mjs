@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
  * First-run setup: `pnpm bootstrap`, then `pnpm dev`.
- * Safe to run again — existing .env files are kept, migrations and seed are idempotent.
+ * Safe to run again — existing .env files are kept (new variables from .env.example are
+ * appended to them), migrations and seed are idempotent.
  * (Not named `setup`: `pnpm setup` is a built-in pnpm command and would win over the script.)
  */
 import { execSync } from 'node:child_process'
-import { copyFileSync, existsSync } from 'node:fs'
+import { appendFileSync, copyFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = join(import.meta.dirname, '..')
@@ -31,11 +32,23 @@ run('pnpm install')
 step('Preparing environment files')
 for (const [example, target] of ENV_FILES) {
   if (existsSync(join(root, target))) {
-    console.log(`  kept    ${target} (already exists)`)
+    const added = appendMissingVariables(join(root, example), join(root, target))
+    console.log(`  kept    ${target}${added.length ? ` (added ${added.join(', ')})` : ''}`)
   } else {
     copyFileSync(join(root, example), join(root, target))
     console.log(`  created ${target}`)
   }
+}
+
+/** Appends variables that exist in the example but not in the target; returns their names. */
+function appendMissingVariables(example, target) {
+  const names = (text) => new Set(text.match(/^[A-Z0-9_]+(?==)/gm) ?? [])
+  const existing = names(readFileSync(target, 'utf8'))
+  const missing = readFileSync(example, 'utf8')
+    .split('\n')
+    .filter((line) => /^[A-Z0-9_]+=/.test(line) && !existing.has(line.split('=')[0]))
+  if (missing.length) appendFileSync(target, `\n${missing.join('\n')}\n`)
+  return missing.map((line) => line.split('=')[0])
 }
 
 step('Starting Postgres')

@@ -285,8 +285,22 @@ export interface operations {
           'application/json': components['schemas']['PublicProfileDto']
         }
       }
+      /** @description Missing or invalid internal API key. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
       /** @description No owner with this slug. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Too many requests for this guest. */
+      429: {
         headers: {
           [name: string]: unknown
         }
@@ -326,8 +340,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description Missing or invalid internal API key. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
       /** @description No owner with this slug. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Too many requests for this guest. */
+      429: {
         headers: {
           [name: string]: unknown
         }
@@ -365,6 +393,13 @@ export interface operations {
         }
         content?: never
       }
+      /** @description Missing or invalid internal API key. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
       /** @description No owner with this slug. */
       404: {
         headers: {
@@ -374,6 +409,13 @@ export interface operations {
       }
       /** @description The slot has just been booked by someone else. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Too many requests for this guest. */
+      429: {
         headers: {
           [name: string]: unknown
         }

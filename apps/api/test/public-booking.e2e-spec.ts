@@ -6,9 +6,11 @@ import { DateTime } from 'luxon'
 import request from 'supertest'
 import { DataSource } from 'typeorm'
 import { AvailabilityRule } from '../src/availability/availability-rule.entity.js'
+import { CLIENT_IP_HEADER, INTERNAL_KEY_HEADER } from '../src/common/internal-api/internal-api.js'
 import { User } from '../src/users/user.entity.js'
 
 const ZONE = 'Europe/Bratislava'
+const INTERNAL_KEY = 'e2e-internal-key-of-at-least-32-chars'
 
 /** The whole public booking flow over HTTP, against the real app and a real Postgres. */
 describe('public booking API', () => {
@@ -21,7 +23,16 @@ describe('public booking API', () => {
   const at = (hour: number, minute = 0) =>
     day.set({ hour, minute }).toUTC().toISO({ suppressMilliseconds: false }) as string
 
-  const api = () => request(app.getHttpServer())
+  /** Requests as the web server sends them: with the internal key. */
+  const api = () => {
+    const server = request(app.getHttpServer())
+    return {
+      get: (path: string) => server.get(path).set(INTERNAL_KEY_HEADER, INTERNAL_KEY),
+      post: (path: string) => server.post(path).set(INTERNAL_KEY_HEADER, INTERNAL_KEY),
+    }
+  }
+  /** Requests from anyone else, e.g. calling the API directly. */
+  const outsider = () => request(app.getHttpServer())
   const listSlots = () =>
     api()
       .get('/public/users/owner/slots')
@@ -36,6 +47,7 @@ describe('public booking API', () => {
     // ConfigModule reads the environment when AppModule is imported, so import it afterwards.
     process.env.DATABASE_URL = container.getConnectionUri()
     process.env.LOG_LEVEL = 'silent'
+    process.env.INTERNAL_API_KEY = INTERNAL_KEY
     const { AppModule } = await import('../src/app.module.js')
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile()
@@ -164,6 +176,40 @@ describe('public booking API', () => {
         .post('/public/users/nobody/bookings')
         .send({ startsAt: at(10), guestName: 'Jana', guestEmail: 'jana@example.com' })
         .expect(404)
+    })
+  })
+
+  describe('internal key and rate limits', () => {
+    const invalidBookingFrom = (ip?: string) => {
+      const req = api().post('/public/users/owner/bookings')
+      if (ip) req.set(CLIENT_IP_HEADER, ip)
+      return req.send({ startsAt: at(10), guestName: 'Jana', guestEmail: 'not-an-email' })
+    }
+
+    it('rejects requests without the internal key or with a wrong one', async () => {
+      await outsider().get('/public/users/owner').expect(401)
+      await outsider().get('/public/users/owner').set(INTERNAL_KEY_HEADER, 'wrong').expect(401)
+    })
+
+    it('keeps /health open for the host', async () => {
+      await outsider().get('/health').expect(200)
+    })
+
+    it('limits bookings to 5 per minute for each guest IP', async () => {
+      for (let i = 0; i < 5; i++) await invalidBookingFrom('203.0.113.1').expect(400)
+      await invalidBookingFrom('203.0.113.1').expect(429)
+      // Another guest has its own limit.
+      await invalidBookingFrom('203.0.113.2').expect(400)
+    })
+
+    it('counts IPv6 guests by their /64 network', async () => {
+      for (let i = 1; i <= 5; i++) await invalidBookingFrom(`2001:db8:1:2::${i}`).expect(400)
+      await invalidBookingFrom('2001:db8:1:2::99').expect(429)
+      await invalidBookingFrom('2001:db8:1:3::1').expect(400)
+    })
+
+    it("does not limit the web server's own requests (no guest IP)", async () => {
+      for (let i = 0; i < 7; i++) await invalidBookingFrom().expect(400)
     })
   })
 })
