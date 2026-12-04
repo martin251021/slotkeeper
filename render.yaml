@@ -1,0 +1,37 @@
+# Render Blueprint for the API (apps/api). The web app runs on Vercel, the database on Neon.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: slotkeeper-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Built from the repository root: the pnpm workspace needs the root lockfile.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter api build
+    # Pending migrations run on startup (migrationsRun in AppModule).
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /health
+    # Deploy a commit on main only after the CI workflow has passed.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - .nvmrc
+        - render.yaml
+      ignoredPaths:
+        - apps/api/test/**
+        - apps/api/**/*.spec.ts
+    envVars:
+      # Render sets NODE_ENV=production at runtime only, so the build still installs devDependencies.
+      - key: PORT
+        value: "10000"
+      - key: DB_SSL
+        value: "true"
+      - key: LOG_LEVEL
+        value: info
+      # Neon connection string; entered in the Render dashboard, never committed.
+      - key: DATABASE_URL
+        sync: false
