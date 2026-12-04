@@ -4,7 +4,7 @@
 
 A scheduling app: an owner sets weekly availability, guests book a time slot on the owner's public page.
 
-**Live demo:** [slotkeeper.vercel.app/u/demo](https://slotkeeper.vercel.app/u/demo) — the API sleeps when idle, so the first load can take about a minute.
+**Live demo:** [slotkeeper.vercel.app/u/demo](https://slotkeeper.vercel.app/u/demo) — the API sleeps when idle, so the first load can take about a minute. The demo resets each time the API wakes up, so bookings made there do not stay long.
 
 > Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data. See [Roadmap](#roadmap).
 
@@ -82,4 +82,5 @@ Web on Vercel, API on Render, Postgres on Neon, all in Frankfurt. Every merge in
 - [x] Public booking page `/u/:slug`: slot calculation (time zones, DST) and booking endpoint
 - [ ] Owner area: sign-in (Clerk, JWT verified in NestJS via JWKS), availability editor, bookings list
 - [x] CI and deployment (Vercel, Render, Neon)
-- [ ] Cancel links, rate limiting, daily demo reset
+- [x] Rate limiting and demo reset
+- [ ] Cancel links

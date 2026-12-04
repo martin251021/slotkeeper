@@ -32,6 +32,9 @@ services:
         value: "true"
       - key: LOG_LEVEL
         value: info
+      # The free plan sleeps when idle; each wake-up resets the demo calendar.
+      - key: DEMO_RESET_ON_START
+        value: "true"
       # Secrets entered in the Render dashboard, never committed:
       # the Neon connection string and the key shared with the web app on Vercel.
       - key: DATABASE_URL
