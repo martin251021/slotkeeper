@@ -30,6 +30,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm api:types && git diff --exit-code -- apps/api/openapi.json apps/web/src/lib/api-schema.d.ts
 
   database:
     name: Database tests and migration check

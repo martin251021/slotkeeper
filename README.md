@@ -4,7 +4,7 @@
 
 A scheduling app: an owner sets weekly availability, guests book a time slot on the owner's public page.
 
-> Work in progress. Currently in place: project setup, database schema, migrations and demo data. See [Roadmap](#roadmap).
+> Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data. See [Roadmap](#roadmap).
 
 ## Stack
 
@@ -20,7 +20,7 @@ A scheduling app: an owner sets weekly availability, guests book a time slot on 
 - Overlapping bookings are prevented by a Postgres exclusion constraint (`bookings_no_overlap`) rather than by a check in application code. Tests: [`booking-constraints.e2e-spec.ts`](apps/api/test/booking-constraints.e2e-spec.ts).
 - Availability rules are stored in the owner's local time (`time` + IANA time zone), bookings as `timestamptz`.
 - Schema changes go through migrations only; the API applies pending ones on startup.
-- The web app calls the API from the server only.
+- The web app calls the API from the server only, with types generated from the API's OpenAPI document (`pnpm api:types`).
 
 ## Getting started
 
@@ -52,6 +52,7 @@ pnpm dev         # Postgres (if not running) + API + web, with hot reload
 | `pnpm --filter api migration:revert` / `migration:show`               | Undo the last migration / list applied and pending ones             |
 | `pnpm build` / `pnpm lint` / `pnpm typecheck` / `pnpm test`           | Across all apps                                                     |
 | `pnpm format`                                                         | Format and apply safe lint fixes (Biome)                            |
+| `pnpm api:types`                                                      | Regenerate `apps/api/openapi.json` and the web app's API types      |
 
 ### Ports and local database
 
@@ -71,6 +72,6 @@ pnpm --filter api test:e2e   # database tests (needs Docker running)
 ## Roadmap
 
 - [x] Monorepo, schema with exclusion constraint, migrations, demo seed, health check
-- [ ] Public booking page `/u/:slug`: slot calculation (time zones, DST) and booking endpoint
+- [x] Public booking page `/u/:slug`: slot calculation (time zones, DST) and booking endpoint
 - [ ] Owner area: sign-in (Clerk, JWT verified in NestJS via JWKS), availability editor, bookings list
 - [ ] Cancel links, rate limiting, daily demo reset, CI, deployment
