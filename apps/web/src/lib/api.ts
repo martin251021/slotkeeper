@@ -30,13 +30,23 @@ export async function guestHeaders(): Promise<Record<string, string>> {
   return ip ? { 'x-client-ip': ip } : {}
 }
 
-/** Error for an unexpected API status; 401 almost always means a missing or mismatched key. */
-export function apiError(action: string, status: number): Error {
-  const hint =
-    status === 401
-      ? ' — check that INTERNAL_API_KEY is set for the web app and equals the API value'
-      : ''
-  return new Error(`${action} failed with ${status}${hint}`)
+/**
+ * Error for an unexpected API status, with the API's own message when there is one.
+ * A 401 about the internal key almost always means a missing or mismatched key.
+ */
+export function apiError(action: string, status: number, body?: unknown): Error {
+  const message = apiErrorMessage(body, '')
+  const hint = /internal API key/.test(message)
+    ? ' — check that INTERNAL_API_KEY is set for the web app and equals the API value'
+    : ''
+  return new Error(`${action} failed with ${status}${message ? `: ${message}` : ''}${hint}`)
+}
+
+/** Nest returns `message` as a string or, for validation errors, a list of strings. */
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  const message = (error as { message?: unknown } | undefined)?.message
+  if (Array.isArray(message)) return message.join('. ')
+  return typeof message === 'string' ? message : fallback
 }
 
 export type PublicProfile = components['schemas']['PublicProfileDto']

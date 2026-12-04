@@ -66,6 +66,7 @@ describe('owner API (/me)', () => {
       ['signed with another key', () => ownerToken({}, foreignKey())],
       ['expired', () => ownerToken({ exp: Math.floor(Date.now() / 1000) - 120 })],
       ['issued for another site (azp)', () => ownerToken({ azp: 'https://evil.example' })],
+      ['without azp', () => ownerToken({ azp: undefined })],
       ['without the email claim', () => ownerToken({ email: undefined })],
       ['tampered with', () => `${ownerToken()}x`],
     ])('rejects a token %s', async (_, token) => {
