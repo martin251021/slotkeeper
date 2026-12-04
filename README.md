@@ -4,6 +4,8 @@
 
 A scheduling app: an owner sets weekly availability, guests book a time slot on the owner's public page.
 
+**Live demo:** [slotkeeper.vercel.app/u/demo](https://slotkeeper.vercel.app/u/demo) — the API sleeps when idle, so the first load can take about a minute.
+
 > Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data. See [Roadmap](#roadmap).
 
 ## Stack
@@ -71,32 +73,12 @@ pnpm --filter api test:e2e   # database tests (needs Docker running)
 
 ## Deployment
 
-Every merge into `main` deploys automatically once CI has passed.
-
-| Part     | Host   | Configuration                                                     |
-| -------- | ------ | ----------------------------------------------------------------- |
-| Web      | Vercel | Root directory `apps/web`; env `API_URL` = the API's public URL   |
-| API      | Render | [`render.yaml`](render.yaml) Blueprint; env `DATABASE_URL`        |
-| Database | Neon   | Postgres 17, region Frankfurt; connection string → `DATABASE_URL` |
-
-The browser only talks to Vercel; the web server calls the API, so there is no CORS setup. The API applies pending migrations when it starts. Render's free plan stops the API after 15 minutes without traffic, so the first request after a pause takes about a minute.
-
-First-time setup:
-
-1. **Neon**: create a project (Postgres 17, region Frankfurt) and copy the connection string.
-2. **Render**: New → Blueprint → this repository. Render reads `render.yaml`; enter the Neon string as `DATABASE_URL`. Check that `/health` on the service URL returns `"status":"ok"`.
-3. **Vercel**: import the repository, set the root directory to `apps/web` and `API_URL` to the Render service URL (no trailing slash).
-4. **Demo data**: fill the production database once:
-
-   ```bash
-   DATABASE_URL='<neon connection string>' DB_SSL=true pnpm db:seed
-   ```
-
-Pull request previews on Vercel use the production API and database.
+Web on Vercel, API on Render, Postgres on Neon, all in Frankfurt. Every merge into `main` deploys automatically once CI has passed; the API applies pending migrations on startup. Setup and details: [docs/deployment.md](docs/deployment.md).
 
 ## Roadmap
 
 - [x] Monorepo, schema with exclusion constraint, migrations, demo seed, health check
 - [x] Public booking page `/u/:slug`: slot calculation (time zones, DST) and booking endpoint
 - [ ] Owner area: sign-in (Clerk, JWT verified in NestJS via JWKS), availability editor, bookings list
-- [ ] Cancel links, rate limiting, daily demo reset, CI, deployment
+- [x] CI and deployment (Vercel, Render, Neon)
+- [ ] Cancel links, rate limiting, daily demo reset
