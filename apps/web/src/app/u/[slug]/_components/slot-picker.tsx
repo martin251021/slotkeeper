@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import type { Slot } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { BookingForm } from './booking-form'
-import { dayKey, formatDay, formatTime } from './format'
+import { dayKey, formatDay, formatMonths, formatTime, monthOf } from './format'
 
 type Props = { slug: string; slots: Slot[]; durationMinutes: number }
 
@@ -47,27 +47,32 @@ export function SlotPicker({ slug, slots, durationMinutes }: Props) {
   const byDay = groupByDay(slots)
   const selectedDay = day && byDay.has(day) ? day : byDay.keys().next().value
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const days = [...byDay.keys()]
 
   return (
     <section className="flex flex-col gap-6" aria-label="Choose a time">
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {[...byDay.keys()].map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setDay(key)}
-            aria-pressed={key === selectedDay}
-            className={cn(
-              'flex min-w-16 shrink-0 flex-col items-center',
-              'rounded-lg border px-3 py-2 text-sm transition-colors',
-              key === selectedDay
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'hover:bg-muted',
-            )}
-          >
-            {formatDay(key)}
-          </button>
-        ))}
+      <div className="flex flex-col gap-3">
+        <h2 className="text-sm font-medium">{formatMonths(days[0], days[days.length - 1])}</h2>
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {days.map((key, i) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setDay(key)}
+              aria-pressed={key === selectedDay}
+              className={cn(
+                'flex min-w-16 shrink-0 flex-col items-center',
+                'rounded-lg border px-3 py-2 text-sm transition-colors',
+                key === selectedDay
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'hover:bg-muted',
+              )}
+            >
+              {/* Name the month where it changes, e.g. "Fri 1 Jan" after "Thu 31". */}
+              {formatDay(key, i > 0 && monthOf(key) !== monthOf(days[i - 1]))}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
