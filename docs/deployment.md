@@ -1,13 +1,14 @@
 # Deployment
 
-Slotkeeper runs on three free plans, all in Frankfurt:
+Slotkeeper runs on free plans; web, API and database are in Frankfurt:
 
-| Part     | Host   | Configuration                                                                                      |
-| -------- | ------ | -------------------------------------------------------------------------------------------------- |
-| Web      | Vercel | Root directory `apps/web`; env `API_URL`, `INTERNAL_API_KEY`, Clerk keys; function region `fra1`   |
-| API      | Render | [`render.yaml`](../render.yaml) Blueprint; env `DATABASE_URL`, `INTERNAL_API_KEY`, `CLERK_JWT_KEY` |
-| Database | Neon   | Postgres 17, direct connection (no pooling)                                                        |
-| Sign-in  | Clerk  | Production instance on the domain `slotkeeper.dev` (owners only)                                   |
+| Part     | Host     | Configuration                                                                                      |
+| -------- | -------- | -------------------------------------------------------------------------------------------------- |
+| Web      | Vercel   | Root directory `apps/web`; env `API_URL`, `INTERNAL_API_KEY`, Clerk keys; function region `fra1`   |
+| API      | Render   | [`render.yaml`](../render.yaml) Blueprint; env `DATABASE_URL`, `INTERNAL_API_KEY`, `CLERK_JWT_KEY` |
+| Database | Neon     | Postgres 17, direct connection (no pooling)                                                        |
+| Sign-in  | Clerk    | Production instance on the domain `slotkeeper.dev` (owners only)                                   |
+| Email    | ImprovMX | Forwards `privacy@slotkeeper.dev` to a private inbox                                               |
 
 ```
 browser ──► Vercel (web) ──► Render (API) ──► Neon (Postgres)
@@ -72,16 +73,21 @@ Use the production domain (`<project>.vercel.app`) for links; branch and deploym
 
 Clerk's production instance needs a domain you own; `*.vercel.app` is not accepted. The app uses `slotkeeper.dev`, bought and connected in Vercel (`www` redirects to it). Without the Clerk variables the app still runs, with owner sign-in off.
 
-1. In the Clerk dashboard, create the **production** instance of the application for `slotkeeper.dev` and add the DNS records it lists in Vercel (**Domains → slotkeeper.dev → DNS records**). Wait until Clerk shows them as verified.
-2. Sign-in options: Email (verification code, no password), Google and GitHub. Production needs your own OAuth apps:
-   - Google Cloud Console: an OAuth client (web application) with the redirect URI that Clerk shows.
-   - GitHub → Settings → Developer settings → OAuth Apps, with the callback URL that Clerk shows.
-3. **Sessions → Customize session token**: add the claim `{ "email": "{{user.primary_email_address}}" }`. The API rejects tokens without it; the claim is set per instance, so add it in production too.
-4. Render → **Environment**: `CLERK_JWT_KEY` = **API keys → Show JWT public key → PEM Public Key**, the whole block including the `BEGIN`/`END` lines. `CLERK_AUTHORIZED_PARTIES` comes from `render.yaml`.
-5. Vercel → **Settings → Environment Variables** (Production): `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (`pk_live_…`) and `CLERK_SECRET_KEY` (`sk_live_…`, Sensitive). Redeploy.
-6. Check: sign in on `https://slotkeeper.dev`, finish onboarding, and open your public page.
+1. In the Clerk dashboard, switch from **Development** to **Create production instance**, clone the development settings, and enter `slotkeeper.dev`. Cloning copies the sign-in options and the session token claim, but not the OAuth credentials.
+2. **Domains**: add the records Clerk lists in Vercel (**Domains → slotkeeper.dev → DNS Records**): CNAMEs `clerk`, `accounts`, `clkmail`, `clk._domainkey`, `clk2._domainkey`, and TXT `_dmarc`. Vercel warns that a record overrides its `*` wildcard for that subdomain; that is expected. Wait until Clerk shows them as verified and has issued the SSL certificates.
+3. Production needs your own OAuth apps, each with the callback URL that Clerk shows under **SSO connections → Use custom credentials**:
+   - GitHub → Settings → Developer settings → **OAuth Apps** (not GitHub Apps). Homepage `https://slotkeeper.dev`.
+   - Google Cloud Console → a project → **Google Auth Platform**. Audience **External**. Branding: home page and authorized domain `slotkeeper.dev`, privacy policy `https://slotkeeper.dev/privacy`, and no logo (a logo triggers Google's brand verification). Keep the default scopes. **Publish** the app (status _In production_), otherwise only listed test users can sign in. Then create a **Web application** client with the origin `https://slotkeeper.dev`.
+4. **Sessions → Customize session token** must contain `{ "email": "{{user.primary_email_address}}" }`. The API rejects tokens without it. Cloning copies it; check that it is there.
+5. Render → **Environment**: `CLERK_JWT_KEY` = the **production** instance's **API keys → Show JWT public key → PEM Public Key**, the whole block including the `BEGIN`/`END` lines, without quotes. The development key looks similar but every production token would fail its signature check. `CLERK_AUTHORIZED_PARTIES` comes from `render.yaml`.
+6. Vercel → **Settings → Environment Variables**, **Production only**: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (`pk_live_…`, type Config) and `CLERK_SECRET_KEY` (`sk_live_…`, type Secret). Redeploy. Sign-in turns on only when both keys are set.
+7. Check: sign in on `https://slotkeeper.dev`, finish onboarding, and open your public page. If it fails, Render's log has a line `Owner session token rejected: <reason>`.
 
-Previews have no Clerk keys, so sign-in is off there.
+Previews have no Clerk keys, so sign-in is off there. Production Clerk keys only work on `slotkeeper.dev` anyway.
+
+### 5. Email forwarding
+
+`privacy@slotkeeper.dev` (the contact on `/privacy`) is forwarded by ImprovMX (free plan) to a private inbox. Records in Vercel DNS on the apex domain: MX `mx1.improvmx.com` (priority 10) and `mx2.improvmx.com` (20), TXT `v=spf1 include:spf.improvmx.com -all`. They do not affect Clerk, which sends from `clkmail.slotkeeper.dev` with its own DKIM keys. Replies go out from the private inbox; sending as `@slotkeeper.dev` would need ImprovMX's paid SMTP.
 
 ## Changing the internal key
 
