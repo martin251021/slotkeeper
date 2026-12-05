@@ -1,0 +1,45 @@
+import { Injectable } from '@nestjs/common'
+import { InjectRepository } from '@nestjs/typeorm'
+import { LessThanOrEqual, MoreThan, type Repository } from 'typeorm'
+import type { OwnerIdentity } from '../auth/owner-auth.guard.js'
+import { Booking } from '../bookings/booking.entity.js'
+import {
+  type BookingScope,
+  OwnerBookingDto,
+  type OwnerBookingsDto,
+} from './dto/owner-bookings.dto.js'
+import { OwnerService } from './owner.service.js'
+
+/** How many past bookings are returned; there is no paging yet. */
+export const MAX_PAST_BOOKINGS = 50
+
+/** The signed-in owner's bookings. */
+@Injectable()
+export class OwnerBookingsService {
+  constructor(
+    private readonly owners: OwnerService,
+    @InjectRepository(Booking) private readonly bookings: Repository<Booking>,
+  ) {}
+
+  /**
+   * Upcoming are the bookings that have not ended yet (one in progress included),
+   * soonest first. Past are the ended ones, latest first. Cancelled bookings are
+   * included with their status.
+   */
+  async list(owner: OwnerIdentity, scope: BookingScope): Promise<OwnerBookingsDto> {
+    const user = await this.owners.get(owner)
+    const now = new Date()
+    const bookings =
+      scope === 'upcoming'
+        ? await this.bookings.find({
+            where: { userId: user.id, endsAt: MoreThan(now) },
+            order: { startsAt: 'ASC', createdAt: 'ASC' },
+          })
+        : await this.bookings.find({
+            where: { userId: user.id, endsAt: LessThanOrEqual(now) },
+            order: { startsAt: 'DESC', createdAt: 'DESC' },
+            take: MAX_PAST_BOOKINGS,
+          })
+    return { bookings: bookings.map(OwnerBookingDto.from) }
+  }
+}

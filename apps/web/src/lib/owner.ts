@@ -7,6 +7,7 @@ import type { components } from './api-schema'
 export type OwnerProfile = components['schemas']['OwnerProfileDto']
 export type OwnerProfileInput = components['schemas']['SaveOwnerProfileDto']
 export type AvailabilityWindow = components['schemas']['AvailabilityWindowDto']
+export type OwnerBooking = components['schemas']['OwnerBookingDto']
 
 /**
  * The owner's session token for the API. Redirects to sign-in when nobody is signed in,
@@ -50,6 +51,19 @@ export async function getAvailability(): Promise<AvailabilityWindow[]> {
   })
   if (!data) throw apiError('Loading the availability', response.status, error)
   return data.rules
+}
+
+/**
+ * The owner's bookings. Upcoming: not ended yet, soonest first. Past: ended, latest first,
+ * at most 50. Cancelled bookings are included with their status.
+ */
+export async function getBookings(scope: 'upcoming' | 'past'): Promise<OwnerBooking[]> {
+  const { data, error, response } = await api.GET('/me/bookings', {
+    headers: await ownerHeaders(),
+    params: { query: { scope } },
+  })
+  if (!data) throw apiError('Loading the bookings', response.status, error)
+  return data.bookings
 }
 
 /** Replaces the owner's whole weekly schedule. */
