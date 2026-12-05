@@ -70,9 +70,7 @@ export function calculateSlots(query: SlotQuery): TimeRange[] {
   const lastDay = DateTime.fromMillis(latest, { zone: timezone }).startOf('day')
 
   while (day <= lastDay) {
-    for (const rule of rules) {
-      if (rule.weekday !== day.weekday) continue
-
+    for (const rule of windowsFor(rules, day)) {
       const wallEnd = wallClock(day, rule.endTime)
       const ruleEnd = toInstant(wallEnd, timezone).toMillis()
 
@@ -99,6 +97,14 @@ export function calculateSlots(query: SlotQuery): TimeRange[] {
   }
 
   return [...slots.values()].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+}
+
+/**
+ * The availability windows of one local day. Only the weekly rules today; date-specific
+ * exceptions (a day off, different hours) would take precedence here.
+ */
+function windowsFor(rules: WeeklyRule[], day: DateTime): WeeklyRule[] {
+  return rules.filter((rule) => rule.weekday === day.weekday)
 }
 
 /** A local date and time with no zone attached (stored as UTC so arithmetic ignores DST). */
