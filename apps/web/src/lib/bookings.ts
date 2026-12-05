@@ -1,0 +1,70 @@
+/**
+ * The owner's bookings grouped by day, in the owner's time zone. Pure functions, so they
+ * render the same on the server as anywhere else and can be unit-tested.
+ */
+
+export type BookingTimes = { startsAt: string; endsAt: string }
+export type BookingDay<T> = { key: string; label: string; bookings: T[] }
+
+/** Calendar date of an instant in a time zone, as YYYY-MM-DD. */
+export function dayKey(instant: string | Date, timeZone: string): string {
+  // en-CA formats dates as YYYY-MM-DD.
+  return new Date(instant).toLocaleDateString('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+}
+
+/** Whole days from one YYYY-MM-DD key to another; DST does not matter for plain dates. */
+function daysBetween(from: string, to: string): number {
+  const utc = (key: string) => {
+    const [year, month, day] = key.split('-').map(Number)
+    return Date.UTC(year, month - 1, day)
+  }
+  return Math.round((utc(to) - utc(from)) / 86_400_000)
+}
+
+/** "Today", "Tomorrow", "Yesterday", or "Monday 8 December" (with the year when not this one). */
+export function dayLabel(instant: string, timeZone: string, now: Date): string {
+  const today = dayKey(now, timeZone)
+  const relative = { [-1]: 'Yesterday', 0: 'Today', 1: 'Tomorrow' }[
+    daysBetween(today, dayKey(instant, timeZone))
+  ]
+  if (relative) return relative
+  const sameYear = dayKey(instant, timeZone).slice(0, 4) === today.slice(0, 4)
+  const date = new Date(instant)
+  // Formatted apart, because en-GB adds a comma after the weekday when the year is shown.
+  const weekday = date.toLocaleDateString('en-GB', { timeZone, weekday: 'long' })
+  const day = date.toLocaleDateString('en-GB', {
+    timeZone,
+    day: 'numeric',
+    month: 'long',
+    year: sameYear ? undefined : 'numeric',
+  })
+  return `${weekday} ${day}`
+}
+
+/** Consecutive bookings on the same day, in the order given. */
+export function groupByDay<T extends BookingTimes>(
+  bookings: T[],
+  timeZone: string,
+  now: Date,
+): BookingDay<T>[] {
+  const days: BookingDay<T>[] = []
+  for (const booking of bookings) {
+    const key = dayKey(booking.startsAt, timeZone)
+    const last = days.at(-1)
+    if (last?.key === key) last.bookings.push(booking)
+    else days.push({ key, label: dayLabel(booking.startsAt, timeZone, now), bookings: [booking] })
+  }
+  return days
+}
+
+/** "10:00–10:30" in the time zone. */
+export function formatTimeRange({ startsAt, endsAt }: BookingTimes, timeZone: string): string {
+  const time = (iso: string) =>
+    new Date(iso).toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' })
+  return `${time(startsAt)}–${time(endsAt)}`
+}

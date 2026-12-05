@@ -410,6 +410,52 @@
         ],
         "tags": ["owner"]
       }
+    },
+    "/me/bookings": {
+      "get": {
+        "operationId": "BookingsController_list",
+        "parameters": [
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "upcoming: not ended yet, soonest first. past: already ended, latest first, at most 50.",
+            "schema": {
+              "default": "upcoming",
+              "type": "string",
+              "enum": ["upcoming", "past"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerBookingsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid internal key or session token."
+          },
+          "404": {
+            "description": "Signed in, but onboarding is not finished yet."
+          },
+          "503": {
+            "description": "Owner sign-in is not configured on this server."
+          }
+        },
+        "security": [
+          {
+            "internal-key": [],
+            "bearer": []
+          }
+        ],
+        "tags": ["owner"]
+      }
     }
   },
   "info": {
@@ -700,6 +746,50 @@
           }
         },
         "required": ["rules"]
+      },
+      "OwnerBookingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "guestName": {
+            "type": "string",
+            "example": "Jana Nováková"
+          },
+          "guestEmail": {
+            "type": "string",
+            "example": "jana@example.com"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-05T08:00:00.000Z"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-05T08:30:00.000Z"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["confirmed", "cancelled"]
+          }
+        },
+        "required": ["id", "guestName", "guestEmail", "startsAt", "endsAt", "status"]
+      },
+      "OwnerBookingsDto": {
+        "type": "object",
+        "properties": {
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerBookingDto"
+            }
+          }
+        },
+        "required": ["bookings"]
       }
     }
   }

@@ -3,15 +3,19 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
+import { BookingList } from '@/components/booking-list'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInEnabled } from '@/lib/clerk'
-import { getAvailability, getOwnerProfile } from '@/lib/owner'
+import { getAvailability, getBookings, getOwnerProfile } from '@/lib/owner'
 import { summarizeSchedule } from '@/lib/schedule'
 
 export const metadata: Metadata = { title: 'Dashboard · Slotkeeper' }
 
-/** The owner's home: the booking page, available hours and settings. Bookings come next. */
+/** How many upcoming bookings the dashboard shows; the rest are on /dashboard/bookings. */
+const DASHBOARD_BOOKINGS = 5
+
+/** The owner's home: the booking page, upcoming bookings, available hours and settings. */
 export default function DashboardPage() {
   if (!signInEnabled) notFound()
   return (
@@ -29,7 +33,8 @@ async function Dashboard() {
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'not-onboarded') redirect('/onboarding')
   const { profile } = result
-  const hours = summarizeSchedule(await getAvailability())
+  const [rules, upcoming] = await Promise.all([getAvailability(), getBookings('upcoming')])
+  const hours = summarizeSchedule(rules)
 
   return (
     <>
@@ -46,6 +51,31 @@ async function Dashboard() {
         <CardContent>
           <Link href={`/u/${profile.slug}`} className="font-medium underline underline-offset-4">
             /u/{profile.slug}
+          </Link>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Upcoming bookings</CardTitle>
+          <CardDescription>
+            {upcoming.length > 0
+              ? `Times are in ${profile.timezone.replaceAll('_', ' ')}.`
+              : 'No upcoming bookings yet.'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4 text-sm">
+          {upcoming.length > 0 && (
+            <BookingList
+              bookings={upcoming.slice(0, DASHBOARD_BOOKINGS)}
+              timeZone={profile.timezone}
+              now={new Date()}
+            />
+          )}
+          <Link href="/dashboard/bookings" className="font-medium underline underline-offset-4">
+            {upcoming.length > DASHBOARD_BOOKINGS
+              ? `See all ${upcoming.length} upcoming bookings`
+              : 'See all bookings'}
           </Link>
         </CardContent>
       </Card>
@@ -88,8 +118,6 @@ async function Dashboard() {
           </dl>
         </CardContent>
       </Card>
-
-      <p className="text-sm text-muted-foreground">Seeing your bookings is coming next.</p>
     </>
   )
 }
