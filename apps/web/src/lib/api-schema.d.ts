@@ -84,6 +84,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/me/availability': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['AvailabilityController_get']
+    put: operations['AvailabilityController_replace']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -233,6 +249,26 @@ export interface components {
        * @enum {number}
        */
       slotDurationMinutes: 15 | 30 | 45 | 60
+    }
+    AvailabilityWindowDto: {
+      /**
+       * @description ISO weekday: 1 = Monday.
+       * @example 1
+       */
+      weekday: number
+      /**
+       * @description Local time, HH:MM.
+       * @example 09:00
+       */
+      startTime: string
+      /**
+       * @description Local time; 24:00 = midnight.
+       * @example 17:00
+       */
+      endTime: string
+    }
+    WeeklyAvailabilityDto: {
+      rules: components['schemas']['AvailabilityWindowDto'][]
     }
   }
   responses: never
@@ -553,6 +589,97 @@ export interface operations {
       }
       /** @description The slug or the email is used by another owner. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Owner sign-in is not configured on this server. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  AvailabilityController_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['WeeklyAvailabilityDto']
+        }
+      }
+      /** @description Missing or invalid internal key or session token. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Signed in, but onboarding is not finished yet. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Owner sign-in is not configured on this server. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  AvailabilityController_replace: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WeeklyAvailabilityDto']
+      }
+    }
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['WeeklyAvailabilityDto']
+        }
+      }
+      /** @description Invalid times, or windows that overlap. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Missing or invalid internal key or session token. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Signed in, but onboarding is not finished yet. */
+      404: {
         headers: {
           [name: string]: unknown
         }

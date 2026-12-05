@@ -6,11 +6,12 @@ import { Suspense } from 'react'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInEnabled } from '@/lib/clerk'
-import { getOwnerProfile } from '@/lib/owner'
+import { getAvailability, getOwnerProfile } from '@/lib/owner'
+import { summarizeSchedule } from '@/lib/schedule'
 
 export const metadata: Metadata = { title: 'Dashboard · Slotkeeper' }
 
-/** The owner's home. Availability and bookings get their own sections in the next steps. */
+/** The owner's home: the booking page, available hours and settings. Bookings come next. */
 export default function DashboardPage() {
   if (!signInEnabled) notFound()
   return (
@@ -28,6 +29,7 @@ async function Dashboard() {
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'not-onboarded') redirect('/onboarding')
   const { profile } = result
+  const hours = summarizeSchedule(await getAvailability())
 
   return (
     <>
@@ -50,6 +52,29 @@ async function Dashboard() {
 
       <Card>
         <CardHeader>
+          <CardTitle>Available hours</CardTitle>
+          <CardDescription>
+            {hours.length > 0
+              ? 'Guests can book you within these hours every week.'
+              : 'No hours yet, so guests cannot book you.'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3 text-sm">
+          {hours.length > 0 && (
+            <ul className="flex flex-col gap-1">
+              {hours.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          )}
+          <Link href="/dashboard/availability" className="font-medium underline underline-offset-4">
+            {hours.length > 0 ? 'Edit hours' : 'Set your hours'}
+          </Link>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Settings</CardTitle>
         </CardHeader>
         <CardContent>
@@ -64,9 +89,7 @@ async function Dashboard() {
         </CardContent>
       </Card>
 
-      <p className="text-sm text-muted-foreground">
-        Editing your available hours and seeing your bookings are coming next.
-      </p>
+      <p className="text-sm text-muted-foreground">Seeing your bookings is coming next.</p>
     </>
   )
 }

@@ -6,6 +6,7 @@ import type { components } from './api-schema'
 
 export type OwnerProfile = components['schemas']['OwnerProfileDto']
 export type OwnerProfileInput = components['schemas']['SaveOwnerProfileDto']
+export type AvailabilityWindow = components['schemas']['AvailabilityWindowDto']
 
 /**
  * The owner's session token for the API. Redirects to sign-in when nobody is signed in,
@@ -33,18 +34,45 @@ export async function getOwnerProfile(): Promise<OwnerProfileResult> {
   throw apiError('Loading the owner profile', response.status, error)
 }
 
-export type SaveResult =
-  | { ok: true; profile: OwnerProfile }
-  | { ok: false; status: number; error: unknown }
+/** The outcome of a save. Network errors come back as status 0. */
+export type SaveResult<T> = { ok: true; data: T } | { ok: false; status: number; error: unknown }
 
-/** Creates (onboarding) or updates the owner's profile. Network errors come back as status 0. */
-export async function saveOwnerProfile(body: OwnerProfileInput): Promise<SaveResult> {
+/** Creates (onboarding) or updates the owner's profile. */
+export async function saveOwnerProfile(body: OwnerProfileInput): Promise<SaveResult<OwnerProfile>> {
   const headers = await ownerHeaders()
-  const result = await api.PUT('/me', { headers, body }).catch((error: unknown) => {
-    console.error('Saving the owner profile failed', error) // API unreachable
+  return toSaveResult('Saving the owner profile', api.PUT('/me', { headers, body }))
+}
+
+/** The owner's weekly schedule, sorted by day and start; empty until it is first saved. */
+export async function getAvailability(): Promise<AvailabilityWindow[]> {
+  const { data, error, response } = await api.GET('/me/availability', {
+    headers: await ownerHeaders(),
+  })
+  if (!data) throw apiError('Loading the availability', response.status, error)
+  return data.rules
+}
+
+/** Replaces the owner's whole weekly schedule. */
+export async function saveAvailability(
+  rules: AvailabilityWindow[],
+): Promise<SaveResult<AvailabilityWindow[]>> {
+  const headers = await ownerHeaders()
+  const result = await toSaveResult(
+    'Saving the availability',
+    api.PUT('/me/availability', { headers, body: { rules } }),
+  )
+  return result.ok ? { ok: true, data: result.data.rules } : result
+}
+
+async function toSaveResult<T>(
+  action: string,
+  request: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<SaveResult<T>> {
+  const result = await request.catch((error: unknown) => {
+    console.error(`${action} failed`, error) // API unreachable
     return null
   })
   if (!result) return { ok: false, status: 0, error: null }
-  if (result.data) return { ok: true, profile: result.data }
+  if (result.data) return { ok: true, data: result.data }
   return { ok: false, status: result.response.status, error: result.error }
 }

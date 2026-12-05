@@ -331,6 +331,85 @@
         ],
         "tags": ["owner"]
       }
+    },
+    "/me/availability": {
+      "get": {
+        "operationId": "AvailabilityController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyAvailabilityDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid internal key or session token."
+          },
+          "404": {
+            "description": "Signed in, but onboarding is not finished yet."
+          },
+          "503": {
+            "description": "Owner sign-in is not configured on this server."
+          }
+        },
+        "security": [
+          {
+            "internal-key": [],
+            "bearer": []
+          }
+        ],
+        "tags": ["owner"]
+      },
+      "put": {
+        "operationId": "AvailabilityController_replace",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeeklyAvailabilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyAvailabilityDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid times, or windows that overlap."
+          },
+          "401": {
+            "description": "Missing or invalid internal key or session token."
+          },
+          "404": {
+            "description": "Signed in, but onboarding is not finished yet."
+          },
+          "503": {
+            "description": "Owner sign-in is not configured on this server."
+          }
+        },
+        "security": [
+          {
+            "internal-key": [],
+            "bearer": []
+          }
+        ],
+        "tags": ["owner"]
+      }
     }
   },
   "info": {
@@ -584,6 +663,43 @@
           }
         },
         "required": ["name", "slug", "timezone", "slotDurationMinutes"]
+      },
+      "AvailabilityWindowDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "example": 1,
+            "description": "ISO weekday: 1 = Monday."
+          },
+          "startTime": {
+            "type": "string",
+            "example": "09:00",
+            "pattern": "^([01]\\d|2[0-3]):(00|15|30|45)$",
+            "description": "Local time, HH:MM."
+          },
+          "endTime": {
+            "type": "string",
+            "example": "17:00",
+            "pattern": "^(([01]\\d|2[0-3]):(00|15|30|45)|24:00)$",
+            "description": "Local time; 24:00 = midnight."
+          }
+        },
+        "required": ["weekday", "startTime", "endTime"]
+      },
+      "WeeklyAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityWindowDto"
+            }
+          }
+        },
+        "required": ["rules"]
       }
     }
   }
