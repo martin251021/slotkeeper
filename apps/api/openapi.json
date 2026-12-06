@@ -253,6 +253,93 @@
         "tags": ["public"]
       }
     },
+    "/public/bookings/{token}": {
+      "get": {
+        "operationId": "GuestBookingController_find",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestBookingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid internal API key."
+          },
+          "404": {
+            "description": "No booking with this token."
+          },
+          "429": {
+            "description": "Too many requests for this guest."
+          }
+        },
+        "security": [
+          {
+            "internal-key": []
+          }
+        ],
+        "tags": ["public"]
+      }
+    },
+    "/public/bookings/{token}/cancel": {
+      "post": {
+        "operationId": "GuestBookingController_cancel",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestBookingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid internal API key."
+          },
+          "404": {
+            "description": "No booking with this token."
+          },
+          "409": {
+            "description": "The booking has already started."
+          },
+          "429": {
+            "description": "Too many requests for this guest."
+          }
+        },
+        "security": [
+          {
+            "internal-key": []
+          }
+        ],
+        "tags": ["public"]
+      }
+    },
     "/me": {
       "get": {
         "operationId": "MeController_get",
@@ -443,6 +530,52 @@
           },
           "404": {
             "description": "Signed in, but onboarding is not finished yet."
+          },
+          "503": {
+            "description": "Owner sign-in is not configured on this server."
+          }
+        },
+        "security": [
+          {
+            "internal-key": [],
+            "bearer": []
+          }
+        ],
+        "tags": ["owner"]
+      }
+    },
+    "/me/bookings/{id}/cancel": {
+      "post": {
+        "operationId": "BookingsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerBookingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid internal key or session token."
+          },
+          "404": {
+            "description": "No such booking of this owner."
+          },
+          "409": {
+            "description": "The booking has already started."
           },
           "503": {
             "description": "Owner sign-in is not configured on this server."
@@ -654,6 +787,44 @@
         },
         "required": ["startsAt", "endsAt", "id", "cancelToken"]
       },
+      "GuestBookingDto": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-05T08:00:00.000Z"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-05T08:30:00.000Z"
+          },
+          "guestName": {
+            "type": "string",
+            "example": "Jana Nováková"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["confirmed", "cancelled"]
+          },
+          "cancelledBy": {
+            "type": "string",
+            "enum": ["owner", "guest"],
+            "nullable": true,
+            "description": "Who cancelled the booking; null while it is confirmed."
+          },
+          "owner": {
+            "description": "The owner the booking is with.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicProfileDto"
+              }
+            ]
+          }
+        },
+        "required": ["startsAt", "endsAt", "guestName", "status", "cancelledBy", "owner"]
+      },
       "OwnerProfileDto": {
         "type": "object",
         "properties": {
@@ -775,9 +946,15 @@
           "status": {
             "type": "string",
             "enum": ["confirmed", "cancelled"]
+          },
+          "cancelledBy": {
+            "type": "string",
+            "enum": ["owner", "guest"],
+            "nullable": true,
+            "description": "Who cancelled the booking; null while it is confirmed."
           }
         },
-        "required": ["id", "guestName", "guestEmail", "startsAt", "endsAt", "status"]
+        "required": ["id", "guestName", "guestEmail", "startsAt", "endsAt", "status", "cancelledBy"]
       },
       "OwnerBookingsDto": {
         "type": "object",

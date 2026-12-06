@@ -49,9 +49,27 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
   return typeof message === 'string' ? message : fallback
 }
 
+/** The outcome of a request that changes something. Network errors come back as status 0. */
+export type SaveResult<T> = { ok: true; data: T } | { ok: false; status: number; error: unknown }
+
+/** Turns an API call into a SaveResult; logs when the API cannot be reached. */
+export async function toSaveResult<T>(
+  action: string,
+  request: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<SaveResult<T>> {
+  const result = await request.catch((error: unknown) => {
+    console.error(`${action} failed`, error) // API unreachable
+    return null
+  })
+  if (!result) return { ok: false, status: 0, error: null }
+  if (result.data) return { ok: true, data: result.data }
+  return { ok: false, status: result.response.status, error: result.error }
+}
+
 export type PublicProfile = components['schemas']['PublicProfileDto']
 export type Slot = components['schemas']['SlotDto']
 export type BookingCreated = components['schemas']['BookingCreatedDto']
+export type GuestBooking = components['schemas']['GuestBookingDto']
 
 export type ApiHealth = { ok: boolean }
 

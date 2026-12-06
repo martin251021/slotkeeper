@@ -2,11 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
-import { BookingList } from '@/components/booking-list'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInEnabled } from '@/lib/clerk'
 import { getBookings, getOwnerProfile } from '@/lib/owner'
+import { siteOrigin } from '@/lib/site'
+import { BookingList, type ListOwner } from '../_components/booking-list'
 
 export const metadata: Metadata = { title: 'Bookings · Slotkeeper' }
 
@@ -31,8 +32,13 @@ async function Bookings() {
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'not-onboarded') redirect('/onboarding')
 
-  const { timezone, slug } = result.profile
-  const [upcoming, past] = await Promise.all([getBookings('upcoming'), getBookings('past')])
+  const { name, timezone, slug } = result.profile
+  const [upcoming, past, origin] = await Promise.all([
+    getBookings('upcoming'),
+    getBookings('past'),
+    siteOrigin(),
+  ])
+  const owner: ListOwner = { name, timeZone: timezone, bookingPageUrl: `${origin}/u/${slug}` }
   const now = new Date()
 
   return (
@@ -44,7 +50,7 @@ async function Bookings() {
         </CardHeader>
         <CardContent>
           {upcoming.length > 0 ? (
-            <BookingList bookings={upcoming} timeZone={timezone} now={now} />
+            <BookingList bookings={upcoming} owner={owner} now={now} />
           ) : (
             <p className="text-sm text-muted-foreground">
               No upcoming bookings. Share{' '}
@@ -64,7 +70,7 @@ async function Bookings() {
         </CardHeader>
         <CardContent>
           {past.length > 0 ? (
-            <BookingList bookings={past} timeZone={timezone} now={now} />
+            <BookingList bookings={past} owner={owner} now={now} />
           ) : (
             <p className="text-sm text-muted-foreground">No past bookings yet.</p>
           )}

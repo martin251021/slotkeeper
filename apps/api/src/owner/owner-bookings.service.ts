@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm'
 import { LessThanOrEqual, MoreThan, type Repository } from 'typeorm'
 import type { OwnerIdentity } from '../auth/owner-auth.guard.js'
 import { Booking } from '../bookings/booking.entity.js'
+import { BookingCancellationService } from '../bookings/booking-cancellation.service.js'
 import {
   type BookingScope,
   OwnerBookingDto,
@@ -18,6 +19,7 @@ export const MAX_PAST_BOOKINGS = 50
 export class OwnerBookingsService {
   constructor(
     private readonly owners: OwnerService,
+    private readonly cancellation: BookingCancellationService,
     @InjectRepository(Booking) private readonly bookings: Repository<Booking>,
   ) {}
 
@@ -41,5 +43,12 @@ export class OwnerBookingsService {
             take: MAX_PAST_BOOKINGS,
           })
     return { bookings: bookings.map(OwnerBookingDto.from) }
+  }
+
+  /** Cancels one of the owner's bookings; 404 for a booking that is not theirs. */
+  async cancel(owner: OwnerIdentity, id: string): Promise<OwnerBookingDto> {
+    const user = await this.owners.get(owner)
+    const booking = await this.cancellation.cancel({ id, userId: user.id }, 'owner')
+    return OwnerBookingDto.from(booking)
   }
 }

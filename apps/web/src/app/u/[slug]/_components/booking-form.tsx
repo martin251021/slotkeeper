@@ -1,13 +1,14 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { Slot } from '@/lib/api'
+import { formatRange } from '@/lib/local-time'
 import { type BookingState, bookSlot } from '../actions'
-import { formatRange } from './format'
 
 type Props = { slug: string; slot: Slot; onBack: () => void }
 
@@ -26,7 +27,17 @@ export function BookingForm({ slug, slot, onBack }: Props) {
             {formatRange(state.booking.startsAt, state.booking.endsAt)}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col items-start gap-4">
+          <p className="text-sm text-muted-foreground">
+            Need to cancel?{' '}
+            <Link
+              href={`/bookings/${state.booking.cancelToken}`}
+              className="font-medium text-foreground underline underline-offset-4"
+            >
+              Manage your booking
+            </Link>
+            . Bookmark that page: there is no confirmation email, and it is the only way to cancel.
+          </p>
           <Button variant="outline" onClick={onBack}>
             Book another time
           </Button>

@@ -3,12 +3,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
-import { BookingList } from '@/components/booking-list'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInEnabled } from '@/lib/clerk'
 import { getAvailability, getBookings, getOwnerProfile } from '@/lib/owner'
 import { summarizeSchedule } from '@/lib/schedule'
+import { siteOrigin } from '@/lib/site'
+import { BookingList } from './_components/booking-list'
 
 export const metadata: Metadata = { title: 'Dashboard · Slotkeeper' }
 
@@ -33,8 +34,14 @@ async function Dashboard() {
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'not-onboarded') redirect('/onboarding')
   const { profile } = result
-  const [rules, upcoming] = await Promise.all([getAvailability(), getBookings('upcoming')])
+  const [rules, upcoming, origin] = await Promise.all([
+    getAvailability(),
+    getBookings('upcoming'),
+    siteOrigin(),
+  ])
   const hours = summarizeSchedule(rules)
+  // Cancelled bookings stay in the list (with "Email the guest"), but are not counted.
+  const confirmed = upcoming.filter((booking) => booking.status === 'confirmed').length
 
   return (
     <>
@@ -60,7 +67,7 @@ async function Dashboard() {
           <CardTitle>Upcoming bookings</CardTitle>
           <CardDescription>
             {upcoming.length > 0
-              ? `Times are in ${profile.timezone.replaceAll('_', ' ')}.`
+              ? `${confirmed} confirmed. Times are in ${profile.timezone.replaceAll('_', ' ')}.`
               : 'No upcoming bookings yet.'}
           </CardDescription>
         </CardHeader>
@@ -68,14 +75,16 @@ async function Dashboard() {
           {upcoming.length > 0 && (
             <BookingList
               bookings={upcoming.slice(0, DASHBOARD_BOOKINGS)}
-              timeZone={profile.timezone}
+              owner={{
+                name: profile.name,
+                timeZone: profile.timezone,
+                bookingPageUrl: `${origin}/u/${profile.slug}`,
+              }}
               now={new Date()}
             />
           )}
           <Link href="/dashboard/bookings" className="font-medium underline underline-offset-4">
-            {upcoming.length > DASHBOARD_BOOKINGS
-              ? `See all ${upcoming.length} upcoming bookings`
-              : 'See all bookings'}
+            See all bookings
           </Link>
         </CardContent>
       </Card>

@@ -7,6 +7,9 @@ import { buildDataSourceOptions } from '../src/database/database.options.js'
 import { User } from '../src/users/user.entity.js'
 
 /** Runs against a real Postgres (Testcontainers): the behaviour under test is the database constraint itself. */
+/** SQLSTATE of a CHECK constraint violation. */
+const CHECK = '23514'
+
 describe('bookings_no_overlap (database constraint)', () => {
   let container: StartedPostgreSqlContainer
   let dataSource: DataSource
@@ -23,6 +26,12 @@ describe('bookings_no_overlap (database constraint)', () => {
       endsAt: at(end),
       ...extra,
     })
+
+  const cancelled: Partial<Booking> = {
+    status: 'cancelled',
+    cancelledAt: new Date(),
+    cancelledBy: 'guest',
+  }
 
   const expectPgError = async (promise: Promise<unknown>, code: string) => {
     const error = await promise.then(
@@ -68,9 +77,24 @@ describe('bookings_no_overlap (database constraint)', () => {
   })
 
   it('frees the slot once a booking is cancelled', async () => {
-    await bookings.save(booking('09:00', '09:30', { status: 'cancelled' }))
+    await bookings.save(booking('09:00', '09:30', cancelled))
 
     await expect(bookings.save(booking('09:00', '09:30'))).resolves.toBeDefined()
+  })
+
+  it('keeps the cancellation details in step with the status', async () => {
+    // Cancelled without saying when and by whom.
+    await expectPgError(bookings.save(booking('09:00', '09:30', { status: 'cancelled' })), CHECK)
+    // Confirmed, but with cancellation details.
+    await expectPgError(
+      bookings.save(booking('10:00', '10:30', { ...cancelled, status: 'confirmed' })),
+      CHECK,
+    )
+    // Cancelled by someone unknown.
+    await expectPgError(
+      bookings.save(booking('11:00', '11:30', { ...cancelled, cancelledBy: 'admin' as 'owner' })),
+      CHECK,
+    )
   })
 
   it("does not block other users' calendars", async () => {
