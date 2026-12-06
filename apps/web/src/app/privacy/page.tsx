@@ -67,8 +67,8 @@ export default function PrivacyPage() {
             <Link href="/u/demo" className="underline underline-offset-4">
               /u/demo
             </Link>{' '}
-            is reset regularly, together with its bookings. Bookings made there are not shown to
-            anyone else: the public demo dashboard shows only made-up sample bookings. Owner
+            is reset regularly, together with its bookings. The public demo dashboard shows bookings
+            made there only with their time and status, never with the name or email. Owner
             accounts, their pages and bookings are kept until the owner asks for deletion. Bookings
             are deleted together with the owner&apos;s account.
           </p>

@@ -433,6 +433,40 @@ export interface components {
     OwnerBookingsDto: {
       bookings: components['schemas']['OwnerBookingDto'][]
     }
+    DemoBookingDto: {
+      /** Format: uuid */
+      id: string
+      /**
+       * Format: date-time
+       * @example 2026-01-05T08:00:00.000Z
+       */
+      startsAt: string
+      /**
+       * Format: date-time
+       * @example 2026-01-05T08:30:00.000Z
+       */
+      endsAt: string
+      /** @enum {string} */
+      status: 'confirmed' | 'cancelled'
+      /**
+       * @description Who cancelled the booking; null while it is confirmed.
+       * @enum {string|null}
+       */
+      cancelledBy: 'owner' | 'guest' | null
+      /**
+       * @description The sample guest's name; null for a visitor's booking.
+       * @example Emma Johnson
+       */
+      guestName: string | null
+      /**
+       * @description The sample guest's email; null for a visitor's booking.
+       * @example emma@example.com
+       */
+      guestEmail: string | null
+    }
+    DemoBookingsDto: {
+      bookings: components['schemas']['DemoBookingDto'][]
+    }
   }
   responses: never
   parameters: never
@@ -1097,7 +1131,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['OwnerBookingsDto']
+          'application/json': components['schemas']['DemoBookingsDto']
         }
       }
       /** @description Missing or invalid internal API key. */

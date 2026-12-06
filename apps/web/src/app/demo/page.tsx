@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: 'Demo dashboard · Slotkeeper' }
 
 /**
  * The owner dashboard of the demo owner, for visitors who want to see the owner area
- * without signing in. Read-only, with made-up bookings only.
+ * without signing in. Read-only: made-up sample bookings, plus visitors' bookings from
+ * /u/demo with the time only.
  */
 export default function DemoPage() {
   return (
@@ -35,7 +36,8 @@ async function Demo() {
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Hi, {profile.name}</h1>
         <p className="text-sm text-muted-foreground">
-          This is a demo of the owner dashboard, with made-up bookings. It is read-only.
+          This is a demo of the owner dashboard, with made-up bookings and anonymized bookings from
+          visitors. It is read-only.
           {signInEnabled && (
             <>
               {' '}

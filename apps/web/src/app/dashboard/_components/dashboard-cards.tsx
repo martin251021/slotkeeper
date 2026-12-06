@@ -1,15 +1,15 @@
 import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { AvailabilityWindow, OwnerBooking, OwnerProfile } from '@/lib/owner'
+import type { AvailabilityWindow, OwnerProfile } from '@/lib/owner'
 import { summarizeSchedule } from '@/lib/schedule'
-import { BookingList } from './booking-list'
+import { BookingList, type ListBooking } from './booking-list'
 
 /** How many upcoming bookings the dashboard shows; the rest are on /dashboard/bookings. */
 const DASHBOARD_BOOKINGS = 5
 
 type Props = {
   profile: OwnerProfile
-  upcoming: OwnerBooking[]
+  upcoming: ListBooking[]
   rules: AvailabilityWindow[]
   /** The site's origin, for the booking page link in "Email the guest". */
   origin: string
@@ -31,7 +31,7 @@ export function DashboardCards({ profile, upcoming, rules, origin, demo = false 
           <CardTitle>{demo ? 'The booking page' : 'Your booking page'}</CardTitle>
           <CardDescription>
             {demo
-              ? 'Try booking a slot. Your booking stays private and is not shown in this demo.'
+              ? 'Try booking a slot. It then appears in the demo bookings with its time and status, without your name or email.'
               : 'Share this link with the people who book you.'}
           </CardDescription>
         </CardHeader>

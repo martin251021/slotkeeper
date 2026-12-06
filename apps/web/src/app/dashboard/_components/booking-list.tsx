@@ -1,8 +1,15 @@
 import { Button } from '@/components/ui/button'
 import { cancellationMailto, formatTimeRange, groupByDay, mailtoAddress } from '@/lib/bookings'
+import type { DemoBooking } from '@/lib/demo'
 import type { OwnerBooking } from '@/lib/owner'
 import { cn } from '@/lib/utils'
 import { CancelBooking } from './cancel-booking'
+
+/**
+ * An owner's booking, or one on the demo dashboard. A demo visitor's booking comes
+ * anonymized from the API, with the guest's name and email null.
+ */
+export type ListBooking = OwnerBooking | DemoBooking
 
 /** What the list needs to know about the owner. */
 export type ListOwner = {
@@ -14,7 +21,7 @@ export type ListOwner = {
 }
 
 type Props = {
-  bookings: OwnerBooking[]
+  bookings: ListBooking[]
   owner: ListOwner
   now: Date
   /** The demo: the Cancel button is shown, but disabled. */
@@ -51,11 +58,12 @@ function BookingRow({
   now,
   readOnly,
 }: {
-  booking: OwnerBooking
+  booking: ListBooking
   owner: ListOwner
   now: Date
   readOnly: boolean
 }) {
+  const { guestName, guestEmail } = booking
   const cancelled = booking.status === 'cancelled'
   const upcoming = new Date(booking.startsAt) > now
   return (
@@ -76,19 +84,25 @@ function BookingRow({
         {formatTimeRange(booking, owner.timeZone)}
       </span>
       <span className="flex flex-wrap items-baseline gap-x-2">
-        <span className={cn(cancelled && 'line-through')}>{booking.guestName}</span>
+        <span className={cn(cancelled && 'line-through')}>{guestName ?? 'Guest'}</span>
         {cancelled && (
           <span className="text-xs">
             {booking.cancelledBy === 'guest' ? 'Cancelled by guest' : 'Cancelled by you'}
           </span>
         )}
       </span>
-      <a
-        href={`mailto:${mailtoAddress(booking.guestEmail)}`}
-        className="col-start-2 truncate text-muted-foreground hover:underline"
-      >
-        {booking.guestEmail}
-      </a>
+      {guestEmail !== null ? (
+        <a
+          href={`mailto:${mailtoAddress(guestEmail)}`}
+          className="col-start-2 truncate text-muted-foreground hover:underline"
+        >
+          {guestEmail}
+        </a>
+      ) : (
+        <span className="col-start-2 text-muted-foreground">
+          A visitor&apos;s booking, name and email hidden
+        </span>
+      )}
       <div className="col-start-3 row-span-2 row-start-1 self-center">
         {!cancelled &&
           upcoming &&
@@ -100,14 +114,18 @@ function BookingRow({
             <CancelBooking id={booking.id} />
           ))}
         {/* No emails yet: the owner tells the guest themselves. */}
-        {cancelled && upcoming && booking.cancelledBy === 'owner' && (
-          <a
-            href={cancellationMailto(booking, owner)}
-            className="text-xs font-medium text-foreground underline underline-offset-4"
-          >
-            Email the guest
-          </a>
-        )}
+        {cancelled &&
+          upcoming &&
+          booking.cancelledBy === 'owner' &&
+          guestName !== null &&
+          guestEmail !== null && (
+            <a
+              href={cancellationMailto({ ...booking, guestName, guestEmail }, owner)}
+              className="text-xs font-medium text-foreground underline underline-offset-4"
+            >
+              Email the guest
+            </a>
+          )}
       </div>
     </li>
   )

@@ -25,31 +25,32 @@ export class OwnerBookingsService {
 
   async list(owner: OwnerIdentity, scope: BookingScope): Promise<OwnerBookingsDto> {
     const user = await this.owners.get(owner)
-    return this.listWhere({ userId: user.id }, scope)
+    const bookings = await this.findWhere({ userId: user.id }, scope)
+    return { bookings: bookings.map(OwnerBookingDto.from) }
   }
 
   /**
    * Bookings matching `where` (always one user's). Upcoming are the bookings that have
    * not ended yet (one in progress included), soonest first. Past are the ended ones,
-   * latest first. Cancelled bookings are included with their status.
+   * latest first. Cancelled bookings are included with their status. Entities, so that
+   * the demo can map them to its own, anonymized DTO.
    */
-  async listWhere(
+  findWhere(
     where: FindOptionsWhere<Booking> & { userId: string },
     scope: BookingScope,
-  ): Promise<OwnerBookingsDto> {
+  ): Promise<Booking[]> {
     const now = new Date()
-    const bookings =
-      scope === 'upcoming'
-        ? await this.bookings.find({
-            where: { ...where, endsAt: MoreThan(now) },
-            order: { startsAt: 'ASC', createdAt: 'ASC' },
-          })
-        : await this.bookings.find({
-            where: { ...where, endsAt: LessThanOrEqual(now) },
-            order: { startsAt: 'DESC', createdAt: 'DESC' },
-            take: MAX_PAST_BOOKINGS,
-          })
-    return { bookings: bookings.map(OwnerBookingDto.from) }
+    if (scope === 'upcoming') {
+      return this.bookings.find({
+        where: { ...where, endsAt: MoreThan(now) },
+        order: { startsAt: 'ASC', createdAt: 'ASC' },
+      })
+    }
+    return this.bookings.find({
+      where: { ...where, endsAt: LessThanOrEqual(now) },
+      order: { startsAt: 'DESC', createdAt: 'DESC' },
+      take: MAX_PAST_BOOKINGS,
+    })
   }
 
   /** Cancels one of the owner's bookings; 404 for a booking that is not theirs. */
