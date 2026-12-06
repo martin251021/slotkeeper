@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
+import { useActionState, useEffectEvent, useLayoutEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -17,8 +17,19 @@ export function BookingForm({ slug, slot, onBack }: Props) {
     bookSlot.bind(null, slug),
     { status: 'idle' },
   )
+  const booked = state.status === 'booked'
 
-  if (state.status === 'booked') {
+  // With Cache Components, Next hides a page on navigation instead of unmounting it, and
+  // restores its state on return. After a booking, go back to the slot list as soon as the
+  // page is hidden, so a guest who returns (e.g. after cancelling) does not see a stale
+  // confirmation. The cleanup runs when the page is hidden or the form unmounts.
+  const startOver = useEffectEvent(onBack)
+  useLayoutEffect(() => {
+    if (!booked) return
+    return () => startOver()
+  }, [booked])
+
+  if (booked) {
     return (
       <Card>
         <CardHeader>
