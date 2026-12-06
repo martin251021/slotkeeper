@@ -51,8 +51,12 @@ describe('demo reset on startup', () => {
 
     const bookings = await dataSource.getRepository(Booking).findBy({ userId: demo.id })
     expect(bookings.map((b) => b.guestEmail)).not.toContain('visitor@example.com')
-    expect(bookings).toHaveLength(6) // 2 sample bookings on each of the next 3 working days
-    expect(bookings.every((b) => b.startsAt.getTime() > Date.now())).toBe(true)
+    // 6 on the next 3 working days, 4 on the last 3; all of them samples.
+    const upcoming = bookings.filter((b) => b.startsAt.getTime() > Date.now())
+    expect(upcoming).toHaveLength(6)
+    expect(bookings).toHaveLength(10)
+    expect(bookings.every((b) => b.isSample)).toBe(true)
+    expect(bookings.filter((b) => b.status === 'cancelled')).toHaveLength(3)
 
     const rules = await dataSource.getRepository(AvailabilityRule).countBy({ userId: demo.id })
     expect(rules).toBe(10) // Mon–Fri, two windows a day

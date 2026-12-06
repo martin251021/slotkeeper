@@ -16,5 +16,7 @@ import { OwnerBookingsService } from './owner-bookings.service.js'
   imports: [TypeOrmModule.forFeature([User, AvailabilityRule, Booking]), BookingsModule],
   controllers: [MeController, AvailabilityController, BookingsController],
   providers: [OwnerService, OwnerAvailabilityService, OwnerBookingsService, OwnerAuthGuard],
+  // The demo dashboard reads the demo owner's data through the same queries.
+  exports: [OwnerAvailabilityService, OwnerBookingsService],
 })
 export class OwnerModule {}

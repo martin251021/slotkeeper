@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { cancellationMailto, formatTimeRange, groupByDay, mailtoAddress } from '@/lib/bookings'
 import type { OwnerBooking } from '@/lib/owner'
 import { cn } from '@/lib/utils'
@@ -12,10 +13,16 @@ export type ListOwner = {
   bookingPageUrl: string
 }
 
-type Props = { bookings: OwnerBooking[]; owner: ListOwner; now: Date }
+type Props = {
+  bookings: OwnerBooking[]
+  owner: ListOwner
+  now: Date
+  /** The demo: the Cancel button is shown, but disabled. */
+  readOnly?: boolean
+}
 
 /** Bookings under a heading per day: time, guest and their email, and what can be done. */
-export function BookingList({ bookings, owner, now }: Props) {
+export function BookingList({ bookings, owner, now, readOnly = false }: Props) {
   return (
     <div className="flex flex-col gap-5">
       {groupByDay(bookings, owner.timeZone, now).map((day) => (
@@ -23,7 +30,13 @@ export function BookingList({ bookings, owner, now }: Props) {
           <h2 className="text-sm font-medium text-muted-foreground">{day.label}</h2>
           <ul className="flex flex-col divide-y rounded-lg ring-1 ring-foreground/10">
             {day.bookings.map((booking) => (
-              <BookingRow key={booking.id} booking={booking} owner={owner} now={now} />
+              <BookingRow
+                key={booking.id}
+                booking={booking}
+                owner={owner}
+                now={now}
+                readOnly={readOnly}
+              />
             ))}
           </ul>
         </section>
@@ -36,10 +49,12 @@ function BookingRow({
   booking,
   owner,
   now,
+  readOnly,
 }: {
   booking: OwnerBooking
   owner: ListOwner
   now: Date
+  readOnly: boolean
 }) {
   const cancelled = booking.status === 'cancelled'
   const upcoming = new Date(booking.startsAt) > now
@@ -75,7 +90,15 @@ function BookingRow({
         {booking.guestEmail}
       </a>
       <div className="col-start-3 row-span-2 row-start-1 self-center">
-        {!cancelled && upcoming && <CancelBooking id={booking.id} />}
+        {!cancelled &&
+          upcoming &&
+          (readOnly ? (
+            <Button type="button" variant="ghost" size="sm" disabled>
+              Cancel
+            </Button>
+          ) : (
+            <CancelBooking id={booking.id} />
+          ))}
         {/* No emails yet: the owner tells the guest themselves. */}
         {cancelled && upcoming && booking.cancelledBy === 'owner' && (
           <a

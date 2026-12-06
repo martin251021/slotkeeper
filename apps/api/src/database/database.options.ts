@@ -4,11 +4,16 @@ import { Booking } from '../bookings/booking.entity.js'
 import { User } from '../users/user.entity.js'
 import { InitialSchema1764633600000 } from './migrations/1764633600000-InitialSchema.js'
 import { BookingCancellation1796541265311 } from './migrations/1796541265311-BookingCancellation.js'
+import { DemoSampleBookings1796554671850 } from './migrations/1796554671850-DemoSampleBookings.js'
 
 export const entities = [User, AvailabilityRule, Booking]
 
 // Listed explicitly instead of globbed: works the same from src (tests) and dist (runtime).
-export const migrations = [InitialSchema1764633600000, BookingCancellation1796541265311]
+export const migrations = [
+  InitialSchema1764633600000,
+  BookingCancellation1796541265311,
+  DemoSampleBookings1796554671850,
+]
 
 export interface DatabaseEnv {
   databaseUrl: string

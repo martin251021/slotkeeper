@@ -3,11 +3,10 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInEnabled } from '@/lib/clerk'
 import { getBookings, getOwnerProfile } from '@/lib/owner'
 import { siteOrigin } from '@/lib/site'
-import { BookingList, type ListOwner } from '../_components/booking-list'
+import { BookingsCards } from '../_components/bookings-cards'
 
 export const metadata: Metadata = { title: 'Bookings · Slotkeeper' }
 
@@ -32,50 +31,10 @@ async function Bookings() {
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'not-onboarded') redirect('/onboarding')
 
-  const { name, timezone, slug } = result.profile
   const [upcoming, past, origin] = await Promise.all([
     getBookings('upcoming'),
     getBookings('past'),
     siteOrigin(),
   ])
-  const owner: ListOwner = { name, timeZone: timezone, bookingPageUrl: `${origin}/u/${slug}` }
-  const now = new Date()
-
-  return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Upcoming bookings</CardTitle>
-          <CardDescription>Times are in {timezone.replaceAll('_', ' ')}.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {upcoming.length > 0 ? (
-            <BookingList bookings={upcoming} owner={owner} now={now} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No upcoming bookings. Share{' '}
-              <Link href={`/u/${slug}`} className="font-medium underline underline-offset-4">
-                /u/{slug}
-              </Link>{' '}
-              to get some.
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Past bookings</CardTitle>
-          <CardDescription>The latest 50.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {past.length > 0 ? (
-            <BookingList bookings={past} owner={owner} now={now} />
-          ) : (
-            <p className="text-sm text-muted-foreground">No past bookings yet.</p>
-          )}
-        </CardContent>
-      </Card>
-    </>
-  )
+  return <BookingsCards profile={result.profile} upcoming={upcoming} past={past} origin={origin} />
 }

@@ -24,6 +24,9 @@ export default function Home() {
         <Link href="/u/demo" className="underline underline-offset-4">
           Try the demo calendar
         </Link>
+        <Link href="/demo" className="underline underline-offset-4">
+          View the demo dashboard
+        </Link>
         {/* The dashboard sends signed-out visitors to sign-in first. */}
         {signInEnabled && (
           <Link href="/dashboard" className="underline underline-offset-4">
