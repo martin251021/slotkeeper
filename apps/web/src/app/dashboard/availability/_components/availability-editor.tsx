@@ -11,10 +11,12 @@ type Props = {
   initial: WeeklyWindow[]
   /** The initial hours are a suggestion that is not saved yet. */
   suggested: boolean
+  /** The read-only demo: the week can be edited, but Save stays disabled. */
+  demo?: boolean
 }
 
 /** The weekly schedule: the week being edited, and saving it as a whole. */
-export function AvailabilityEditor({ initial, suggested }: Props) {
+export function AvailabilityEditor({ initial, suggested, demo = false }: Props) {
   const [week, setWeek] = useState<Week>(() => toWeek(initial))
   // What the API has: the loaded schedule, or the last one saved here. A suggestion is unsaved.
   const [loaded] = useState<Week | null>(() => (suggested ? null : toWeek(initial)))
@@ -31,6 +33,7 @@ export function AvailabilityEditor({ initial, suggested }: Props) {
     setWeek((current) => current.map((w, i) => (i === day ? windows : w)))
 
   const onSave = () => {
+    if (demo) return
     const rules = toRules(week)
     startTransition(() => save(rules))
   }
@@ -54,7 +57,7 @@ export function AvailabilityEditor({ initial, suggested }: Props) {
         <Button
           type="button"
           onClick={onSave}
-          disabled={pending || problems.some(Boolean) || !dirty}
+          disabled={demo || pending || problems.some(Boolean) || !dirty}
         >
           {pending ? 'Saving…' : 'Save hours'}
         </Button>
@@ -69,6 +72,11 @@ export function AvailabilityEditor({ initial, suggested }: Props) {
       </div>
 
       <p aria-live="polite" className="text-sm">
+        {demo && (
+          <span className="text-muted-foreground">
+            Try changing the hours. Saving is off in the demo.
+          </span>
+        )}
         {suggested && saved === null && !pending && (
           <span className="text-muted-foreground">
             Suggested hours. Save them to let guests book you.

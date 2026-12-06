@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { LessThanOrEqual, MoreThan, type Repository } from 'typeorm'
+import { type FindOptionsWhere, LessThanOrEqual, MoreThan, type Repository } from 'typeorm'
 import type { OwnerIdentity } from '../auth/owner-auth.guard.js'
 import { Booking } from '../bookings/booking.entity.js'
 import { BookingCancellationService } from '../bookings/booking-cancellation.service.js'
@@ -14,7 +14,7 @@ import { OwnerService } from './owner.service.js'
 /** How many past bookings are returned; there is no paging yet. */
 export const MAX_PAST_BOOKINGS = 50
 
-/** The signed-in owner's bookings. */
+/** The signed-in owner's bookings; the listing is shared with the demo dashboard. */
 @Injectable()
 export class OwnerBookingsService {
   constructor(
@@ -23,22 +23,29 @@ export class OwnerBookingsService {
     @InjectRepository(Booking) private readonly bookings: Repository<Booking>,
   ) {}
 
-  /**
-   * Upcoming are the bookings that have not ended yet (one in progress included),
-   * soonest first. Past are the ended ones, latest first. Cancelled bookings are
-   * included with their status.
-   */
   async list(owner: OwnerIdentity, scope: BookingScope): Promise<OwnerBookingsDto> {
     const user = await this.owners.get(owner)
+    return this.listWhere({ userId: user.id }, scope)
+  }
+
+  /**
+   * Bookings matching `where` (always one user's). Upcoming are the bookings that have
+   * not ended yet (one in progress included), soonest first. Past are the ended ones,
+   * latest first. Cancelled bookings are included with their status.
+   */
+  async listWhere(
+    where: FindOptionsWhere<Booking> & { userId: string },
+    scope: BookingScope,
+  ): Promise<OwnerBookingsDto> {
     const now = new Date()
     const bookings =
       scope === 'upcoming'
         ? await this.bookings.find({
-            where: { userId: user.id, endsAt: MoreThan(now) },
+            where: { ...where, endsAt: MoreThan(now) },
             order: { startsAt: 'ASC', createdAt: 'ASC' },
           })
         : await this.bookings.find({
-            where: { userId: user.id, endsAt: LessThanOrEqual(now) },
+            where: { ...where, endsAt: LessThanOrEqual(now) },
             order: { startsAt: 'DESC', createdAt: 'DESC' },
             take: MAX_PAST_BOOKINGS,
           })

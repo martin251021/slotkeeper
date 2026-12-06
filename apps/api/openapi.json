@@ -589,6 +589,117 @@
         ],
         "tags": ["owner"]
       }
+    },
+    "/demo/profile": {
+      "get": {
+        "operationId": "DemoController_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerProfileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid internal API key."
+          },
+          "404": {
+            "description": "The demo owner has not been seeded."
+          },
+          "429": {
+            "description": "Too many requests for this guest."
+          }
+        },
+        "security": [
+          {
+            "internal-key": []
+          }
+        ],
+        "tags": ["demo"]
+      }
+    },
+    "/demo/bookings": {
+      "get": {
+        "operationId": "DemoController_bookings",
+        "parameters": [
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "upcoming: not ended yet, soonest first. past: already ended, latest first, at most 50.",
+            "schema": {
+              "default": "upcoming",
+              "type": "string",
+              "enum": ["upcoming", "past"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerBookingsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid internal API key."
+          },
+          "404": {
+            "description": "The demo owner has not been seeded."
+          },
+          "429": {
+            "description": "Too many requests for this guest."
+          }
+        },
+        "security": [
+          {
+            "internal-key": []
+          }
+        ],
+        "tags": ["demo"]
+      }
+    },
+    "/demo/availability": {
+      "get": {
+        "operationId": "DemoController_availability",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyAvailabilityDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid internal API key."
+          },
+          "404": {
+            "description": "The demo owner has not been seeded."
+          },
+          "429": {
+            "description": "Too many requests for this guest."
+          }
+        },
+        "security": [
+          {
+            "internal-key": []
+          }
+        ],
+        "tags": ["demo"]
+      }
     }
   },
   "info": {

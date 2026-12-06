@@ -74,6 +74,13 @@ export class Booking {
   @Column({ name: 'cancelled_by', type: 'text', nullable: true })
   cancelledBy: CancelledBy | null
 
+  /**
+   * Made-up booking from the demo seed. Only these are shown on the public demo
+   * dashboard; real visitors' bookings on the demo page never are. Only the seed sets it.
+   */
+  @Column({ name: 'is_sample', type: 'boolean', default: false })
+  isSample: boolean
+
   /** Secret sent to the guest so they can cancel without an account. */
   @Column({ name: 'cancel_token', type: 'uuid', unique: true })
   @Generated('uuid') // DEFAULT gen_random_uuid()

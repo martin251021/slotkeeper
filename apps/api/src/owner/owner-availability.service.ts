@@ -8,7 +8,7 @@ import { User } from '../users/user.entity.js'
 import type { WeeklyAvailabilityDto } from './dto/weekly-availability.dto.js'
 import { OwnerService } from './owner.service.js'
 
-/** The signed-in owner's weekly schedule. */
+/** The signed-in owner's weekly schedule; `read` is shared with the demo dashboard. */
 @Injectable()
 export class OwnerAvailabilityService {
   constructor(
@@ -51,8 +51,8 @@ export class OwnerAvailabilityService {
     return this.read(user.id)
   }
 
-  /** The saved schedule, sorted by day and start. */
-  private async read(userId: string): Promise<WeeklyAvailabilityDto> {
+  /** The saved schedule of a user, sorted by day and start. */
+  async read(userId: string): Promise<WeeklyAvailabilityDto> {
     const rules = await this.rules.find({
       where: { userId },
       order: { weekday: 'ASC', startTime: 'ASC' },

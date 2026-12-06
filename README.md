@@ -4,9 +4,9 @@
 
 A scheduling app: an owner sets weekly availability, guests book a time slot on the owner's public page.
 
-**Live demo:** [slotkeeper.dev/u/demo](https://slotkeeper.dev/u/demo) — the API sleeps when idle, so the first load can take about a minute. The demo resets each time the API wakes up, so bookings made there do not stay long.
+**Live demo:** [slotkeeper.dev/u/demo](https://slotkeeper.dev/u/demo) to book a slot, [slotkeeper.dev/demo](https://slotkeeper.dev/demo) for a read-only owner dashboard without signing in — the API sleeps when idle, so the first load can take about a minute. The demo resets each time the API wakes up, so bookings made there do not stay long.
 
-> Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data, owner sign-in with onboarding, the weekly availability editor, the owner's bookings list, and cancelling by the owner or by the guest through their link. See [Roadmap](#roadmap).
+> Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data, owner sign-in with onboarding, the weekly availability editor, the owner's bookings list, cancelling by the owner or by the guest through their link, and a read-only demo of the owner dashboard. See [Roadmap](#roadmap).
 
 ## Stack
 
@@ -96,3 +96,4 @@ Web on Vercel, API on Render, Postgres on Neon, all in Frankfurt. Every merge in
 - [x] CI and deployment (Vercel, Render, Neon)
 - [x] Rate limiting and demo reset
 - [x] Cancelling bookings: by the owner, and by the guest through a secret link
+- [x] Read-only demo of the owner dashboard at `/demo`, with sample bookings only
