@@ -13,7 +13,7 @@ const UPDATED = '5 December 2026'
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">
-      <article className="flex flex-col gap-4 text-sm leading-6 text-zinc-700 dark:text-zinc-300">
+      <article className="flex flex-col gap-4 text-sm leading-6 text-foreground/80">
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">Privacy</h1>
         <p className="text-muted-foreground">Last updated {UPDATED}</p>
 

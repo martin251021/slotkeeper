@@ -7,7 +7,7 @@ async function ApiStatus() {
   const { ok } = await getApiHealth()
   return (
     <span className="inline-flex items-center gap-2">
-      <span className={`size-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-red-500'}`} />
+      <span className={`size-2 rounded-full ${ok ? 'bg-success' : 'bg-destructive'}`} />
       API {ok ? 'online' : 'unreachable'}
     </span>
   )
@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-6 py-24">
       <h1 className="text-4xl font-semibold tracking-tight">Slotkeeper</h1>
-      <p className="text-lg text-zinc-600 dark:text-zinc-400">
+      <p className="text-lg text-muted-foreground">
         Share your availability, let people book a slot — and never get double-booked.
       </p>
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
@@ -34,7 +34,7 @@ export default function Home() {
           </Link>
         )}
       </div>
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-muted-foreground">
         <Suspense fallback={<span>Checking API…</span>}>
           <ApiStatus />
         </Suspense>
