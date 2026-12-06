@@ -7,7 +7,7 @@ import { BookingsCards } from '../../dashboard/_components/bookings-cards'
 
 export const metadata: Metadata = { title: 'Bookings · Demo · Slotkeeper' }
 
-/** The demo owner's upcoming and past sample bookings. Read-only. */
+/** The demo owner's upcoming and past bookings, visitors' ones anonymized. Read-only. */
 export default function DemoBookingsPage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-16">

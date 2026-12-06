@@ -645,7 +645,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OwnerBookingsDto"
+                  "$ref": "#/components/schemas/DemoBookingsDto"
                 }
               }
             }
@@ -1074,6 +1074,60 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OwnerBookingDto"
+            }
+          }
+        },
+        "required": ["bookings"]
+      },
+      "DemoBookingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-05T08:00:00.000Z"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-05T08:30:00.000Z"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["confirmed", "cancelled"]
+          },
+          "cancelledBy": {
+            "type": "string",
+            "enum": ["owner", "guest"],
+            "nullable": true,
+            "description": "Who cancelled the booking; null while it is confirmed."
+          },
+          "guestName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Emma Johnson",
+            "description": "The sample guest's name; null for a visitor's booking."
+          },
+          "guestEmail": {
+            "type": "string",
+            "nullable": true,
+            "example": "emma@example.com",
+            "description": "The sample guest's email; null for a visitor's booking."
+          }
+        },
+        "required": ["id", "startsAt", "endsAt", "status", "cancelledBy", "guestName", "guestEmail"]
+      },
+      "DemoBookingsDto": {
+        "type": "object",
+        "properties": {
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DemoBookingDto"
             }
           }
         },

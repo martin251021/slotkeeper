@@ -96,4 +96,4 @@ Web on Vercel, API on Render, Postgres on Neon, all in Frankfurt. Every merge in
 - [x] CI and deployment (Vercel, Render, Neon)
 - [x] Rate limiting and demo reset
 - [x] Cancelling bookings: by the owner, and by the guest through a secret link
-- [x] Read-only demo of the owner dashboard at `/demo`, with sample bookings only
+- [x] Read-only demo of the owner dashboard at `/demo`: sample bookings, plus visitors' bookings anonymized

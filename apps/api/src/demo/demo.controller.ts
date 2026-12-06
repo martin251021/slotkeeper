@@ -8,14 +8,16 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { INTERNAL_KEY_SCHEME } from '../common/internal-api/internal-api.js'
-import { OwnerBookingsDto, OwnerBookingsQueryDto } from '../owner/dto/owner-bookings.dto.js'
+import { OwnerBookingsQueryDto } from '../owner/dto/owner-bookings.dto.js'
 import { OwnerProfileDto } from '../owner/dto/owner-profile.dto.js'
 import { WeeklyAvailabilityDto } from '../owner/dto/weekly-availability.dto.js'
 import { DemoOwnerService } from './demo-owner.service.js'
+import { DemoBookingsDto } from './dto/demo-bookings.dto.js'
 
 /**
  * The read-only demo of the owner area: what `/me`, `/me/bookings` and `/me/availability`
- * return, for the demo owner and without sign-in. Bookings are the sample ones only.
+ * return, for the demo owner and without sign-in. Sample bookings come in full,
+ * visitors' bookings anonymized (time and status only).
  */
 @ApiTags('demo')
 @ApiSecurity(INTERNAL_KEY_SCHEME)
@@ -33,8 +35,8 @@ export class DemoController {
   }
 
   @Get('bookings')
-  @ApiOkResponse({ type: OwnerBookingsDto })
-  bookings(@Query() query: OwnerBookingsQueryDto): Promise<OwnerBookingsDto> {
+  @ApiOkResponse({ type: DemoBookingsDto })
+  bookings(@Query() query: OwnerBookingsQueryDto): Promise<DemoBookingsDto> {
     return this.service.listBookings(query.scope)
   }
 

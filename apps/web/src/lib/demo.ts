@@ -1,11 +1,16 @@
 /**
- * The read-only demo of the owner area; no sign-in. Bookings are made-up samples only.
+ * The read-only demo of the owner area; no sign-in. Bookings are made-up samples, plus
+ * visitors' bookings from the demo page, anonymized by the API.
  * Like the owner's own calls in `owner.ts`, these return the data and throw otherwise.
  */
 import 'server-only'
 import { notFound } from 'next/navigation'
 import { api, apiError, guestHeaders } from './api'
-import type { AvailabilityWindow, OwnerBooking, OwnerProfile } from './owner'
+import type { components } from './api-schema'
+import type { AvailabilityWindow, OwnerProfile } from './owner'
+
+/** A demo booking: a sample in full, or a visitor's with `guestName` and `guestEmail` null. */
+export type DemoBooking = components['schemas']['DemoBookingDto']
 
 /**
  * A 404 means the demo owner is not seeded (only in a fresh local database). Anything
@@ -24,8 +29,8 @@ export async function getDemoProfile(): Promise<OwnerProfile> {
   return data ?? unexpected('Loading the demo profile', response, error)
 }
 
-/** The demo owner's sample bookings, ordered and capped like `getBookings`. */
-export async function getDemoBookings(scope: 'upcoming' | 'past'): Promise<OwnerBooking[]> {
+/** The demo owner's bookings, ordered and capped like `getBookings`. */
+export async function getDemoBookings(scope: 'upcoming' | 'past'): Promise<DemoBooking[]> {
   const { data, error, response } = await api.GET('/demo/bookings', {
     headers: await guestHeaders(),
     params: { query: { scope } },

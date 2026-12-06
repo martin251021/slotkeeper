@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { OwnerBooking, OwnerProfile } from '@/lib/owner'
-import { BookingList, type ListOwner } from './booking-list'
+import type { OwnerProfile } from '@/lib/owner'
+import { BookingList, type ListBooking, type ListOwner } from './booking-list'
 
 type Props = {
   profile: Pick<OwnerProfile, 'name' | 'timezone' | 'slug'>
-  upcoming: OwnerBooking[]
-  past: OwnerBooking[]
+  upcoming: ListBooking[]
+  past: ListBooking[]
   /** The site's origin, for the booking page link in "Email the guest". */
   origin: string
   /** The read-only demo: Cancel is disabled. */
