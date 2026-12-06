@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { Booking } from '../../bookings/booking.entity.js'
+import {
+  BOOKING_STATUSES,
+  type Booking,
+  type BookingStatus,
+  CANCELLED_BY,
+  type CancelledBy,
+} from '../../bookings/booking.entity.js'
 import type { TimeRange } from '../../slots/slot-calculator.js'
 import { SLOT_DURATIONS, type SlotDuration, type User } from '../../users/user.entity.js'
 
@@ -47,5 +53,34 @@ export class BookingCreatedDto extends SlotDto {
 
   static fromBooking(booking: Booking): BookingCreatedDto {
     return { id: booking.id, cancelToken: booking.cancelToken, ...SlotDto.from(booking) }
+  }
+}
+
+/** A booking as the guest sees it through their cancel link. */
+export class GuestBookingDto extends SlotDto {
+  @ApiProperty({ example: 'Jana Nováková' })
+  guestName: string
+
+  @ApiProperty({ enum: BOOKING_STATUSES })
+  status: BookingStatus
+
+  @ApiProperty({
+    enum: CANCELLED_BY,
+    nullable: true,
+    description: 'Who cancelled the booking; null while it is confirmed.',
+  })
+  cancelledBy: CancelledBy | null
+
+  @ApiProperty({ type: PublicProfileDto, description: 'The owner the booking is with.' })
+  owner: PublicProfileDto
+
+  static from(booking: Booking): GuestBookingDto {
+    return {
+      ...SlotDto.from(booking),
+      guestName: booking.guestName,
+      status: booking.status,
+      cancelledBy: booking.cancelledBy,
+      owner: PublicProfileDto.from(booking.user),
+    }
   }
 }

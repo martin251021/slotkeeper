@@ -1,7 +1,7 @@
 /** API calls made for the signed-in owner (Clerk session token + internal key). */
 import 'server-only'
 import { auth } from '@clerk/nextjs/server'
-import { api, apiError } from './api'
+import { api, apiError, type SaveResult, toSaveResult } from './api'
 import type { components } from './api-schema'
 
 export type OwnerProfile = components['schemas']['OwnerProfileDto']
@@ -35,9 +35,6 @@ export async function getOwnerProfile(): Promise<OwnerProfileResult> {
   throw apiError('Loading the owner profile', response.status, error)
 }
 
-/** The outcome of a save. Network errors come back as status 0. */
-export type SaveResult<T> = { ok: true; data: T } | { ok: false; status: number; error: unknown }
-
 /** Creates (onboarding) or updates the owner's profile. */
 export async function saveOwnerProfile(body: OwnerProfileInput): Promise<SaveResult<OwnerProfile>> {
   const headers = await ownerHeaders()
@@ -66,6 +63,15 @@ export async function getBookings(scope: 'upcoming' | 'past'): Promise<OwnerBook
   return data.bookings
 }
 
+/** Cancels one of the owner's bookings that has not started yet. */
+export async function cancelBooking(id: string): Promise<SaveResult<OwnerBooking>> {
+  const headers = await ownerHeaders()
+  return toSaveResult(
+    'Cancelling the booking',
+    api.POST('/me/bookings/{id}/cancel', { headers, params: { path: { id } } }),
+  )
+}
+
 /** Replaces the owner's whole weekly schedule. */
 export async function saveAvailability(
   rules: AvailabilityWindow[],
@@ -76,17 +82,4 @@ export async function saveAvailability(
     api.PUT('/me/availability', { headers, body: { rules } }),
   )
   return result.ok ? { ok: true, data: result.data.rules } : result
-}
-
-async function toSaveResult<T>(
-  action: string,
-  request: Promise<{ data?: T; error?: unknown; response: Response }>,
-): Promise<SaveResult<T>> {
-  const result = await request.catch((error: unknown) => {
-    console.error(`${action} failed`, error) // API unreachable
-    return null
-  })
-  if (!result) return { ok: false, status: 0, error: null }
-  if (result.data) return { ok: true, data: result.data }
-  return { ok: false, status: result.response.status, error: result.error }
 }

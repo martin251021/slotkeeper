@@ -68,6 +68,38 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/public/bookings/{token}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['GuestBookingController_find']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/public/bookings/{token}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['GuestBookingController_cancel']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/me': {
     parameters: {
       query?: never
@@ -110,6 +142,22 @@ export interface paths {
     get: operations['BookingsController_list']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/me/bookings/{id}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['BookingsController_cancel']
     delete?: never
     options?: never
     head?: never
@@ -229,6 +277,29 @@ export interface components {
        */
       cancelToken: string
     }
+    GuestBookingDto: {
+      /**
+       * Format: date-time
+       * @example 2026-01-05T08:00:00.000Z
+       */
+      startsAt: string
+      /**
+       * Format: date-time
+       * @example 2026-01-05T08:30:00.000Z
+       */
+      endsAt: string
+      /** @example Jana Nováková */
+      guestName: string
+      /** @enum {string} */
+      status: 'confirmed' | 'cancelled'
+      /**
+       * @description Who cancelled the booking; null while it is confirmed.
+       * @enum {string|null}
+       */
+      cancelledBy: 'owner' | 'guest' | null
+      /** @description The owner the booking is with. */
+      owner: components['schemas']['PublicProfileDto']
+    }
     OwnerProfileDto: {
       /** @example Demo Owner */
       name: string
@@ -305,6 +376,11 @@ export interface components {
       endsAt: string
       /** @enum {string} */
       status: 'confirmed' | 'cancelled'
+      /**
+       * @description Who cancelled the booking; null while it is confirmed.
+       * @enum {string|null}
+       */
+      cancelledBy: 'owner' | 'guest' | null
     }
     OwnerBookingsDto: {
       bookings: components['schemas']['OwnerBookingDto'][]
@@ -551,6 +627,97 @@ export interface operations {
       }
     }
   }
+  GuestBookingController_find: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GuestBookingDto']
+        }
+      }
+      /** @description Missing or invalid internal API key. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description No booking with this token. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Too many requests for this guest. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  GuestBookingController_cancel: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GuestBookingDto']
+        }
+      }
+      /** @description Missing or invalid internal API key. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description No booking with this token. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The booking has already started. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Too many requests for this guest. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
   MeController_get: {
     parameters: {
       query?: never
@@ -762,6 +929,55 @@ export interface operations {
       }
       /** @description Signed in, but onboarding is not finished yet. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Owner sign-in is not configured on this server. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  BookingsController_cancel: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnerBookingDto']
+        }
+      }
+      /** @description Missing or invalid internal key or session token. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description No such booking of this owner. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The booking has already started. */
+      409: {
         headers: {
           [name: string]: unknown
         }

@@ -44,9 +44,19 @@ describe('owner bookings API (/me/bookings)', () => {
   ) => {
     const endsAt = new Date(startsAt.getTime() + 30 * 60_000)
     await dataSource.query(
-      `INSERT INTO bookings (user_id, guest_name, guest_email, starts_at, ends_at, status)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [userId, guestName, `${guestName.toLowerCase()}@example.com`, startsAt, endsAt, status],
+      `INSERT INTO bookings
+         (user_id, guest_name, guest_email, starts_at, ends_at, status, cancelled_at, cancelled_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        userId,
+        guestName,
+        `${guestName.toLowerCase()}@example.com`,
+        startsAt,
+        endsAt,
+        status,
+        status === 'cancelled' ? new Date() : null,
+        status === 'cancelled' ? 'guest' : null,
+      ],
     )
     return { startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() }
   }
@@ -91,6 +101,7 @@ describe('owner bookings API (/me/bookings)', () => {
       guestEmail: 'peter@example.com',
       ...times,
       status: 'confirmed',
+      cancelledBy: null,
     })
   })
 

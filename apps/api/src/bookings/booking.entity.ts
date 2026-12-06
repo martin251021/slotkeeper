@@ -15,6 +15,9 @@ import { User } from '../users/user.entity.js'
 export const BOOKING_STATUSES = ['confirmed', 'cancelled'] as const
 export type BookingStatus = (typeof BOOKING_STATUSES)[number]
 
+export const CANCELLED_BY = ['owner', 'guest'] as const
+export type CancelledBy = (typeof CANCELLED_BY)[number]
+
 /**
  * A concrete booked time range, stored as absolute instants (timestamptz / UTC).
  *
@@ -29,6 +32,11 @@ export type BookingStatus = (typeof BOOKING_STATUSES)[number]
 @Entity('bookings')
 @Check('bookings_time_order', `"starts_at" < "ends_at"`)
 @Check('bookings_status', `"status" IN ('confirmed', 'cancelled')`)
+@Check('bookings_cancelled_by', `"cancelled_by" IN ('owner', 'guest')`)
+@Check(
+  'bookings_cancellation',
+  `("status" = 'cancelled') = ("cancelled_at" IS NOT NULL AND "cancelled_by" IS NOT NULL)`,
+)
 @Exclusion(
   'bookings_no_overlap',
   `USING gist ("user_id" WITH =, tstzrange("starts_at", "ends_at", '[)') WITH &&) WHERE ("status" = 'confirmed')`,
@@ -58,6 +66,13 @@ export class Booking {
 
   @Column({ type: 'text', default: 'confirmed' })
   status: BookingStatus
+
+  /** When and by whom the booking was cancelled; both set exactly when status is cancelled. */
+  @Column({ name: 'cancelled_at', type: 'timestamptz', nullable: true })
+  cancelledAt: Date | null
+
+  @Column({ name: 'cancelled_by', type: 'text', nullable: true })
+  cancelledBy: CancelledBy | null
 
   /** Secret sent to the guest so they can cancel without an account. */
   @Column({ name: 'cancel_token', type: 'uuid', unique: true })

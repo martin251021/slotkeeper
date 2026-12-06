@@ -4,6 +4,8 @@ import {
   BOOKING_STATUSES,
   type Booking,
   type BookingStatus,
+  CANCELLED_BY,
+  type CancelledBy,
 } from '../../bookings/booking.entity.js'
 
 export const BOOKING_SCOPES = ['upcoming', 'past'] as const
@@ -41,6 +43,13 @@ export class OwnerBookingDto {
   @ApiProperty({ enum: BOOKING_STATUSES })
   status: BookingStatus
 
+  @ApiProperty({
+    enum: CANCELLED_BY,
+    nullable: true,
+    description: 'Who cancelled the booking; null while it is confirmed.',
+  })
+  cancelledBy: CancelledBy | null
+
   static from(booking: Booking): OwnerBookingDto {
     return {
       id: booking.id,
@@ -49,6 +58,7 @@ export class OwnerBookingDto {
       startsAt: booking.startsAt.toISOString(),
       endsAt: booking.endsAt.toISOString(),
       status: booking.status,
+      cancelledBy: booking.cancelledBy,
     }
   }
 }

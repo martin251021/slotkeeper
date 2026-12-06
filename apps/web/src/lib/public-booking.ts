@@ -1,7 +1,16 @@
 import 'server-only'
 import { cacheLife } from 'next/cache'
 import { connection } from 'next/server'
-import { api, apiError, guestHeaders, type PublicProfile, type Slot } from './api'
+import {
+  api,
+  apiError,
+  type GuestBooking,
+  guestHeaders,
+  type PublicProfile,
+  type SaveResult,
+  type Slot,
+  toSaveResult,
+} from './api'
 
 /** How far ahead the booking page lists slots; matches the API's default horizon. */
 const LISTED_DAYS = 14
@@ -47,4 +56,30 @@ export async function getUpcomingSlots(slug: string): Promise<UpcomingSlots> {
   if (response.status === 429) return { status: 'rate-limited' }
   if (!data) throw apiError('Loading slots', response.status, error)
   return { status: 'ok', slots: data }
+}
+
+export type GuestBookingResult =
+  | { status: 'ok'; booking: GuestBooking }
+  | { status: 'not-found' }
+  | { status: 'rate-limited' }
+
+/** The guest's booking behind their cancel link. Never cached: it holds the guest's details. */
+export async function getGuestBooking(token: string): Promise<GuestBookingResult> {
+  const { data, error, response } = await api.GET('/public/bookings/{token}', {
+    headers: await guestHeaders(),
+    params: { path: { token } },
+  })
+  if (data) return { status: 'ok', booking: data }
+  if (response.status === 404) return { status: 'not-found' }
+  if (response.status === 429) return { status: 'rate-limited' }
+  throw apiError('Loading the booking', response.status, error)
+}
+
+/** Cancels the guest's booking if it has not started yet. */
+export async function cancelGuestBooking(token: string): Promise<SaveResult<GuestBooking>> {
+  const headers = await guestHeaders()
+  return toSaveResult(
+    'Cancelling the booking',
+    api.POST('/public/bookings/{token}/cancel', { headers, params: { path: { token } } }),
+  )
 }

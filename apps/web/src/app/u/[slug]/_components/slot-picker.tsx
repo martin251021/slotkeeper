@@ -4,9 +4,9 @@ import { useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import type { Slot } from '@/lib/api'
+import { dayKey, formatDay, formatMonths, formatTime, monthOf } from '@/lib/local-time'
 import { cn } from '@/lib/utils'
 import { BookingForm } from './booking-form'
-import { dayKey, formatDay, formatMonths, formatTime, monthOf } from './format'
 
 type Props = { slug: string; slots: Slot[]; durationMinutes: number }
 

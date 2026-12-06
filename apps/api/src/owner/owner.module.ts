@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm'
 import { OwnerAuthGuard } from '../auth/owner-auth.guard.js'
 import { AvailabilityRule } from '../availability/availability-rule.entity.js'
 import { Booking } from '../bookings/booking.entity.js'
+import { BookingsModule } from '../bookings/bookings.module.js'
 import { User } from '../users/user.entity.js'
 import { AvailabilityController } from './availability.controller.js'
 import { BookingsController } from './bookings.controller.js'
@@ -12,7 +13,7 @@ import { OwnerAvailabilityService } from './owner-availability.service.js'
 import { OwnerBookingsService } from './owner-bookings.service.js'
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, AvailabilityRule, Booking])],
+  imports: [TypeOrmModule.forFeature([User, AvailabilityRule, Booking]), BookingsModule],
   controllers: [MeController, AvailabilityController, BookingsController],
   providers: [OwnerService, OwnerAvailabilityService, OwnerBookingsService, OwnerAuthGuard],
 })

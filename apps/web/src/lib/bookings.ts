@@ -68,3 +68,44 @@ export function formatTimeRange({ startsAt, endsAt }: BookingTimes, timeZone: st
     new Date(iso).toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' })
   return `${time(startsAt)}–${time(endsAt)}`
 }
+
+/** Weekday and date of an instant in a time zone, e.g. "Tuesday 8 December". */
+function formatDate(instant: string, timeZone: string): string {
+  return new Date(instant).toLocaleDateString('en-GB', {
+    timeZone,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+}
+
+/**
+ * An email address as the address part of a mailto: link. Encoded, because a valid
+ * address may contain `?`, `&`, `%` or `#`, which would otherwise end the address.
+ */
+export function mailtoAddress(email: string): string {
+  return encodeURIComponent(email).replaceAll('%40', '@')
+}
+
+/**
+ * A mailto: link with a ready-made message telling the guest that the owner cancelled
+ * their booking. Used while Slotkeeper sends no emails itself.
+ */
+export function cancellationMailto(
+  booking: BookingTimes & { guestName: string; guestEmail: string },
+  owner: { name: string; timeZone: string; bookingPageUrl: string },
+): string {
+  const when = `${formatDate(booking.startsAt, owner.timeZone)}, ${formatTimeRange(booking, owner.timeZone)}`
+  const zone = owner.timeZone.replaceAll('_', ' ')
+  const subject = `Your booking on ${formatDate(booking.startsAt, owner.timeZone)} is cancelled`
+  const body = [
+    `Hi ${booking.guestName},`,
+    '',
+    `I am sorry, but I had to cancel our booking on ${when} (${zone} time).`,
+    `If you like, you can book another time here: ${owner.bookingPageUrl}`,
+    '',
+    owner.name,
+  ].join('\n')
+  const query = new URLSearchParams({ subject, body }).toString().replaceAll('+', '%20')
+  return `mailto:${mailtoAddress(booking.guestEmail)}?${query}`
+}
