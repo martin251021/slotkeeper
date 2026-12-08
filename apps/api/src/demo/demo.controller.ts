@@ -1,13 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common'
-import {
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiSecurity,
-  ApiTags,
-  ApiTooManyRequestsResponse,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger'
-import { INTERNAL_KEY_SCHEME } from '../common/internal-api/internal-api.js'
+import { ApiNotFoundResponse, ApiOkResponse } from '@nestjs/swagger'
+import { GuestRoute } from '../common/internal-api/guest-route.decorator.js'
 import { OwnerBookingsQueryDto } from '../owner/dto/owner-bookings.dto.js'
 import { OwnerProfileDto } from '../owner/dto/owner-profile.dto.js'
 import { WeeklyAvailabilityDto } from '../owner/dto/weekly-availability.dto.js'
@@ -19,10 +12,7 @@ import { DemoBookingsDto } from './dto/demo-bookings.dto.js'
  * return, for the demo owner and without sign-in. Sample bookings come in full,
  * visitors' bookings anonymized (time and status only).
  */
-@ApiTags('demo')
-@ApiSecurity(INTERNAL_KEY_SCHEME)
-@ApiUnauthorizedResponse({ description: 'Missing or invalid internal API key.' })
-@ApiTooManyRequestsResponse({ description: 'Too many requests for this guest.' })
+@GuestRoute('demo')
 @ApiNotFoundResponse({ description: 'The demo owner has not been seeded.' })
 @Controller('demo')
 export class DemoController {
