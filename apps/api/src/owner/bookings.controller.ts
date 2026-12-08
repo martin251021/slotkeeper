@@ -7,19 +7,10 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common'
-import {
-  ApiConflictResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiSecurity,
-  ApiServiceUnavailableResponse,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger'
-import { CurrentOwner, OwnerAuthGuard, type OwnerIdentity } from '../auth/owner-auth.guard.js'
-import { INTERNAL_KEY_SCHEME } from '../common/internal-api/internal-api.js'
+import { ApiConflictResponse, ApiNotFoundResponse, ApiOkResponse } from '@nestjs/swagger'
+import { CurrentOwner, type OwnerIdentity } from '../auth/owner-auth.guard.js'
+import { OwnerRoute } from '../auth/owner-route.decorator.js'
 import {
   OwnerBookingDto,
   OwnerBookingsDto,
@@ -28,12 +19,7 @@ import {
 import { OwnerBookingsService } from './owner-bookings.service.js'
 
 /** The bookings guests made with the signed-in owner. */
-@ApiTags('owner')
-@ApiSecurity({ [INTERNAL_KEY_SCHEME]: [], bearer: [] })
-@ApiUnauthorizedResponse({ description: 'Missing or invalid internal key or session token.' })
-@ApiServiceUnavailableResponse({ description: 'Owner sign-in is not configured on this server.' })
-@ApiNotFoundResponse({ description: 'Signed in, but onboarding is not finished yet.' })
-@UseGuards(OwnerAuthGuard)
+@OwnerRoute()
 @Controller('me/bookings')
 export class BookingsController {
   constructor(private readonly service: OwnerBookingsService) {}

@@ -1,27 +1,18 @@
-import { Body, Controller, Get, Put, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, Put } from '@nestjs/common'
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
-  ApiSecurity,
-  ApiServiceUnavailableResponse,
-  ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
-import { CurrentOwner, OwnerAuthGuard, type OwnerIdentity } from '../auth/owner-auth.guard.js'
-import { INTERNAL_KEY_SCHEME } from '../common/internal-api/internal-api.js'
+import { CurrentOwner, type OwnerIdentity } from '../auth/owner-auth.guard.js'
+import { OwnerRoute } from '../auth/owner-route.decorator.js'
 import { OwnerProfileDto } from './dto/owner-profile.dto.js'
 import { SaveOwnerProfileDto } from './dto/save-owner-profile.dto.js'
 import { OwnerService } from './owner.service.js'
 
-/** The signed-in owner's own profile. */
-@ApiTags('owner')
-// Both are required: the internal key and the owner's session token.
-@ApiSecurity({ [INTERNAL_KEY_SCHEME]: [], bearer: [] })
-@ApiUnauthorizedResponse({ description: 'Missing or invalid internal key or session token.' })
-@ApiServiceUnavailableResponse({ description: 'Owner sign-in is not configured on this server.' })
-@UseGuards(OwnerAuthGuard)
+/** The signed-in owner's own profile. Onboarding happens here, so only GET needs it finished. */
+@OwnerRoute({ requiresOnboarding: false })
 @Controller('me')
 export class MeController {
   constructor(private readonly service: OwnerService) {}
