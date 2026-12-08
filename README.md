@@ -4,7 +4,7 @@
 
 A scheduling app: an owner sets weekly availability, guests book a time slot on the owner's public page.
 
-**Live demo:** [slotkeeper.dev/u/demo](https://slotkeeper.dev/u/demo) to book a slot, [slotkeeper.dev/demo](https://slotkeeper.dev/demo) for a read-only owner dashboard without signing in — the API sleeps when idle, so the first load can take about a minute. The demo resets each time the API wakes up, so bookings made there do not stay long.
+**Live demo:** [slotkeeper.dev/u/demo](https://slotkeeper.dev/u/demo) to book a slot, [slotkeeper.dev/demo](https://slotkeeper.dev/demo) for a read-only owner dashboard without signing in. The demo resets every night, so bookings made there do not stay long.
 
 > Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data, owner sign-in with onboarding, the weekly availability editor, the owner's bookings list, cancelling by the owner or by the guest through their link, and a read-only demo of the owner dashboard. See [Roadmap](#roadmap).
 

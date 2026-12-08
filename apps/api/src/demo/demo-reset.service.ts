@@ -1,15 +1,16 @@
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
+import { Cron } from '@nestjs/schedule'
 import { DataSource } from 'typeorm'
 import type { EnvironmentVariables } from '../config/env.validation.js'
 import { resetDemoData } from './demo-data.js'
 
 /**
- * Resets the demo calendar when the API starts (DEMO_RESET_ON_START=true).
+ * Resets the demo calendar when the API starts and every night (DEMO_RESET=true).
  *
- * The free hosting plan stops the API after a while without traffic, so in
- * production this runs whenever the API wakes up: each new visitor gets a clean
- * demo, and the sample bookings move along with the current date.
+ * In production an uptime pinger keeps the free API from sleeping, so a reset on
+ * startup alone would rarely run. The nightly reset clears visitors' bookings and
+ * moves the sample bookings along with the current date.
  */
 @Injectable()
 export class DemoResetService implements OnApplicationBootstrap {
@@ -21,7 +22,16 @@ export class DemoResetService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    if (!this.config.get('DEMO_RESET_ON_START', { infer: true })) return
+    await this.reset()
+  }
+
+  @Cron('0 3 * * *', { name: 'demo-reset', timeZone: 'Europe/Bratislava' })
+  async resetDaily(): Promise<void> {
+    await this.reset()
+  }
+
+  private async reset(): Promise<void> {
+    if (!this.config.get('DEMO_RESET', { infer: true })) return
     try {
       const user = await resetDemoData(this.dataSource)
       this.logger.log(`Demo calendar reset: /u/${user.slug}`)

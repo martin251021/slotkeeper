@@ -192,6 +192,10 @@ describe('public booking API', () => {
       await outsider().get('/health').expect(200)
     })
 
+    it('keeps /health/live open for the host and the uptime pinger', async () => {
+      await outsider().get('/health/live').expect(200, { status: 'ok' })
+    })
+
     it('limits bookings to 5 per minute for each guest IP', async () => {
       for (let i = 0; i < 5; i++) await invalidBookingFrom('203.0.113.1').expect(400)
       await invalidBookingFrom('203.0.113.1').expect(429)
