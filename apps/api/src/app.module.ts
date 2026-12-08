@@ -1,6 +1,7 @@
 import { Module, ValidationPipe } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core'
+import { ScheduleModule } from '@nestjs/schedule'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import type { Request } from 'express'
@@ -23,6 +24,8 @@ type Config = ConfigService<EnvironmentVariables, true>
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
+    // Cron jobs (the daily demo reset).
+    ScheduleModule.forRoot(),
 
     LoggerModule.forRootAsync({
       inject: [ConfigService],
@@ -34,7 +37,7 @@ type Config = ConfigService<EnvironmentVariables, true>
             config.get('NODE_ENV', { infer: true }) === 'development'
               ? { target: 'pino-pretty', options: { singleLine: true } }
               : undefined,
-          autoLogging: { ignore: (req) => req.url === '/health' },
+          autoLogging: { ignore: (req) => req.url?.startsWith('/health') ?? false },
           // Request headers are logged; secrets must not end up in the logs.
           redact: [
             `req.headers["${INTERNAL_KEY_HEADER}"]`,

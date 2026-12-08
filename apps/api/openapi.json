@@ -83,6 +83,18 @@
         "tags": ["health"]
       }
     },
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["health"]
+      }
+    },
     "/public/users/{slug}": {
       "get": {
         "operationId": "PublicBookingController_profile",

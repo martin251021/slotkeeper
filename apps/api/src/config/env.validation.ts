@@ -71,10 +71,10 @@ export class EnvironmentVariables {
   })
   CLERK_AUTHORIZED_PARTIES: string[] = []
 
-  /** Reset the demo calendar (/u/demo) every time the API starts; on in production. */
+  /** Reset the demo calendar (/u/demo) when the API starts and daily at 03:00; on in production. */
   @Transform(({ value }) => value === true || value === 'true')
   @IsBoolean()
-  DEMO_RESET_ON_START = false
+  DEMO_RESET = false
 
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL = 'info'

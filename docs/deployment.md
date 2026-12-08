@@ -24,8 +24,8 @@ The API accepts only requests with the shared `INTERNAL_API_KEY` (except `/healt
 - The API applies pending migrations when it starts.
 - Render's `buildFilter` skips API deploys for web-only changes.
 - Vercel builds a preview for every branch. Previews are behind Vercel login and use the **production** API and database: bookings made there are real, and API changes from the branch are not in the preview.
-- Render's free plan stops the API after 15 minutes without traffic; the first request after that takes about a minute. Neon suspends the database too but resumes in about a second.
-- `DEMO_RESET_ON_START=true` (set in `render.yaml`) resets the demo calendar `/u/demo` on every start, so each wake-up gives a clean demo with sample bookings on the coming days. Bookings made on the demo last until the API next sleeps.
+- Render's free plan stops the API after 15 minutes without traffic, and the next request then takes about a minute. An uptime pinger keeps it awake (see [Keeping the API awake](#keeping-the-api-awake)). Neon suspends the database when idle and resumes in about a second.
+- `DEMO_RESET=true` (set in `render.yaml`) resets the demo calendar `/u/demo` when the API starts and every night at 03:00 Europe/Bratislava: visitors' bookings are removed and the sample bookings move to the coming days.
 
 ## First-time setup
 
@@ -88,6 +88,17 @@ Previews have no Clerk keys, so sign-in is off there. Production Clerk keys only
 ### 5. Email forwarding
 
 `privacy@slotkeeper.dev` (the contact on `/privacy`) is forwarded by ImprovMX (free plan) to a private inbox. Records in Vercel DNS on the apex domain: MX `mx1.improvmx.com` (priority 10) and `mx2.improvmx.com` (20), TXT `v=spf1 include:spf.improvmx.com -all`. They do not affect Clerk, which sends from `clkmail.slotkeeper.dev` with its own DKIM keys. Replies go out from the private inbox; sending as `@slotkeeper.dev` would need ImprovMX's paid SMTP.
+
+## Keeping the API awake
+
+A first visit that waits a minute for a sleeping API looks like a broken app, so an external pinger calls the API every 5 minutes. [UptimeRobot](https://uptimerobot.com) (free plan) runs it as a monitor:
+
+- Type **HTTP(s)**, URL `<Render service URL>/health/live`, interval 5 minutes.
+- Its email alerts double as an uptime alert. UptimeRobot may send `HEAD` instead of `GET`; Express answers `HEAD` for any `GET` route.
+
+`/health/live` answers without touching the database, so Neon still suspends between real requests. Render's own health check uses it for the same reason (`healthCheckPath` in `render.yaml`); `/health` with the database check stays for manual checks and the web app's status line.
+
+Running all month uses about 744 of the free plan's monthly instance hours (750 per workspace at the time of writing), so the workspace has room for this one always-on free service only.
 
 ## Changing the internal key
 

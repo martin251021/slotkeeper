@@ -10,7 +10,8 @@ services:
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter api build
     # Pending migrations run on startup (migrationsRun in AppModule).
     startCommand: node apps/api/dist/main.js
-    healthCheckPath: /health
+    # Liveness without the database, so that Neon can suspend while the API runs.
+    healthCheckPath: /health/live
     # Deploy a commit on main only after the CI workflow has passed.
     autoDeployTrigger: checksPass
     buildFilter:
@@ -32,8 +33,8 @@ services:
         value: "true"
       - key: LOG_LEVEL
         value: info
-      # The free plan sleeps when idle; each wake-up resets the demo calendar.
-      - key: DEMO_RESET_ON_START
+      # Resets the demo calendar on start and daily at 03:00 (an uptime pinger keeps the API awake).
+      - key: DEMO_RESET
         value: "true"
       # Owner tokens are accepted only when issued for the production web app.
       - key: CLERK_AUTHORIZED_PARTIES
