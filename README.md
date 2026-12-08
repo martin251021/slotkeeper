@@ -80,7 +80,8 @@ Owners sign in with [Clerk](https://clerk.com). Without Clerk keys everything el
 ## Tests
 
 ```bash
-pnpm --filter api test       # unit tests
+pnpm test                    # unit tests of both apps
+pnpm --filter web test:watch # web unit tests in watch mode
 pnpm --filter api test:e2e   # database tests (needs Docker running)
 ```
 
