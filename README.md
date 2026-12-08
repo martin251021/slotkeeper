@@ -43,6 +43,8 @@ pnpm dev         # Postgres (if not running) + API + web, with hot reload
 
 `pnpm dev` starts things in order: Postgres (waits for its health check), then the API, and the web app only once the API's `/health` responds — so the first page load never sees the API as down. Output from both apps is prefixed `[api]` / `[web]`; Ctrl+C stops both. Postgres keeps running afterwards, so the next start is fast.
 
+In VS Code, install the recommended Biome extension: the workspace settings in `.vscode/` format with Biome and organize imports on save, instead of a globally set formatter such as Prettier.
+
 ### Owner sign-in (optional)
 
 Owners sign in with [Clerk](https://clerk.com). Without Clerk keys everything else runs, and the sign-in link is hidden. To try the owner side locally:
