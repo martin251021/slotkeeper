@@ -65,7 +65,7 @@ Neon's onboarding offers an "agent setup" (CLI, MCP server, skills). It is not n
 2. **Root Directory**: `apps/web`. Framework, build and install commands stay on their defaults (pnpm workspace is detected).
 3. Environment variables for **Production** and **Preview**: `API_URL` = the Render service URL without a trailing slash, `INTERNAL_API_KEY` = the same key as on Render (mark it Sensitive).
 4. Deploy, then **Settings → Functions → Function Region → Frankfurt (fra1)** and redeploy.
-5. Check the production domain: the home page shows "API online" and `/u/demo` lists free times.
+5. Check the production domain: `/u/demo` lists free times.
 
 Use the production domain (`<project>.vercel.app`) for links; branch and deployment URLs are protected previews.
 
@@ -96,7 +96,7 @@ A first visit that waits a minute for a sleeping API looks like a broken app, so
 - Type **HTTP(s)**, URL `<Render service URL>/health/live`, interval 5 minutes.
 - Its email alerts double as an uptime alert. UptimeRobot may send `HEAD` instead of `GET`; Express answers `HEAD` for any `GET` route.
 
-`/health/live` answers without touching the database, so Neon still suspends between real requests. Render's own health check uses it for the same reason (`healthCheckPath` in `render.yaml`); `/health` with the database check stays for manual checks and the web app's status line.
+`/health/live` answers without touching the database, so Neon still suspends between real requests. Render's own health check uses it for the same reason (`healthCheckPath` in `render.yaml`); `/health` with the database check stays for manual checks.
 
 Running all month uses about 744 of the free plan's monthly instance hours (750 per workspace at the time of writing), so the workspace has room for this one always-on free service only.
 

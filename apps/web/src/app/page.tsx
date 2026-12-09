@@ -1,17 +1,5 @@
 import Link from 'next/link'
-import { Suspense } from 'react'
-import { getApiHealth } from '@/lib/api'
 import { signInEnabled } from '@/lib/clerk'
-
-async function ApiStatus() {
-  const { ok } = await getApiHealth()
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span className={`size-2 rounded-full ${ok ? 'bg-success' : 'bg-destructive'}`} />
-      API {ok ? 'online' : 'unreachable'}
-    </span>
-  )
-}
 
 export default function Home() {
   return (
@@ -34,11 +22,6 @@ export default function Home() {
           </Link>
         )}
       </div>
-      <p className="text-sm text-muted-foreground">
-        <Suspense fallback={<span>Checking API…</span>}>
-          <ApiStatus />
-        </Suspense>
-      </p>
     </main>
   )
 }
