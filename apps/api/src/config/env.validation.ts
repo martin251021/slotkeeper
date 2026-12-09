@@ -84,7 +84,7 @@ export class EnvironmentVariables {
  * Fails fast on startup when the environment is incomplete or malformed,
  * instead of crashing later on the first request that needs the value.
  */
-export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {
+export const validateEnv = (config: Record<string, unknown>): EnvironmentVariables => {
   const validated = plainToInstance(EnvironmentVariables, config, {
     exposeDefaultValues: true,
   })

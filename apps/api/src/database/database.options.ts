@@ -21,7 +21,7 @@ export interface DatabaseEnv {
 }
 
 /** Shared by the Nest app, the TypeORM CLI, the seed script and the tests. */
-export function buildDataSourceOptions({ databaseUrl, ssl }: DatabaseEnv): DataSourceOptions {
+export const buildDataSourceOptions = ({ databaseUrl, ssl }: DatabaseEnv): DataSourceOptions => {
   return {
     type: 'postgres',
     url: databaseUrl,

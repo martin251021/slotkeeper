@@ -39,6 +39,7 @@ Each app has its own `AGENTS.md` with framework-specific notes — read it befor
 
 - English for code, comments, UI text and commit messages.
 - Formatting and linting: Biome, configured once in the root `biome.json`. `apps/web` additionally runs ESLint with `eslint-config-next` only for Next.js and React rules. Do not add Prettier or other linters.
+- Functions: React components, hooks and Next.js entry points (pages, layouts, `generateMetadata`, route handlers, Server Actions) are `function` declarations, as Next.js and shadcn write them. Every other function, top-level helpers in both apps and tests included, is an arrow `const`.
 - Tailwind classes in `apps/web`: when a `className` does not fit on one line, split it with `cn()` into several strings grouped by concern (layout, spacing, colours, states), one string per line. A combination that repeats belongs in a component or a `cva` variant, not in `@apply`.
 - Dark mode follows the device setting only (`prefers-color-scheme`, pure CSS in `globals.css`); there is no manual toggle, so no theme script, cookie or `localStorage`. Use the theme tokens (`bg-background`, `text-muted-foreground`, …), not raw palette colours, so both schemes work; `dark:` is the media-query variant. Clerk's components take their colours from the same CSS variables (`appearance` in the root layout).
 - New environment variables: add them to the app's `.env.example`, and in the API also to `src/config/env.validation.ts`. Never commit `.env` files.

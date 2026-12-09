@@ -24,7 +24,7 @@ export const api = createClient<paths>({
  * Header that tells the API which guest a request is made for, so its rate limits
  * count per guest. Vercel (and `next dev`) set x-forwarded-for to the client's IP.
  */
-export async function guestHeaders(): Promise<Record<string, string>> {
+export const guestHeaders = async (): Promise<Record<string, string>> => {
   const incoming = await headers()
   const ip = incoming.get('x-forwarded-for')?.split(',')[0]?.trim() || incoming.get('x-real-ip')
   return ip ? { 'x-client-ip': ip } : {}
@@ -34,7 +34,7 @@ export async function guestHeaders(): Promise<Record<string, string>> {
  * Error for an unexpected API status, with the API's own message when there is one.
  * A 401 about the internal key almost always means a missing or mismatched key.
  */
-export function apiError(action: string, status: number, body?: unknown): Error {
+export const apiError = (action: string, status: number, body?: unknown): Error => {
   const message = apiErrorMessage(body, '')
   const hint = /internal API key/.test(message)
     ? ' — check that INTERNAL_API_KEY is set for the web app and equals the API value'
@@ -43,7 +43,7 @@ export function apiError(action: string, status: number, body?: unknown): Error 
 }
 
 /** Nest returns `message` as a string or, for validation errors, a list of strings. */
-export function apiErrorMessage(error: unknown, fallback: string): string {
+export const apiErrorMessage = (error: unknown, fallback: string): string => {
   const message = (error as { message?: unknown } | undefined)?.message
   if (Array.isArray(message)) return message.join('. ')
   return typeof message === 'string' ? message : fallback
@@ -53,10 +53,10 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
 export type SaveResult<T> = { ok: true; data: T } | { ok: false; status: number; error: unknown }
 
 /** Turns an API call into a SaveResult; logs when the API cannot be reached. */
-export async function toSaveResult<T>(
+export const toSaveResult = async <T>(
   action: string,
   request: Promise<{ data?: T; error?: unknown; response: Response }>,
-): Promise<SaveResult<T>> {
+): Promise<SaveResult<T>> => {
   const result = await request.catch((error: unknown) => {
     console.error(`${action} failed`, error) // API unreachable
     return null
@@ -82,11 +82,11 @@ export type FailureMessages = {
  * The message a server action shows for a failed SaveResult. Logs only failures the user
  * cannot fix: statuses that are neither in `messages` nor in `shown`.
  */
-export function failureMessage(
+export const failureMessage = (
   failure: { status: number; error: unknown },
   action: string,
   { fallback, shown = [], messages = {} }: FailureMessages,
-): string {
+): string => {
   const message = messages[failure.status]
   if (message) return message
   if (shown.includes(failure.status)) return apiErrorMessage(failure.error, fallback)
@@ -102,7 +102,7 @@ export type GuestBooking = components['schemas']['GuestBookingDto']
 
 export type ApiHealth = { ok: boolean }
 
-export async function getApiHealth(): Promise<ApiHealth> {
+export const getApiHealth = async (): Promise<ApiHealth> => {
   try {
     const { response } = await api.GET('/health', { signal: AbortSignal.timeout(3000) })
     return { ok: response.ok }

@@ -50,7 +50,7 @@ export interface SlotQuery {
  * clocks change, local times that do not exist are skipped, and a local time
  * that occurs twice is offered once.
  */
-export function calculateSlots(query: SlotQuery): TimeRange[] {
+export const calculateSlots = (query: SlotQuery): TimeRange[] => {
   const { rules, timezone, slotDurationMinutes, busy, now } = query
   const policy = query.policy ?? DEFAULT_SLOT_POLICY
 
@@ -103,12 +103,12 @@ export function calculateSlots(query: SlotQuery): TimeRange[] {
  * The availability windows of one local day. Only the weekly rules today; date-specific
  * exceptions (a day off, different hours) would take precedence here.
  */
-function windowsFor(rules: WeeklyRule[], day: DateTime): WeeklyRule[] {
+const windowsFor = (rules: WeeklyRule[], day: DateTime): WeeklyRule[] => {
   return rules.filter((rule) => rule.weekday === day.weekday)
 }
 
 /** A local date and time with no zone attached (stored as UTC so arithmetic ignores DST). */
-function wallClock(day: DateTime, time: string): DateTime {
+const wallClock = (day: DateTime, time: string): DateTime => {
   const [hour, minute, second = 0] = time.split(':').map(Number)
   return DateTime.fromObject(
     { year: day.year, month: day.month, day: day.day, hour, minute, second },
@@ -117,7 +117,7 @@ function wallClock(day: DateTime, time: string): DateTime {
 }
 
 /** The instant at which the owner's clock shows this wall-clock time. */
-function toInstant(wall: DateTime, timezone: string): DateTime {
+const toInstant = (wall: DateTime, timezone: string): DateTime => {
   return DateTime.fromObject(
     {
       year: wall.year,
@@ -131,6 +131,6 @@ function toInstant(wall: DateTime, timezone: string): DateTime {
   )
 }
 
-function overlapsAny(start: number, end: number, busy: TimeRange[]): boolean {
+const overlapsAny = (start: number, end: number, busy: TimeRange[]): boolean => {
   return busy.some((b) => start < b.endsAt.getTime() && b.startsAt.getTime() < end)
 }

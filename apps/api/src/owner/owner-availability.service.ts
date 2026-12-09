@@ -62,7 +62,7 @@ export class OwnerAvailabilityService {
 }
 
 /** Postgres `time` comes back as "HH:MM:SS"; the API speaks "HH:MM". */
-function toWindow(rule: AvailabilityRule) {
+const toWindow = (rule: AvailabilityRule) => {
   return {
     weekday: rule.weekday,
     startTime: rule.startTime.slice(0, 5),

@@ -20,7 +20,7 @@ const LISTED_DAYS = 14
  * The owner's public profile, or null for an unknown slug. Rarely changes, so it is cached.
  * Cached results are shared by all guests, so this call carries no guest IP.
  */
-export async function getPublicProfile(slug: string): Promise<PublicProfile | null> {
+export const getPublicProfile = async (slug: string): Promise<PublicProfile | null> => {
   'use cache'
   cacheLife('minutes')
 
@@ -38,7 +38,7 @@ export type UpcomingSlots =
   | { status: 'rate-limited' }
 
 /** Free slots from now until the end of the booking horizon. Always fresh. */
-export async function getUpcomingSlots(slug: string): Promise<UpcomingSlots> {
+export const getUpcomingSlots = async (slug: string): Promise<UpcomingSlots> => {
   await connection() // read the current time per request, not at build time
   const now = Date.now()
 
@@ -65,7 +65,7 @@ export type GuestBookingResult =
   | { status: 'rate-limited' }
 
 /** The guest's booking behind their cancel link. Never cached: it holds the guest's details. */
-export async function getGuestBooking(token: string): Promise<GuestBookingResult> {
+export const getGuestBooking = async (token: string): Promise<GuestBookingResult> => {
   const { data, error, response } = await api.GET('/public/bookings/{token}', {
     headers: await guestHeaders(),
     params: { path: { token } },
@@ -79,10 +79,10 @@ export async function getGuestBooking(token: string): Promise<GuestBookingResult
 export type BookingInput = { startsAt: string; guestName: string; guestEmail: string }
 
 /** Books a free slot for a guest. A 409 means someone else took the slot first. */
-export async function createBooking(
+export const createBooking = async (
   slug: string,
   body: BookingInput,
-): Promise<SaveResult<BookingCreated>> {
+): Promise<SaveResult<BookingCreated>> => {
   const headers = await guestHeaders()
   return toSaveResult(
     'Booking',
@@ -91,7 +91,7 @@ export async function createBooking(
 }
 
 /** Cancels the guest's booking if it has not started yet. */
-export async function cancelGuestBooking(token: string): Promise<SaveResult<GuestBooking>> {
+export const cancelGuestBooking = async (token: string): Promise<SaveResult<GuestBooking>> => {
   const headers = await guestHeaders()
   return toSaveResult(
     'Cancelling the booking',

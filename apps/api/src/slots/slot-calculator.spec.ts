@@ -13,16 +13,16 @@ const SUNDAY = 7
 /** No notice and a long horizon, so tests about other rules are not affected by them. */
 const OPEN_POLICY = { minNoticeMinutes: 0, horizonDays: 365 }
 
-function rule(weekday: number, startTime: string, endTime: string): WeeklyRule {
+const rule = (weekday: number, startTime: string, endTime: string): WeeklyRule => {
   return { weekday, startTime, endTime }
 }
 
-function range(startsAt: string, endsAt: string): TimeRange {
+const range = (startsAt: string, endsAt: string): TimeRange => {
   return { startsAt: new Date(startsAt), endsAt: new Date(endsAt) }
 }
 
 /** Slots of a single day (local date in ZONE), as UTC ISO start times. */
-function slotsOn(date: string, overrides: Partial<SlotQuery> = {}): string[] {
+const slotsOn = (date: string, overrides: Partial<SlotQuery> = {}): string[] => {
   const day = DateTime.fromISO(date, { zone: ZONE })
   return calculateSlots({
     rules: [rule(MONDAY, '09:00:00', '12:00:00')],

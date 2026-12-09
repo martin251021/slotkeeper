@@ -33,7 +33,7 @@ describe('demo reset', () => {
   })
 
   /** A demo that visitors have been playing with. */
-  async function playWithDemo(): Promise<void> {
+  const playWithDemo = async (): Promise<void> => {
     const demo = await resetDemoData(dataSource)
     demoId = demo.id
     const guestStart = new Date(Date.now() + 10 * 86_400_000)
@@ -48,7 +48,7 @@ describe('demo reset', () => {
     await dataSource.getRepository(AvailabilityRule).delete({ userId: demo.id, weekday: 1 })
   }
 
-  async function expectSeededDemo(): Promise<void> {
+  const expectSeededDemo = async (): Promise<void> => {
     const bookings = await dataSource.getRepository(Booking).findBy({ userId: demoId })
     expect(bookings.map((b) => b.guestEmail)).not.toContain('visitor@example.com')
     // 6 on the next 3 working days, 4 on the last 3; all of them samples.

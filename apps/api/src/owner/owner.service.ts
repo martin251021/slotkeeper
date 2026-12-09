@@ -41,7 +41,7 @@ export class OwnerService {
   }
 }
 
-function toConflict(error: unknown): ConflictException | undefined {
+const toConflict = (error: unknown): ConflictException | undefined => {
   if (pgErrorCode(error) !== PG_ERROR.UNIQUE_VIOLATION) return undefined
   const constraint = ((error as QueryFailedError).driverError as { constraint?: string }).constraint
   const message = constraint ? TAKEN[constraint] : undefined

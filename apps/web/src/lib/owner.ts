@@ -13,7 +13,7 @@ export type OwnerBooking = components['schemas']['OwnerBookingDto']
  * The owner's session token for the API. Redirects to sign-in when nobody is signed in,
  * so every page and action that calls this is protected by it.
  */
-async function ownerHeaders(): Promise<{ authorization: string }> {
+const ownerHeaders = async (): Promise<{ authorization: string }> => {
   const { isAuthenticated, getToken, redirectToSignIn } = await auth()
   const token = isAuthenticated ? await getToken() : null
   if (!token) return redirectToSignIn()
@@ -27,7 +27,7 @@ export type OwnerProfileResult =
   | { status: 'unavailable' }
 
 /** The owner's profile; not-onboarded until onboarding is finished. */
-export async function getOwnerProfile(): Promise<OwnerProfileResult> {
+export const getOwnerProfile = async (): Promise<OwnerProfileResult> => {
   const { data, error, response } = await api.GET('/me', { headers: await ownerHeaders() })
   if (data) return { status: 'ok', profile: data }
   if (response.status === 404) return { status: 'not-onboarded' }
@@ -36,13 +36,15 @@ export async function getOwnerProfile(): Promise<OwnerProfileResult> {
 }
 
 /** Creates (onboarding) or updates the owner's profile. */
-export async function saveOwnerProfile(body: OwnerProfileInput): Promise<SaveResult<OwnerProfile>> {
+export const saveOwnerProfile = async (
+  body: OwnerProfileInput,
+): Promise<SaveResult<OwnerProfile>> => {
   const headers = await ownerHeaders()
   return toSaveResult('Saving the owner profile', api.PUT('/me', { headers, body }))
 }
 
 /** The owner's weekly schedule, sorted by day and start; empty until it is first saved. */
-export async function getAvailability(): Promise<AvailabilityWindow[]> {
+export const getAvailability = async (): Promise<AvailabilityWindow[]> => {
   const { data, error, response } = await api.GET('/me/availability', {
     headers: await ownerHeaders(),
   })
@@ -54,7 +56,7 @@ export async function getAvailability(): Promise<AvailabilityWindow[]> {
  * The owner's bookings. Upcoming: not ended yet, soonest first. Past: ended, latest first,
  * at most 50. Cancelled bookings are included with their status.
  */
-export async function getBookings(scope: 'upcoming' | 'past'): Promise<OwnerBooking[]> {
+export const getBookings = async (scope: 'upcoming' | 'past'): Promise<OwnerBooking[]> => {
   const { data, error, response } = await api.GET('/me/bookings', {
     headers: await ownerHeaders(),
     params: { query: { scope } },
@@ -64,7 +66,7 @@ export async function getBookings(scope: 'upcoming' | 'past'): Promise<OwnerBook
 }
 
 /** Cancels one of the owner's bookings that has not started yet. */
-export async function cancelBooking(id: string): Promise<SaveResult<OwnerBooking>> {
+export const cancelBooking = async (id: string): Promise<SaveResult<OwnerBooking>> => {
   const headers = await ownerHeaders()
   return toSaveResult(
     'Cancelling the booking',
@@ -73,9 +75,9 @@ export async function cancelBooking(id: string): Promise<SaveResult<OwnerBooking
 }
 
 /** Replaces the owner's whole weekly schedule. */
-export async function saveAvailability(
+export const saveAvailability = async (
   rules: AvailabilityWindow[],
-): Promise<SaveResult<AvailabilityWindow[]>> {
+): Promise<SaveResult<AvailabilityWindow[]>> => {
   const headers = await ownerHeaders()
   const result = await toSaveResult(
     'Saving the availability',

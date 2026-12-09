@@ -30,7 +30,7 @@ const useBrowserTimezone = () =>
  * The list holds canonical names only, but browsers may report an alias (Europe/Kiev,
  * Asia/Calcutta, UTC). Without it in the list the select would fall back to the first zone.
  */
-function zoneOptions(timezones: string[], current: string): string[] {
+const zoneOptions = (timezones: string[], current: string): string[] => {
   return timezones.includes(current) ? timezones : [...timezones, current].sort()
 }
 

@@ -96,7 +96,7 @@ export function SlotPicker({ slug, slots, durationMinutes }: Props) {
 }
 
 /** Slots by local day, in order. (Not `Map.groupBy`: it is missing in Safari before 17.4.) */
-function groupByDay(slots: Slot[]): Map<string, Slot[]> {
+const groupByDay = (slots: Slot[]): Map<string, Slot[]> => {
   const byDay = new Map<string, Slot[]>()
   for (const slot of slots) {
     const key = dayKey(slot.startsAt)
@@ -107,6 +107,6 @@ function groupByDay(slots: Slot[]): Map<string, Slot[]> {
   return byDay
 }
 
-function noop() {
+const noop = () => {
   return () => {}
 }

@@ -17,7 +17,11 @@ import { OwnerAuthGuard } from './owner-auth.guard.js'
  * @param requiresOnboarding Whether the routes need a finished onboarding (404 otherwise).
  *   `false` for `/me`, where onboarding itself happens; its routes document the 404 themselves.
  */
-export function OwnerRoute({ requiresOnboarding = true }: { requiresOnboarding?: boolean } = {}) {
+export const OwnerRoute = ({
+  requiresOnboarding = true,
+}: {
+  requiresOnboarding?: boolean
+} = {}) => {
   return applyDecorators(
     ApiTags('owner'),
     // Both are required: the internal key and the owner's session token.
