@@ -2,6 +2,7 @@ import { UserButton } from '@clerk/nextjs'
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
+import { PageSkeleton } from '@/components/page-skeleton'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { signInEnabled } from '@/lib/clerk'
 import { getAvailability, getBookings, getOwnerProfile } from '@/lib/owner'
@@ -15,7 +16,7 @@ export default function DashboardPage() {
   if (!signInEnabled) notFound()
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-16">
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageSkeleton heading cards={4} />}>
         <Dashboard />
       </Suspense>
     </main>

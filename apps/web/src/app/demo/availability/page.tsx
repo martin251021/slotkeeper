@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { PageSkeleton } from '@/components/page-skeleton'
 import { getDemoAvailability, getDemoProfile } from '@/lib/demo'
 import { AvailabilityCard } from '../../dashboard/_components/availability-card'
 
@@ -13,7 +14,7 @@ export default function DemoAvailabilityPage() {
       <Link href="/demo" className="text-sm text-muted-foreground hover:underline">
         ← Demo dashboard
       </Link>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageSkeleton />}>
         <Availability />
       </Suspense>
     </main>
