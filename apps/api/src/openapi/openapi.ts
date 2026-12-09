@@ -3,7 +3,7 @@ import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swag
 import { INTERNAL_KEY_HEADER, INTERNAL_KEY_SCHEME } from '../common/internal-api/internal-api.js'
 
 /** The API's OpenAPI document: served at /docs and written to openapi.json for the web app's types. */
-export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
+export const createOpenApiDocument = (app: INestApplication): OpenAPIObject => {
   const config = new DocumentBuilder()
     .setTitle('Slotkeeper API')
     .setVersion('0.1.0')

@@ -44,13 +44,13 @@ export function ConfirmDialog({
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
-  function handleOpenChange(next: boolean) {
+  const handleOpenChange = (next: boolean) => {
     if (pending) return
     if (next) setError(null)
     setOpen(next)
   }
 
-  function confirm() {
+  const confirm = () => {
     startTransition(async () => {
       const result = await onConfirm()
       if (result.status === 'error') setError(result.message)

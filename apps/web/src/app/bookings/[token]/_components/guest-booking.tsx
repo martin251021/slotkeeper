@@ -84,6 +84,6 @@ export function GuestBooking({ token, booking }: Props) {
   )
 }
 
-function noop() {
+const noop = () => {
   return () => {}
 }

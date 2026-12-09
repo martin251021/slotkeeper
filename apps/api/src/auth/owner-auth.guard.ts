@@ -85,12 +85,12 @@ export class OwnerAuthGuard implements CanActivate {
   }
 }
 
-function rejectionReason(error: unknown): string {
+const rejectionReason = (error: unknown): string => {
   const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown }
   return [code, message].filter((part) => typeof part === 'string').join(': ') || 'unknown'
 }
 
-function bearerToken(req: Request): string | undefined {
+const bearerToken = (req: Request): string | undefined => {
   // The scheme name is case-insensitive (RFC 9110).
   return req.header('authorization')?.match(/^bearer\s+(\S+)$/i)?.[1]
 }

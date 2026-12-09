@@ -20,7 +20,7 @@ const MAPPED: Record<string, { status: HttpStatus; message: string }> = {
   },
 }
 
-export function pgErrorCode(error: unknown): string | undefined {
+export const pgErrorCode = (error: unknown): string | undefined => {
   if (!(error instanceof QueryFailedError)) return undefined
   return (error.driverError as { code?: string } | undefined)?.code
 }

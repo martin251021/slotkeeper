@@ -7,7 +7,7 @@ import { AppModule } from './app.module.js'
 import type { EnvironmentVariables } from './config/env.validation.js'
 import { createOpenApiDocument } from './openapi/openapi.js'
 
-async function bootstrap() {
+const bootstrap = async () => {
   const app = await NestFactory.create(AppModule, { bufferLogs: true })
   app.useLogger(app.get(Logger))
   app.enableShutdownHooks()

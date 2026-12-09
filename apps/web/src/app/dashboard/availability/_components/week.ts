@@ -18,14 +18,14 @@ export const toRules = (week: Week): WeeklyWindow[] =>
   week.flatMap((windows, index) => windows.map((w) => ({ weekday: index + 1, ...w })))
 
 /** Same hours on every day, regardless of the order of a day's windows (the API sorts them). */
-export function sameWeek(a: Week, b: Week): boolean {
+export const sameWeek = (a: Week, b: Week): boolean => {
   const key = (week: Week) =>
     JSON.stringify(week.map((windows) => windows.map((w) => `${w.startTime}-${w.endTime}`).sort()))
   return key(a) === key(b)
 }
 
 /** A sensible next window: 9–17 on an empty day, otherwise an hour right after the last one. */
-export function nextWindow(windows: Window[]): Window {
+export const nextWindow = (windows: Window[]): Window => {
   const last = windows.at(-1)
   if (!last) return { startTime: '09:00', endTime: '17:00' }
   const start = Math.min(QUARTER_HOURS.indexOf(last.endTime), START_TIMES.length - 1)

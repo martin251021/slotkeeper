@@ -65,7 +65,10 @@ const SAMPLE_BOOKINGS: readonly {
  * its availability and bookings. Idempotent — safe to run repeatedly
  * (seed script now, a daily reset job later).
  */
-export async function resetDemoData(dataSource: DataSource, now = DateTime.utc()): Promise<User> {
+export const resetDemoData = async (
+  dataSource: DataSource,
+  now = DateTime.utc(),
+): Promise<User> => {
   return dataSource.transaction(async (em) => {
     const users = em.getRepository(User)
 
@@ -110,7 +113,7 @@ export async function resetDemoData(dataSource: DataSource, now = DateTime.utc()
 }
 
 /** The `n`-th working day after `day` (before it for a negative `n`). */
-function workingDay(day: DateTime, n: number): DateTime {
+const workingDay = (day: DateTime, n: number): DateTime => {
   const step = Math.sign(n)
   let result = day
   for (let left = Math.abs(n); left > 0; ) {

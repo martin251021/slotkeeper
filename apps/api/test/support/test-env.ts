@@ -14,7 +14,7 @@ const TEST_JWT_PUBLIC_KEY = publicKey.export({ type: 'spki', format: 'pem' }).to
  * The environment AppModule validates on import. Set it before importing AppModule:
  * ConfigModule reads process.env at that moment.
  */
-export function setTestEnv(databaseUrl: string, extra: Record<string, string> = {}): void {
+export const setTestEnv = (databaseUrl: string, extra: Record<string, string> = {}): void => {
   Object.assign(process.env, {
     DATABASE_URL: databaseUrl,
     LOG_LEVEL: 'silent',
@@ -31,7 +31,7 @@ const base64url = (value: object) => Buffer.from(JSON.stringify(value)).toString
  * A session token shaped like Clerk's (RS256, default claims plus our email claim).
  * `claims` overrides or removes (undefined) single claims; `key` signs with another key.
  */
-export function ownerToken(claims: Record<string, unknown> = {}, key = privateKey): string {
+export const ownerToken = (claims: Record<string, unknown> = {}, key = privateKey): string => {
   const now = Math.floor(Date.now() / 1000)
   const payload = Object.fromEntries(
     Object.entries({

@@ -15,7 +15,7 @@ export const MAX_WINDOWS_PER_DAY = 6
 const DAY_NAMES = Info.weekdays('long', { locale: 'en' })
 
 /** "09:30" → 570; also accepts the seconds Postgres adds ("09:30:00"). */
-export function toMinutes(time: string): number {
+export const toMinutes = (time: string): number => {
   const [hours, minutes] = time.split(':').map(Number)
   return hours * 60 + minutes
 }
@@ -25,7 +25,7 @@ export function toMinutes(time: string): number {
  * that ends before it starts, too many windows on a day, or windows that overlap (they
  * would offer the same slot twice). Windows that only touch (9–12 and 12–17) are fine.
  */
-export function findScheduleProblem(windows: ScheduleWindow[]): string | undefined {
+export const findScheduleProblem = (windows: ScheduleWindow[]): string | undefined => {
   for (let weekday = 1; weekday <= 7; weekday++) {
     const day = DAY_NAMES[weekday - 1]
     const ofDay = windows

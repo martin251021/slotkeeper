@@ -32,7 +32,7 @@ export const Public = () => SetMetadata(IS_PUBLIC, true)
  * IPv6 addresses are cut to their /64 network: one connection usually owns a whole
  * /64, so counting single addresses would let a guest dodge limits by rotating them.
  */
-export function clientIp(req: Request): string | undefined {
+export const clientIp = (req: Request): string | undefined => {
   const ip = req.header(CLIENT_IP_HEADER)
   return ip ? normalizeIp(ip) : undefined
 }

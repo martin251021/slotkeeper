@@ -48,7 +48,7 @@ async function Onboarding() {
 }
 
 /** "Jana Nováková" → "jana-novakova"; the email's local part when there is no name. */
-function toSlug(text: string): string {
+const toSlug = (text: string): string => {
   const slug = text
     .split('@')[0]
     .normalize('NFD')

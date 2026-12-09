@@ -16,13 +16,13 @@ export type DemoBooking = components['schemas']['DemoBookingDto']
  * A 404 means the demo owner is not seeded (only in a fresh local database). Anything
  * else, a 429 included, is an error: a visitor clicking around stays far below the limit.
  */
-function unexpected(action: string, response: Response, error: unknown): never {
+const unexpected = (action: string, response: Response, error: unknown): never => {
   if (response.status === 404) notFound()
   throw apiError(action, response.status, error)
 }
 
 /** The demo owner's profile, as `getOwnerProfile` returns the signed-in owner's. */
-export async function getDemoProfile(): Promise<OwnerProfile> {
+export const getDemoProfile = async (): Promise<OwnerProfile> => {
   const { data, error, response } = await api.GET('/demo/profile', {
     headers: await guestHeaders(),
   })
@@ -30,7 +30,7 @@ export async function getDemoProfile(): Promise<OwnerProfile> {
 }
 
 /** The demo owner's bookings, ordered and capped like `getBookings`. */
-export async function getDemoBookings(scope: 'upcoming' | 'past'): Promise<DemoBooking[]> {
+export const getDemoBookings = async (scope: 'upcoming' | 'past'): Promise<DemoBooking[]> => {
   const { data, error, response } = await api.GET('/demo/bookings', {
     headers: await guestHeaders(),
     params: { query: { scope } },
@@ -39,7 +39,7 @@ export async function getDemoBookings(scope: 'upcoming' | 'past'): Promise<DemoB
 }
 
 /** The demo owner's weekly schedule. */
-export async function getDemoAvailability(): Promise<AvailabilityWindow[]> {
+export const getDemoAvailability = async (): Promise<AvailabilityWindow[]> => {
   const { data, error, response } = await api.GET('/demo/availability', {
     headers: await guestHeaders(),
   })

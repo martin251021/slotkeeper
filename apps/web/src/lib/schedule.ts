@@ -32,11 +32,11 @@ export const SUGGESTED_SCHEDULE: WeeklyWindow[] = [1, 2, 3, 4, 5].map((weekday) 
 }))
 
 /** "09:00" → "9:00" */
-export function formatTime(time: string): string {
+export const formatTime = (time: string): string => {
   return time.replace(/^0(\d)/, '$1')
 }
 
-export function formatWindows(windows: Window[]): string {
+export const formatWindows = (windows: Window[]): string => {
   return windows.map((w) => `${formatTime(w.startTime)}–${formatTime(w.endTime)}`).join(', ')
 }
 
@@ -46,7 +46,7 @@ const minutes = (time: string) => {
 }
 
 /** The first problem of one day's windows, as the API would report it; undefined when fine. */
-export function dayProblem(windows: Window[]): string | undefined {
+export const dayProblem = (windows: Window[]): string | undefined => {
   const sorted = [...windows].sort((a, b) => minutes(a.startTime) - minutes(b.startTime))
   for (const [index, window] of sorted.entries()) {
     if (minutes(window.startTime) >= minutes(window.endTime)) {
@@ -64,7 +64,7 @@ export function dayProblem(windows: Window[]): string | undefined {
  * One line per run of days with the same hours, e.g. "Mon–Fri 9:00–17:00".
  * Days without hours are left out.
  */
-export function summarizeSchedule(rules: WeeklyWindow[]): string[] {
+export const summarizeSchedule = (rules: WeeklyWindow[]): string[] => {
   const hoursOf = (weekday: number) =>
     formatWindows(rules.filter((rule) => rule.weekday === weekday))
 

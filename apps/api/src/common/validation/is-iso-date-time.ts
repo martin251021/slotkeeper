@@ -6,7 +6,7 @@ import { IsISO8601, Matches } from 'class-validator'
  * An ISO 8601 date-time string with an explicit offset ("Z" or "±HH:MM"),
  * so that it always names a single instant.
  */
-export function IsIsoDateTime(description?: string): PropertyDecorator {
+export const IsIsoDateTime = (description?: string): PropertyDecorator => {
   return applyDecorators(
     IsISO8601({ strict: true }),
     Matches(/(?:Z|[+-]\d{2}:\d{2})$/, {

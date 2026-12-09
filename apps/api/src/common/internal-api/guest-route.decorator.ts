@@ -12,7 +12,7 @@ import { INTERNAL_KEY_SCHEME } from './internal-api.js'
  * key, and rate limits count per guest. Not to be confused with `@Public()`, which drops the
  * internal key altogether.
  */
-export function GuestRoute(tag: 'public' | 'demo') {
+export const GuestRoute = (tag: 'public' | 'demo') => {
   return applyDecorators(
     ApiTags(tag),
     ApiSecurity(INTERNAL_KEY_SCHEME),

@@ -7,7 +7,7 @@ export type BookingTimes = { startsAt: string; endsAt: string }
 export type BookingDay<T> = { key: string; label: string; bookings: T[] }
 
 /** Calendar date of an instant in a time zone, as YYYY-MM-DD. */
-export function dayKey(instant: string | Date, timeZone: string): string {
+export const dayKey = (instant: string | Date, timeZone: string): string => {
   // en-CA formats dates as YYYY-MM-DD.
   return new Date(instant).toLocaleDateString('en-CA', {
     timeZone,
@@ -18,7 +18,7 @@ export function dayKey(instant: string | Date, timeZone: string): string {
 }
 
 /** Whole days from one YYYY-MM-DD key to another; DST does not matter for plain dates. */
-function daysBetween(from: string, to: string): number {
+const daysBetween = (from: string, to: string): number => {
   const utc = (key: string) => {
     const [year, month, day] = key.split('-').map(Number)
     return Date.UTC(year, month - 1, day)
@@ -27,7 +27,7 @@ function daysBetween(from: string, to: string): number {
 }
 
 /** "Today", "Tomorrow", "Yesterday", or "Monday 8 December" (with the year when not this one). */
-export function dayLabel(instant: string, timeZone: string, now: Date): string {
+export const dayLabel = (instant: string, timeZone: string, now: Date): string => {
   const today = dayKey(now, timeZone)
   const relative = { [-1]: 'Yesterday', 0: 'Today', 1: 'Tomorrow' }[
     daysBetween(today, dayKey(instant, timeZone))
@@ -47,11 +47,11 @@ export function dayLabel(instant: string, timeZone: string, now: Date): string {
 }
 
 /** Consecutive bookings on the same day, in the order given. */
-export function groupByDay<T extends BookingTimes>(
+export const groupByDay = <T extends BookingTimes>(
   bookings: T[],
   timeZone: string,
   now: Date,
-): BookingDay<T>[] {
+): BookingDay<T>[] => {
   const days: BookingDay<T>[] = []
   for (const booking of bookings) {
     const key = dayKey(booking.startsAt, timeZone)
@@ -63,14 +63,14 @@ export function groupByDay<T extends BookingTimes>(
 }
 
 /** "10:00–10:30" in the time zone. */
-export function formatTimeRange({ startsAt, endsAt }: BookingTimes, timeZone: string): string {
+export const formatTimeRange = ({ startsAt, endsAt }: BookingTimes, timeZone: string): string => {
   const time = (iso: string) =>
     new Date(iso).toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' })
   return `${time(startsAt)}–${time(endsAt)}`
 }
 
 /** Weekday and date of an instant in a time zone, e.g. "Tuesday 8 December". */
-function formatDate(instant: string, timeZone: string): string {
+const formatDate = (instant: string, timeZone: string): string => {
   return new Date(instant).toLocaleDateString('en-GB', {
     timeZone,
     weekday: 'long',
@@ -83,7 +83,7 @@ function formatDate(instant: string, timeZone: string): string {
  * An email address as the address part of a mailto: link. Encoded, because a valid
  * address may contain `?`, `&`, `%` or `#`, which would otherwise end the address.
  */
-export function mailtoAddress(email: string): string {
+export const mailtoAddress = (email: string): string => {
   return encodeURIComponent(email).replaceAll('%40', '@')
 }
 
@@ -91,10 +91,10 @@ export function mailtoAddress(email: string): string {
  * A mailto: link with a ready-made message telling the guest that the owner cancelled
  * their booking. Used while Slotkeeper sends no emails itself.
  */
-export function cancellationMailto(
+export const cancellationMailto = (
   booking: BookingTimes & { guestName: string; guestEmail: string },
   owner: { name: string; timeZone: string; bookingPageUrl: string },
-): string {
+): string => {
   const when = `${formatDate(booking.startsAt, owner.timeZone)}, ${formatTimeRange(booking, owner.timeZone)}`
   const zone = owner.timeZone.replaceAll('_', ' ')
   const subject = `Your booking on ${formatDate(booking.startsAt, owner.timeZone)} is cancelled`
