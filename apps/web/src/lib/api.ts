@@ -66,6 +66,35 @@ export async function toSaveResult<T>(
   return { ok: false, status: result.response.status, error: result.error }
 }
 
+/** Shown to guests when the API's rate limit answers 429. */
+export const TOO_MANY_ATTEMPTS = 'Too many attempts. Please wait a minute and try again.'
+
+export type FailureMessages = {
+  /** Shown for every other failure. Those are unexpected, so they are logged. */
+  fallback: string
+  /** Statuses where the API's own message is shown, e.g. validation errors (400). */
+  shown?: number[]
+  /** Fixed messages for statuses that mean something to the user, e.g. 429. */
+  messages?: Record<number, string>
+}
+
+/**
+ * The message a server action shows for a failed SaveResult. Logs only failures the user
+ * cannot fix: statuses that are neither in `messages` nor in `shown`.
+ */
+export function failureMessage(
+  failure: { status: number; error: unknown },
+  action: string,
+  { fallback, shown = [], messages = {} }: FailureMessages,
+): string {
+  const message = messages[failure.status]
+  if (message) return message
+  if (shown.includes(failure.status)) return apiErrorMessage(failure.error, fallback)
+  // Status 0: the API could not be reached, and toSaveResult has logged that already.
+  if (failure.status !== 0) console.error(apiError(action, failure.status, failure.error).message)
+  return fallback
+}
+
 export type PublicProfile = components['schemas']['PublicProfileDto']
 export type Slot = components['schemas']['SlotDto']
 export type BookingCreated = components['schemas']['BookingCreatedDto']
