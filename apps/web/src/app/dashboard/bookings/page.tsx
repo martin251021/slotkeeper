@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
+import { PageSkeleton } from '@/components/page-skeleton'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { signInEnabled } from '@/lib/clerk'
 import { getBookings, getOwnerProfile } from '@/lib/owner'
@@ -18,7 +19,7 @@ export default function BookingsPage() {
       <Link href="/dashboard" className="text-sm text-muted-foreground hover:underline">
         ← Dashboard
       </Link>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageSkeleton cards={2} />}>
         <Bookings />
       </Suspense>
     </main>

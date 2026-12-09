@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { PageSkeleton } from '@/components/page-skeleton'
 import { getDemoBookings, getDemoProfile } from '@/lib/demo'
 import { siteOrigin } from '@/lib/site'
 import { BookingsCards } from '../../dashboard/_components/bookings-cards'
@@ -14,7 +15,7 @@ export default function DemoBookingsPage() {
       <Link href="/demo" className="text-sm text-muted-foreground hover:underline">
         ← Demo dashboard
       </Link>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageSkeleton cards={2} />}>
         <Bookings />
       </Suspense>
     </main>
