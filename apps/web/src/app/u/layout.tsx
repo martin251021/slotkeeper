@@ -1,12 +1,10 @@
-import { LogoLink } from '@/components/logo'
+import { SiteHeader } from '@/components/site-header'
 
-/** Puts the logo above every owner's public booking page, the demo one included. */
+/** The site header above every owner's public booking page, the demo one included. */
 export default function Layout({ children }: LayoutProps<'/u'>) {
   return (
     <>
-      <header className="mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6">
-        <LogoLink />
-      </header>
+      <SiteHeader />
       {children}
     </>
   )

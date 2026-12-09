@@ -1,7 +1,7 @@
 import { CalendarCheck, Clock, Share2 } from 'lucide-react'
 import { Suspense } from 'react'
 import { ButtonLink } from '@/components/button-link'
-import { LogoLink } from '@/components/logo'
+import { SiteHeader } from '@/components/site-header'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInEnabled } from '@/lib/clerk'
 import { cn } from '@/lib/utils'
@@ -33,19 +33,13 @@ const STEPS = [
 export default function Home() {
   return (
     <>
-      <header
-        className={cn(
-          'mx-auto flex w-full max-w-4xl items-center justify-between gap-4',
-          'px-6 py-4',
-        )}
-      >
-        <LogoLink />
+      <SiteHeader>
         {signInEnabled && (
           <Suspense fallback={<HeaderActionsFallback />}>
             <HeaderActions />
           </Suspense>
         )}
-      </header>
+      </SiteHeader>
 
       <main
         className={cn(

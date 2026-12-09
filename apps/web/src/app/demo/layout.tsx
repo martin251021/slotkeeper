@@ -1,12 +1,10 @@
-import { LogoLink } from '@/components/logo'
+import { SiteHeader } from '@/components/site-header'
 
-/** Puts the logo above every page of the demo owner area, linking back to the home page. */
+/** The site header above every page of the demo owner area. */
 export default function Layout({ children }: LayoutProps<'/demo'>) {
   return (
     <>
-      <header className="mx-auto w-full max-w-2xl px-6 pt-6">
-        <LogoLink />
-      </header>
+      <SiteHeader />
       {children}
     </>
   )

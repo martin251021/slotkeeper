@@ -1,12 +1,13 @@
-import { LogoLink } from '@/components/logo'
+import { UserButton } from '@clerk/nextjs'
+import { SiteHeader } from '@/components/site-header'
+import { signInEnabled } from '@/lib/clerk'
 
-/** Puts the logo above every page of the owner area, linking back to the home page. */
+/** The site header above every page of the owner area, with the owner's user menu. */
 export default function Layout({ children }: LayoutProps<'/dashboard'>) {
   return (
     <>
-      <header className="mx-auto w-full max-w-2xl px-6 pt-6">
-        <LogoLink />
-      </header>
+      {/* Without Clerk there is no ClerkProvider, and the pages answer 404 anyway. */}
+      <SiteHeader>{signInEnabled && <UserButton />}</SiteHeader>
       {children}
     </>
   )
