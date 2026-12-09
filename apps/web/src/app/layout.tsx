@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: 'Slotkeeper',
-  description: 'Share your availability, let people book a slot — never double-booked.',
+  description: 'Share your availability, let people book a slot.',
 }
 
 // Colours the browser UI on mobile (address bar, status bar) to match --background;

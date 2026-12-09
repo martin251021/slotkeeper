@@ -43,7 +43,7 @@ async function Demo() {
             <>
               {' '}
               <Link
-                href="/dashboard"
+                href="/sign-up"
                 className="font-medium text-foreground underline underline-offset-4"
               >
                 Create your own booking page

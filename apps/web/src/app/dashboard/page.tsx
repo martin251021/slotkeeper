@@ -1,4 +1,3 @@
-import { UserButton } from '@clerk/nextjs'
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
@@ -37,10 +36,7 @@ async function Dashboard() {
 
   return (
     <>
-      <header className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Hi, {profile.name}</h1>
-        <UserButton />
-      </header>
+      <h1 className="text-2xl font-semibold tracking-tight">Hi, {profile.name}</h1>
 
       <DashboardCards profile={profile} upcoming={upcoming} rules={rules} origin={origin} />
     </>
