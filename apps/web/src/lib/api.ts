@@ -99,14 +99,3 @@ export type PublicProfile = components['schemas']['PublicProfileDto']
 export type Slot = components['schemas']['SlotDto']
 export type BookingCreated = components['schemas']['BookingCreatedDto']
 export type GuestBooking = components['schemas']['GuestBookingDto']
-
-export type ApiHealth = { ok: boolean }
-
-export const getApiHealth = async (): Promise<ApiHealth> => {
-  try {
-    const { response } = await api.GET('/health', { signal: AbortSignal.timeout(3000) })
-    return { ok: response.ok }
-  } catch {
-    return { ok: false }
-  }
-}
