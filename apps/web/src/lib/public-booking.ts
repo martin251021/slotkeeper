@@ -4,6 +4,7 @@ import { connection } from 'next/server'
 import {
   api,
   apiError,
+  type BookingCreated,
   type GuestBooking,
   guestHeaders,
   type PublicProfile,
@@ -73,6 +74,20 @@ export async function getGuestBooking(token: string): Promise<GuestBookingResult
   if (response.status === 404) return { status: 'not-found' }
   if (response.status === 429) return { status: 'rate-limited' }
   throw apiError('Loading the booking', response.status, error)
+}
+
+export type BookingInput = { startsAt: string; guestName: string; guestEmail: string }
+
+/** Books a free slot for a guest. A 409 means someone else took the slot first. */
+export async function createBooking(
+  slug: string,
+  body: BookingInput,
+): Promise<SaveResult<BookingCreated>> {
+  const headers = await guestHeaders()
+  return toSaveResult(
+    'Booking',
+    api.POST('/public/users/{slug}/bookings', { headers, params: { path: { slug } }, body }),
+  )
 }
 
 /** Cancels the guest's booking if it has not started yet. */
