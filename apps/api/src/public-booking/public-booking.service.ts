@@ -1,8 +1,10 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
+import { IANAZone } from 'luxon'
 import { LessThan, MoreThan, type Repository } from 'typeorm'
 import { AvailabilityRule } from '../availability/availability-rule.entity.js'
 import { Booking } from '../bookings/booking.entity.js'
+import { BookingNotifier } from '../mail/booking-notifier.js'
 import { calculateSlots, type TimeRange } from '../slots/slot-calculator.js'
 import { User } from '../users/user.entity.js'
 import type { CreateBookingDto } from './dto/create-booking.dto.js'
@@ -16,6 +18,7 @@ export class PublicBookingService {
     @InjectRepository(User) private readonly users: Repository<User>,
     @InjectRepository(AvailabilityRule) private readonly rules: Repository<AvailabilityRule>,
     @InjectRepository(Booking) private readonly bookings: Repository<Booking>,
+    private readonly notifier: BookingNotifier,
   ) {}
 
   async findOwner(slug: string): Promise<User> {
@@ -61,8 +64,13 @@ export class PublicBookingService {
    * Books a slot. Only checks that the time is a slot of the owner's availability;
    * a clash with another booking is rejected by the `bookings_no_overlap`
    * constraint and turned into 409 Conflict by DatabaseExceptionFilter.
+   * Once saved, the guest and the owner get an email; `confirmationEmailed` says whether
+   * the guest's went out.
    */
-  async book(slug: string, dto: CreateBookingDto): Promise<Booking> {
+  async book(
+    slug: string,
+    dto: CreateBookingDto,
+  ): Promise<{ booking: Booking; confirmationEmailed: boolean }> {
     const owner = await this.findOwner(slug)
     const startsAt = new Date(dto.startsAt)
 
@@ -81,9 +89,16 @@ export class PublicBookingService {
       userId: owner.id,
       guestName: dto.guestName,
       guestEmail: dto.guestEmail,
+      guestTimezone: knownZone(dto.guestTimezone),
       startsAt: slot.startsAt,
       endsAt: slot.endsAt,
     })
-    return this.bookings.save(booking)
+    await this.bookings.save(booking)
+    const confirmationEmailed = await this.notifier.bookingCreated(booking, owner)
+    return { booking, confirmationEmailed }
   }
 }
+
+/** The zone if the server knows it, otherwise null (emails then use the owner's zone). */
+const knownZone = (zone: string | undefined): string | null =>
+  zone && IANAZone.isValidZone(zone) ? zone : null

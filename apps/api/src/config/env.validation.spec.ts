@@ -43,3 +43,37 @@ describe('validateEnv: Clerk', () => {
     ).toThrow(/CLERK_JWT_KEY/)
   })
 })
+
+describe('validateEnv: email', () => {
+  const MAIL = {
+    RESEND_API_KEY: 're_test_123',
+    MAIL_FROM: 'Slotkeeper <noreply@mail.slotkeeper.dev>',
+    WEB_URL: 'https://slotkeeper.dev',
+  }
+
+  it('runs without Resend (emails only logged), also with the empty values from .env.example', () => {
+    expect(validateEnv(BASE).RESEND_API_KEY).toBeUndefined()
+    expect(
+      validateEnv({ ...BASE, RESEND_API_KEY: '', MAIL_FROM: '', WEB_URL: '' }).RESEND_API_KEY,
+    ).toBeUndefined()
+  })
+
+  it('reads the key, the sender and the web origin', () => {
+    expect(validateEnv({ ...BASE, ...MAIL })).toMatchObject(MAIL)
+    expect(
+      validateEnv({ ...BASE, ...MAIL, MAIL_FROM: 'noreply@mail.slotkeeper.dev' }).MAIL_FROM,
+    ).toBe('noreply@mail.slotkeeper.dev')
+  })
+
+  it.each(['MAIL_FROM', 'WEB_URL'])('requires %s once the key is set', (name) => {
+    expect(() => validateEnv({ ...BASE, ...MAIL, [name]: undefined })).toThrow(name)
+  })
+
+  it.each([
+    ['RESEND_API_KEY', 'sk_live_abc'],
+    ['MAIL_FROM', 'Slotkeeper'],
+    ['WEB_URL', 'https://slotkeeper.dev/'],
+  ])('rejects %s=%s', (name, value) => {
+    expect(() => validateEnv({ ...BASE, ...MAIL, [name]: value })).toThrow(name)
+  })
+})

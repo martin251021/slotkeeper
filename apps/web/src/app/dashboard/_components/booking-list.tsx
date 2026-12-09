@@ -113,7 +113,7 @@ function BookingRow({
           ) : (
             <CancelBooking id={booking.id} />
           ))}
-        {/* No emails yet: the owner tells the guest themselves. */}
+        {/* Besides the automatic email, the owner can write to the guest in their own words. */}
         {cancelled &&
           upcoming &&
           booking.cancelledBy === 'owner' &&

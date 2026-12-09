@@ -58,6 +58,14 @@ export class Booking {
   @Column({ name: 'guest_email', type: 'text' })
   guestEmail: string
 
+  /**
+   * The guest's IANA time zone, from their browser when they booked; emails to the guest
+   * show times in it. Null for bookings made before it was recorded, and when the browser
+   * did not send it: the owner's time zone is used then.
+   */
+  @Column({ name: 'guest_timezone', type: 'text', nullable: true })
+  guestTimezone: string | null
+
   @Column({ name: 'starts_at', type: 'timestamptz' })
   startsAt: Date
 

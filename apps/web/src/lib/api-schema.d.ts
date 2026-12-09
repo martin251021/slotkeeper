@@ -321,6 +321,11 @@ export interface components {
       guestName: string
       /** @example jana@example.com */
       guestEmail: string
+      /**
+       * @description The guest's IANA time zone (from the browser); emails show times in it. Ignored if unknown: the owner's time zone is used then.
+       * @example Europe/Bratislava
+       */
+      guestTimezone?: string
     }
     BookingCreatedDto: {
       /**
@@ -340,6 +345,8 @@ export interface components {
        * @description Secret that lets the guest cancel the booking.
        */
       cancelToken: string
+      /** @description Whether the guest was sent a confirmation with the cancel link. False on the demo calendar, without email configured, and when sending failed. */
+      confirmationEmailed: boolean
     }
     GuestBookingDto: {
       /**

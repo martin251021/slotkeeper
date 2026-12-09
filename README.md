@@ -6,7 +6,7 @@ A scheduling app: an owner sets weekly availability, guests book a time slot on 
 
 **Live demo:** [slotkeeper.dev/u/demo](https://slotkeeper.dev/u/demo) to book a slot, [slotkeeper.dev/demo](https://slotkeeper.dev/demo) for a read-only owner dashboard without signing in. The demo resets every night, so bookings made there do not stay long.
 
-> Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data, owner sign-in with onboarding, the weekly availability editor, the owner's bookings list, cancelling by the owner or by the guest through their link, and a read-only demo of the owner dashboard. See [Roadmap](#roadmap).
+> Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data, owner sign-in with onboarding, the weekly availability editor, the owner's bookings list, cancelling by the owner or by the guest through their link, booking emails, and a read-only demo of the owner dashboard. See [Roadmap](#roadmap).
 
 ## Stack
 
@@ -16,6 +16,7 @@ A scheduling app: an owner sets weekly availability, guests book a time slot on 
 | `apps/api` | NestJS 12 (ESM), TypeORM 1, class-validator, Swagger, pino, Terminus |
 | Database   | PostgreSQL 17 (`btree_gist`, exclusion constraints, `timestamptz`)   |
 | Sign-in    | Clerk (owners only; the API verifies session tokens itself)          |
+| Email      | Resend (booking confirmations and cancellations)                     |
 | Tooling    | pnpm workspaces, Biome, Vitest, Testcontainers, Docker Compose       |
 
 ## Notes
@@ -53,6 +54,10 @@ Owners sign in with [Clerk](https://clerk.com). Without Clerk keys everything el
 2. **Sessions → Customize session token**: add the claim `{ "email": "{{user.primary_email_address}}" }`.
 3. **API keys**: put the publishable and secret key into `apps/web/.env.local`, and the **PEM public key** into `apps/api/.env` as `CLERK_JWT_KEY` (in double quotes, line breaks kept). The `.env.example` files list the variables.
 4. Restart `pnpm dev` and open http://localhost:3300/dashboard.
+
+### Booking emails (optional)
+
+The API emails the guest a confirmation with the cancel link and tells the owner about new and cancelled bookings, through [Resend](https://resend.com). Without `RESEND_API_KEY` it only logs that an email was not sent. Nothing is sent for the demo calendar `/u/demo`, where anyone can enter any address. To send for real locally, put an API key with sending access into `apps/api/.env` as `RESEND_API_KEY`, next to `MAIL_FROM` (on a domain verified in Resend) and `WEB_URL`. The e2e tests never use the key from `.env`.
 
 ### Other commands
 
@@ -100,3 +105,4 @@ Web on Vercel, API on Render, Postgres on Neon, all in Frankfurt. Every merge in
 - [x] Rate limiting and demo reset
 - [x] Cancelling bookings: by the owner, and by the guest through a secret link
 - [x] Read-only demo of the owner dashboard at `/demo`: sample bookings, plus visitors' bookings anonymized
+- [x] Booking emails (Resend): confirmation with the cancel link to the guest, new and cancelled bookings to the other side, times in the guest's own time zone

@@ -126,6 +126,8 @@ describe('public booking API', () => {
       expect(res.body).toEqual({
         id: expect.any(String),
         cancelToken: expect.any(String),
+        // No RESEND_API_KEY in the tests: emails are only logged.
+        confirmationEmailed: false,
         startsAt: at(10),
         endsAt: at(10, 30),
       })

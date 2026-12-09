@@ -1,6 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger'
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Transform } from 'class-transformer'
-import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator'
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator'
 import { IsIsoDateTime } from '../../common/validation/is-iso-date-time.js'
 
 export class CreateBookingDto {
@@ -18,4 +18,20 @@ export class CreateBookingDto {
   @IsEmail()
   @MaxLength(254)
   guestEmail: string
+
+  /**
+   * Not validated as a time zone here: a zone the server does not know (newer tzdata in the
+   * browser, or `Etc/Unknown`) must not block the booking. The service drops it instead.
+   */
+  @ApiPropertyOptional({
+    example: 'Europe/Bratislava',
+    maxLength: 64,
+    description:
+      "The guest's IANA time zone (from the browser); emails show times in it. " +
+      "Ignored if unknown: the owner's time zone is used then.",
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  guestTimezone?: string
 }

@@ -43,6 +43,7 @@ export class PublicBookingController {
     @Param('slug') slug: string,
     @Body() dto: CreateBookingDto,
   ): Promise<BookingCreatedDto> {
-    return BookingCreatedDto.fromBooking(await this.service.book(slug, dto))
+    const { booking, confirmationEmailed } = await this.service.book(slug, dto)
+    return BookingCreatedDto.fromBooking(booking, confirmationEmailed)
   }
 }

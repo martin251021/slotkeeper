@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 }
 
 const CONTACT = 'privacy@slotkeeper.dev'
-const UPDATED = '5 December 2026'
+const UPDATED = '9 December 2026'
 
 /** Privacy notice; linked from the footer and from the Google sign-in consent screen. */
 export default function PrivacyPage() {
@@ -32,8 +32,8 @@ export default function PrivacyPage() {
               and browser.
             </li>
             <li>
-              <strong>Guests:</strong> name, email address and the booked time. Guests do not create
-              an account.
+              <strong>Guests:</strong> name, email address, the booked time and the browser&apos;s
+              time zone. Guests do not create an account.
             </li>
             <li>
               <strong>Technical logs:</strong> the hosting providers log requests, including IP
@@ -46,8 +46,10 @@ export default function PrivacyPage() {
         <Section title="Why">
           <p>
             Only to run the service: to let owners sign in and manage their page, to let guests
-            book, and to keep the service secure. There is no advertising, no tracking or analytics,
-            and no data is sold. Cookies are used only to keep owners signed in.
+            book, to email both sides when a booking is made or cancelled, and to keep the service
+            secure. These emails are not sent for the demo calendar. There is no advertising, no
+            tracking or analytics, and no data is sold. Cookies are used only to keep owners signed
+            in.
           </p>
         </Section>
 
@@ -57,6 +59,7 @@ export default function PrivacyPage() {
             <li>Vercel: the website</li>
             <li>Render: the API (Frankfurt, EU)</li>
             <li>Neon: the database (Frankfurt, EU)</li>
+            <li>Resend: booking emails (sent from Ireland, EU)</li>
             <li>Google or GitHub, if an owner chooses to sign in with them</li>
           </ul>
         </Section>

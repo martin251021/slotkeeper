@@ -76,7 +76,12 @@ export const getGuestBooking = async (token: string): Promise<GuestBookingResult
   throw apiError('Loading the booking', response.status, error)
 }
 
-export type BookingInput = { startsAt: string; guestName: string; guestEmail: string }
+export type BookingInput = {
+  startsAt: string
+  guestName: string
+  guestEmail: string
+  guestTimezone?: string
+}
 
 /** Books a free slot for a guest. A 409 means someone else took the slot first. */
 export const createBooking = async (

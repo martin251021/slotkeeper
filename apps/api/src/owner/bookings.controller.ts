@@ -35,7 +35,7 @@ export class BookingsController {
 
   /**
    * Cancels a booking that has not started yet; the slot becomes free again. Cancelling a
-   * cancelled booking again returns it unchanged. The guest is not notified (no emails yet).
+   * cancelled booking again returns it unchanged. The guest gets an email.
    */
   @Post(':id/cancel')
   @HttpCode(200)
