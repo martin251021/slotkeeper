@@ -1,7 +1,7 @@
 import { CalendarCheck, Clock, Share2 } from 'lucide-react'
-import Link from 'next/link'
 import { Suspense } from 'react'
 import { ButtonLink } from '@/components/button-link'
+import { LogoLink } from '@/components/logo'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInEnabled } from '@/lib/clerk'
 import { cn } from '@/lib/utils'
@@ -39,9 +39,7 @@ export default function Home() {
           'px-6 py-4',
         )}
       >
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          Slotkeeper
-        </Link>
+        <LogoLink />
         {signInEnabled && (
           <Suspense fallback={<HeaderActionsFallback />}>
             <HeaderActions />
