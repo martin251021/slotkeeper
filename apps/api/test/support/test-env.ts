@@ -21,6 +21,10 @@ export const setTestEnv = (databaseUrl: string, extra: Record<string, string> = 
     INTERNAL_API_KEY: INTERNAL_KEY,
     CLERK_JWT_KEY: TEST_JWT_PUBLIC_KEY,
     CLERK_AUTHORIZED_PARTIES: WEB_ORIGIN,
+    // Never the Resend key from a local .env: tests must not send real emails.
+    RESEND_API_KEY: '',
+    MAIL_FROM: '',
+    WEB_URL: '',
     ...extra,
   })
 }

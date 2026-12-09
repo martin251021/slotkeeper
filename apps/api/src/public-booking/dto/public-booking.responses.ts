@@ -51,8 +51,20 @@ export class BookingCreatedDto extends SlotDto {
   @ApiProperty({ format: 'uuid', description: 'Secret that lets the guest cancel the booking.' })
   cancelToken: string
 
-  static fromBooking(booking: Booking): BookingCreatedDto {
-    return { id: booking.id, cancelToken: booking.cancelToken, ...SlotDto.from(booking) }
+  @ApiProperty({
+    description:
+      'Whether the guest was sent a confirmation with the cancel link. False on the demo ' +
+      'calendar, without email configured, and when sending failed.',
+  })
+  confirmationEmailed: boolean
+
+  static fromBooking(booking: Booking, confirmationEmailed: boolean): BookingCreatedDto {
+    return {
+      id: booking.id,
+      cancelToken: booking.cancelToken,
+      confirmationEmailed,
+      ...SlotDto.from(booking),
+    }
   }
 }
 

@@ -47,7 +47,10 @@ export function BookingForm({ slug, slot, onBack }: Props) {
             >
               Manage your booking
             </Link>
-            . Bookmark that page: there is no confirmation email, and it is the only way to cancel.
+            .{' '}
+            {state.booking.confirmationEmailed
+              ? 'We have also emailed you this link.'
+              : 'Bookmark that page: no email was sent, and it is the only way to cancel.'}
           </p>
           <Button variant="outline" onClick={onBack}>
             Book another time
@@ -85,6 +88,12 @@ export function BookingForm({ slug, slot, onBack }: Props) {
       <CardContent>
         <form action={formAction} className="flex flex-col gap-4">
           <input type="hidden" name="startsAt" value={slot.startsAt} />
+          {/* Rendered on the client only (see SlotPicker), so this is the guest's own zone. */}
+          <input
+            type="hidden"
+            name="guestTimezone"
+            value={Intl.DateTimeFormat().resolvedOptions().timeZone}
+          />
           <div className="flex flex-col gap-2">
             <Label htmlFor="guestName">Name</Label>
             <Input

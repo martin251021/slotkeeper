@@ -881,6 +881,12 @@
             "type": "string",
             "example": "jana@example.com",
             "maxLength": 254
+          },
+          "guestTimezone": {
+            "type": "string",
+            "example": "Europe/Bratislava",
+            "maxLength": 64,
+            "description": "The guest's IANA time zone (from the browser); emails show times in it. Ignored if unknown: the owner's time zone is used then."
           }
         },
         "required": ["startsAt", "guestName", "guestEmail"]
@@ -906,9 +912,13 @@
             "type": "string",
             "format": "uuid",
             "description": "Secret that lets the guest cancel the booking."
+          },
+          "confirmationEmailed": {
+            "type": "boolean",
+            "description": "Whether the guest was sent a confirmation with the cancel link. False on the demo calendar, without email configured, and when sending failed."
           }
         },
-        "required": ["startsAt", "endsAt", "id", "cancelToken"]
+        "required": ["startsAt", "endsAt", "id", "cancelToken", "confirmationEmailed"]
       },
       "GuestBookingDto": {
         "type": "object",

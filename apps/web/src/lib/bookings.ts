@@ -89,7 +89,7 @@ export const mailtoAddress = (email: string): string => {
 
 /**
  * A mailto: link with a ready-made message telling the guest that the owner cancelled
- * their booking. Used while Slotkeeper sends no emails itself.
+ * their booking, for the owner to add their own words to the automatic email.
  */
 export const cancellationMailto = (
   booking: BookingTimes & { guestName: string; guestEmail: string },

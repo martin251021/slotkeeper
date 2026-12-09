@@ -76,6 +76,28 @@ export class EnvironmentVariables {
   @IsBoolean()
   DEMO_RESET = false
 
+  /**
+   * Resend API key with sending access. Optional so the app runs without a Resend account;
+   * emails are then only logged, not sent.
+   */
+  @Transform(({ value }) => (value === '' ? undefined : value))
+  @IsOptional()
+  @IsString()
+  @Matches(/^re_/, { message: 'RESEND_API_KEY must be a Resend API key (re_…)' })
+  RESEND_API_KEY?: string
+
+  /** Sender of the emails, on the domain verified in Resend, e.g. `Slotkeeper <noreply@…>`. */
+  @ValidateIf((env: EnvironmentVariables) => env.RESEND_API_KEY !== undefined)
+  @Matches(/^([^<>]*<)?[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+>?$/, {
+    message: 'MAIL_FROM must be an email address, optionally with a name: Name <email>',
+  })
+  MAIL_FROM?: string
+
+  /** Origin of the web app, for links in emails (no path or trailing slash). */
+  @ValidateIf((env: EnvironmentVariables) => env.RESEND_API_KEY !== undefined)
+  @Matches(ORIGIN, { message: 'WEB_URL must be an origin like https://example.com' })
+  WEB_URL?: string
+
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL = 'info'
 }

@@ -9,6 +9,7 @@ Slotkeeper runs on free plans; web, API and database are in Frankfurt:
 | Database | Neon     | Postgres 17, direct connection (no pooling)                                                        |
 | Sign-in  | Clerk    | Production instance on the domain `slotkeeper.dev` (owners only)                                   |
 | Email    | ImprovMX | Forwards `privacy@slotkeeper.dev` to a private inbox                                               |
+| Email    | Resend   | Sends booking emails from `mail.slotkeeper.dev` (region eu-west-1); env `RESEND_API_KEY` on Render |
 
 ```
 browser ──► Vercel (web) ──► Render (API) ──► Neon (Postgres)
@@ -88,6 +89,16 @@ Previews have no Clerk keys, so sign-in is off there. Production Clerk keys only
 ### 5. Email forwarding
 
 `privacy@slotkeeper.dev` (the contact on `/privacy`) is forwarded by ImprovMX (free plan) to a private inbox. Records in Vercel DNS on the apex domain: MX `mx1.improvmx.com` (priority 10) and `mx2.improvmx.com` (20), TXT `v=spf1 include:spf.improvmx.com -all`. They do not affect Clerk, which sends from `clkmail.slotkeeper.dev` with its own DKIM keys. Replies go out from the private inbox; sending as `@slotkeeper.dev` would need ImprovMX's paid SMTP.
+
+### 6. Booking emails (Resend)
+
+The API sends booking emails through Resend (free plan) from `noreply@mail.slotkeeper.dev`; replies go to the other side of the booking (`Reply-To`). Without `RESEND_API_KEY` the API runs and only logs that emails were not sent.
+
+1. Resend → **Domains → Add Domain** `mail.slotkeeper.dev`, region **Ireland (eu-west-1)**. A subdomain keeps its sending reputation and records apart from the apex, where ImprovMX's MX and SPF records live.
+2. **Auto configure** with Vercel adds the records to Vercel DNS: TXT `resend._domainkey.mail` (DKIM) and CNAMEs `send.mail` and `rsend.mail` (SPF and bounces). None of them is on the apex. Leave **Enable receiving** off. Wait until the domain shows as **Verified**.
+3. **API Keys**: create a key with **Sending access** for `mail.slotkeeper.dev` only, one for production and a separate one for local development.
+4. Render → **Environment**: `RESEND_API_KEY` = the production key. `MAIL_FROM` and `WEB_URL` come from `render.yaml`.
+5. Check: book a time on your own page (not `/u/demo`, which sends nothing) with your own address. Resend's **Emails** log shows every send; failures are also in Render's log as `Email <id> failed`.
 
 ## Keeping the API awake
 

@@ -14,7 +14,7 @@ export function CancelBooking({ id }: { id: string }) {
         </Button>
       }
       title="Cancel this booking?"
-      description="The guest sees it as cancelled and the time becomes free for others."
+      description="The guest gets an email about it, and the time becomes free for others."
       confirmLabel="Cancel booking"
       pendingLabel="Cancelling…"
       cancelLabel="Keep it"

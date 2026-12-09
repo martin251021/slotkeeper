@@ -25,6 +25,8 @@ export async function bookSlot(
   }
   const result = await createBooking(slug, {
     startsAt: String(formData.get('startsAt') ?? ''),
+    // Optional: without it, emails to the guest use the owner's time zone.
+    guestTimezone: String(formData.get('guestTimezone') ?? '') || undefined,
     ...values,
   })
   if (result.ok) {

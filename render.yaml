@@ -39,6 +39,11 @@ services:
       # Owner tokens are accepted only when issued for the production web app.
       - key: CLERK_AUTHORIZED_PARTIES
         value: https://slotkeeper.dev
+      # Booking emails: sender on the domain verified in Resend, and the origin for their links.
+      - key: MAIL_FROM
+        value: Slotkeeper <noreply@mail.slotkeeper.dev>
+      - key: WEB_URL
+        value: https://slotkeeper.dev
       # Secrets entered in the Render dashboard, never committed:
       # the Neon connection string and the key shared with the web app on Vercel.
       - key: DATABASE_URL
@@ -47,4 +52,7 @@ services:
         sync: false
       # Not secret, but tied to the Clerk production instance: its PEM public key.
       - key: CLERK_JWT_KEY
+        sync: false
+      # Resend API key with sending access to mail.slotkeeper.dev; without it no emails are sent.
+      - key: RESEND_API_KEY
         sync: false
