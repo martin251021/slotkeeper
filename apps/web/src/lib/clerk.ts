@@ -1,3 +1,5 @@
+import { auth } from '@clerk/nextjs/server'
+
 /**
  * Owner sign-in (Clerk) is on only when both Clerk keys are set. Without them the app runs
  * with the public pages only, e.g. after a fresh clone or in Vercel previews. Both are
@@ -15,3 +17,13 @@ export const CLERK_URLS = {
   signInFallbackRedirectUrl: '/dashboard',
   signUpFallbackRedirectUrl: '/dashboard',
 } as const
+
+/**
+ * Whether an owner is signed in, for pages that only change their links (e.g. home).
+ * It reads the request's cookies, so render it behind <Suspense> to keep the rest static.
+ */
+export const isSignedIn = async (): Promise<boolean> => {
+  if (!signInEnabled) return false
+  const { isAuthenticated } = await auth()
+  return isAuthenticated
+}
