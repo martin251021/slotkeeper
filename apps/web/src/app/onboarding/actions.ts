@@ -9,7 +9,7 @@ export type ProfileFormState =
   // The submitted values come back so the form can show them again after an error.
   | { status: 'error'; message: string; values: OwnerProfileInput }
 
-/** Saves the profile through the API, then opens the dashboard. */
+/** Saves the profile through the API, then opens the next onboarding step. */
 export async function saveProfile(
   _previous: ProfileFormState,
   formData: FormData,
@@ -24,7 +24,7 @@ export async function saveProfile(
   }
 
   const result = await saveOwnerProfile(values)
-  if (result.ok) redirect('/dashboard')
+  if (result.ok) redirect('/onboarding/hours')
 
   // 400: invalid input, 409: the slug is taken.
   const message = failureMessage(result, 'Saving the profile', {

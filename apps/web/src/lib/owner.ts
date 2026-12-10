@@ -20,17 +20,19 @@ const ownerHeaders = async (): Promise<{ authorization: string }> => {
   return { authorization: `Bearer ${token}` }
 }
 
+/** Onboarding has two steps: the profile (`/onboarding`), then the hours (`/onboarding/hours`). */
 export type OwnerProfileResult =
   | { status: 'ok'; profile: OwnerProfile }
-  | { status: 'not-onboarded' }
+  | { status: 'needs-profile' }
+  | { status: 'needs-hours'; profile: OwnerProfile }
   // The API has owner sign-in off (no CLERK_JWT_KEY), e.g. while a deployment is set up.
   | { status: 'unavailable' }
 
-/** The owner's profile; not-onboarded until onboarding is finished. */
+/** The owner's profile, or the onboarding step that is still to do. */
 export const getOwnerProfile = async (): Promise<OwnerProfileResult> => {
   const { data, error, response } = await api.GET('/me', { headers: await ownerHeaders() })
-  if (data) return { status: 'ok', profile: data }
-  if (response.status === 404) return { status: 'not-onboarded' }
+  if (data) return { status: data.onboarded ? 'ok' : 'needs-hours', profile: data }
+  if (response.status === 404) return { status: 'needs-profile' }
   if (response.status === 503) return { status: 'unavailable' }
   throw apiError('Loading the owner profile', response.status, error)
 }

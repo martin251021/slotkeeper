@@ -14,14 +14,10 @@ import { OwnerAuthGuard } from './owner-auth.guard.js'
  * and documents what every owner route shares. Keeping the guard and its documentation in one
  * decorator means a new owner controller cannot get one without the other.
  *
- * @param requiresOnboarding Whether the routes need a finished onboarding (404 otherwise).
+ * @param requiresProfile Whether the routes need the owner's profile (404 otherwise).
  *   `false` for `/me`, where onboarding itself happens; its routes document the 404 themselves.
  */
-export const OwnerRoute = ({
-  requiresOnboarding = true,
-}: {
-  requiresOnboarding?: boolean
-} = {}) => {
+export const OwnerRoute = ({ requiresProfile = true }: { requiresProfile?: boolean } = {}) => {
   return applyDecorators(
     ApiTags('owner'),
     // Both are required: the internal key and the owner's session token.
@@ -30,8 +26,12 @@ export const OwnerRoute = ({
     ApiServiceUnavailableResponse({
       description: 'Owner sign-in is not configured on this server.',
     }),
-    ...(requiresOnboarding
-      ? [ApiNotFoundResponse({ description: 'Signed in, but onboarding is not finished yet.' })]
+    ...(requiresProfile
+      ? [
+          ApiNotFoundResponse({
+            description: 'Signed in, but the profile is not created yet (first onboarding step).',
+          }),
+        ]
       : []),
     UseGuards(OwnerAuthGuard),
   )

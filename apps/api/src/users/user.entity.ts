@@ -37,4 +37,12 @@ export class User {
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date
+
+  /**
+   * When onboarding was finished: set by the first save of the weekly hours. Until then the
+   * owner has a profile but is sent back to onboarding. Clearing all hours later (a vacation)
+   * does not reset it.
+   */
+  @Column({ name: 'onboarded_at', type: 'timestamptz', nullable: true })
+  onboardedAt: Date | null
 }

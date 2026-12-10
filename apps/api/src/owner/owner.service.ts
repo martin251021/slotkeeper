@@ -19,7 +19,7 @@ export class OwnerService {
   constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
 
   /**
-   * The owner's profile; 404 until they have finished onboarding. Every owner route reads
+   * The owner's profile; 404 until they create it in the first onboarding step. Every owner route reads
    * it, so a primary email changed in Clerk is stored here on the owner's next request,
    * and booking emails go to the new address.
    */
@@ -33,18 +33,19 @@ export class OwnerService {
   /**
    * Creates the profile on onboarding, updates it later. The email always comes from
    * the session token, so a change of the primary email in Clerk is picked up here.
+   * Only the profile's columns are written: saving the whole loaded user could write back
+   * a stale `onboardedAt` that a concurrent save of the hours has just set.
    */
   async save(owner: OwnerIdentity, dto: SaveOwnerProfileDto): Promise<User> {
-    const existing = await this.users.findOneBy({ authProviderId: owner.authProviderId })
-    const user = this.users.merge(
-      existing ?? this.users.create({ authProviderId: owner.authProviderId }),
-      { ...dto, email: owner.email },
-    )
+    const { authProviderId } = owner
+    const profile = { ...dto, email: owner.email }
     try {
-      return await this.users.save(user)
+      const updated = await this.users.update({ authProviderId }, profile)
+      if (!updated.affected) await this.users.insert({ ...profile, authProviderId })
     } catch (error) {
       throw toConflict(error) ?? error
     }
+    return this.users.findOneByOrFail({ authProviderId })
   }
 
   /**

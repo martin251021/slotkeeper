@@ -6,6 +6,7 @@ import { InitialSchema1764633600000 } from './migrations/1764633600000-InitialSc
 import { BookingCancellation1796541265311 } from './migrations/1796541265311-BookingCancellation.js'
 import { DemoSampleBookings1796554671850 } from './migrations/1796554671850-DemoSampleBookings.js'
 import { GuestTimezone1796827144906 } from './migrations/1796827144906-GuestTimezone.js'
+import { OnboardedAt1796891373254 } from './migrations/1796891373254-OnboardedAt.js'
 
 export const entities = [User, AvailabilityRule, Booking]
 
@@ -15,6 +16,7 @@ export const migrations = [
   BookingCancellation1796541265311,
   DemoSampleBookings1796554671850,
   GuestTimezone1796827144906,
+  OnboardedAt1796891373254,
 ]
 
 export interface DatabaseEnv {

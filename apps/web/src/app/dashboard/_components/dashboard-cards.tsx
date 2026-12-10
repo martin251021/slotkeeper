@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CopyLink } from '@/components/copy-link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { AvailabilityWindow, OwnerProfile } from '@/lib/owner'
 import { summarizeSchedule } from '@/lib/schedule'
@@ -11,7 +12,7 @@ type Props = {
   profile: OwnerProfile
   upcoming: ListBooking[]
   rules: AvailabilityWindow[]
-  /** The site's origin, for the booking page link in "Email the guest". */
+  /** The site's origin, for the full booking page link (to copy, and in "Email the guest"). */
   origin: string
   /** The read-only demo at /demo: links lead to the demo's pages. */
   demo?: boolean
@@ -23,6 +24,7 @@ export function DashboardCards({ profile, upcoming, rules, origin, demo = false 
   // Cancelled bookings stay in the list (with "Email the guest"), but are not counted.
   const confirmed = upcoming.filter((booking) => booking.status === 'confirmed').length
   const base = demo ? '/demo' : '/dashboard'
+  const bookingPageUrl = `${origin}/u/${profile.slug}`
 
   return (
     <>
@@ -35,9 +37,10 @@ export function DashboardCards({ profile, upcoming, rules, origin, demo = false 
               : 'Share this link with the people who book you.'}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-3 text-sm">
+          <CopyLink url={bookingPageUrl} label="Booking page link" />
           <Link href={`/u/${profile.slug}`} className="font-medium underline underline-offset-4">
-            /u/{profile.slug}
+            Open the booking page
           </Link>
         </CardContent>
       </Card>
@@ -58,7 +61,7 @@ export function DashboardCards({ profile, upcoming, rules, origin, demo = false 
               owner={{
                 name: profile.name,
                 timeZone: profile.timezone,
-                bookingPageUrl: `${origin}/u/${profile.slug}`,
+                bookingPageUrl,
               }}
               now={new Date()}
               readOnly={demo}

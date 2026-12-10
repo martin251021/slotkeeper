@@ -8,16 +8,18 @@ type Props = {
   rules: AvailabilityWindow[]
   /** The read-only demo: the hours can be edited, but not saved. */
   demo?: boolean
+  /** Onboarding step 2: saving finishes onboarding and opens the last step. */
+  onboarding?: boolean
 }
 
-/** The weekly hours editor, shared by /dashboard/availability and /demo/availability. */
-export function AvailabilityCard({ timezone, rules, demo = false }: Props) {
+/** The weekly hours editor, shared by /dashboard/availability, /demo/availability and onboarding. */
+export function AvailabilityCard({ timezone, rules, demo = false, onboarding = false }: Props) {
   // An owner without hours starts from a suggestion.
   const suggested = rules.length === 0
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Available hours</CardTitle>
+        <CardTitle>{onboarding ? 'When can guests book you?' : 'Available hours'}</CardTitle>
         <CardDescription>
           Every week, guests can book {demo ? 'slots' : 'you'} within these hours. Times are in{' '}
           {timezone.replaceAll('_', ' ')}.
@@ -28,6 +30,7 @@ export function AvailabilityCard({ timezone, rules, demo = false }: Props) {
           initial={suggested ? SUGGESTED_SCHEDULE : rules}
           suggested={suggested}
           demo={demo}
+          onboarding={onboarding}
         />
       </CardContent>
     </Card>

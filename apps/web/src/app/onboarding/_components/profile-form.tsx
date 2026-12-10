@@ -11,8 +11,12 @@ import { type ProfileFormState, saveProfile } from '../actions'
 const SLOT_DURATIONS = [15, 30, 45, 60] as const
 
 type Props = {
-  /** Suggestions from the Clerk account (name, slug); the time zone comes from the browser. */
-  initial: Pick<OwnerProfileInput, 'name' | 'slug'>
+  /**
+   * The saved profile when the owner comes back from step 2, otherwise suggestions from the
+   * Clerk account (name, slug) with the time zone of the browser.
+   */
+  initial: Pick<OwnerProfileInput, 'name' | 'slug'> &
+    Partial<Pick<OwnerProfileInput, 'timezone' | 'slotDurationMinutes'>>
   /** All IANA time zones, listed on the server so both renders use the same list. */
   timezones: string[]
 }
@@ -42,7 +46,7 @@ export function ProfileForm({ initial, timezones }: Props) {
 
   // React resets the form after each submit; these defaults refill it after an error.
   const values = state.status === 'error' ? state.values : undefined
-  const timezone = values?.timezone ?? browserTimezone ?? 'Europe/Bratislava'
+  const timezone = values?.timezone ?? initial.timezone ?? browserTimezone ?? 'Europe/Bratislava'
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -98,7 +102,7 @@ export function ProfileForm({ initial, timezones }: Props) {
         <NativeSelect
           id="slotDurationMinutes"
           name="slotDurationMinutes"
-          defaultValue={values?.slotDurationMinutes ?? 30}
+          defaultValue={values?.slotDurationMinutes ?? initial.slotDurationMinutes ?? 30}
         >
           {SLOT_DURATIONS.map((minutes) => (
             <option key={minutes} value={minutes}>
@@ -114,7 +118,7 @@ export function ProfileForm({ initial, timezones }: Props) {
         </p>
       )}
       <Button type="submit" disabled={pending} className="self-start">
-        {pending ? 'Saving…' : 'Create my booking page'}
+        {pending ? 'Saving…' : 'Continue'}
       </Button>
     </form>
   )

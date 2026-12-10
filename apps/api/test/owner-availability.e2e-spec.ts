@@ -63,6 +63,29 @@ describe('owner availability API (/me/availability)', () => {
     expect(res.body).toEqual({ rules: [] })
   })
 
+  it('finishes onboarding with the first save, which needs at least one window', async () => {
+    await asOwner().onboard('jana')
+    const me = () =>
+      server()
+        .get('/me')
+        .set(INTERNAL_KEY_HEADER, INTERNAL_KEY)
+        .set('authorization', `Bearer ${ownerToken()}`)
+    expect((await me().expect(200)).body.onboarded).toBe(false)
+
+    const empty = await asOwner().put([]).expect(400)
+    expect(empty.body.message).toBe('Add at least one time window to finish onboarding')
+    expect((await me().expect(200)).body.onboarded).toBe(false)
+
+    await asOwner()
+      .put([window(1, '09:00', '12:00')])
+      .expect(200)
+    expect((await me().expect(200)).body.onboarded).toBe(true)
+
+    // Later an empty week is a vacation, and onboarding stays finished.
+    await asOwner().put([]).expect(200)
+    expect((await me().expect(200)).body.onboarded).toBe(true)
+  })
+
   it('saves a schedule and returns it sorted, in HH:MM', async () => {
     await asOwner().onboard('jana')
     const rules = [

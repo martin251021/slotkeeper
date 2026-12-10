@@ -1,36 +1,33 @@
 import { currentUser } from '@clerk/nextjs/server'
 import type { Metadata } from 'next'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { signInEnabled } from '@/lib/clerk'
-import { getOwnerProfile } from '@/lib/owner'
+import { getOwnerProfile, type OwnerProfile } from '@/lib/owner'
 import { ProfileForm } from './_components/profile-form'
 
 export const metadata: Metadata = { title: 'Set up your booking page · Slotkeeper' }
 
-/** First visit after sign-up: the owner picks a name, an address and a time zone. */
+/**
+ * Onboarding step 1, after sign-up: the owner picks a name, an address and a time zone.
+ * Until the hours are saved (step 2), the owner can come back here and change them.
+ */
 export default function OnboardingPage() {
-  if (!signInEnabled) notFound()
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-6 py-16">
-      <Suspense fallback={<PageSkeleton />}>
-        <Onboarding />
-      </Suspense>
-    </main>
+    <Suspense fallback={<PageSkeleton />}>
+      <Onboarding />
+    </Suspense>
   )
 }
 
 async function Onboarding() {
-  // Signed-out visitors are sent to sign-in here; finished owners to the dashboard.
+  // Signed-out visitors are sent to sign-in here; owners who finished onboarding to the dashboard.
   const result = await getOwnerProfile()
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'ok') redirect('/dashboard')
 
-  const user = await currentUser()
-  const name = user?.fullName ?? user?.username ?? ''
   return (
     <Card>
       <CardHeader>
@@ -39,12 +36,28 @@ async function Onboarding() {
       </CardHeader>
       <CardContent>
         <ProfileForm
-          initial={{ name, slug: toSlug(name || user?.primaryEmailAddress?.emailAddress || '') }}
+          initial={
+            result.status === 'needs-hours'
+              ? savedProfile(result.profile)
+              : await suggestedProfile()
+          }
           timezones={Intl.supportedValuesOf('timeZone')}
         />
       </CardContent>
     </Card>
   )
+}
+
+/** The saved profile, when the owner comes back from step 2. */
+const savedProfile = ({ name, slug, timezone, slotDurationMinutes }: OwnerProfile) => {
+  return { name, slug, timezone, slotDurationMinutes }
+}
+
+/** Suggestions from the Clerk account for a new profile; the time zone comes from the browser. */
+const suggestedProfile = async () => {
+  const user = await currentUser()
+  const name = user?.fullName ?? user?.username ?? ''
+  return { name, slug: toSlug(name || user?.primaryEmailAddress?.emailAddress || '') }
 }
 
 /** "Jana Nováková" → "jana-novakova"; the email's local part when there is no name. */
