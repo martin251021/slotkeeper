@@ -80,7 +80,7 @@ describe('owner API (/me)', () => {
       await asOwner().get().expect(404)
 
       const saved = await asOwner().put(PROFILE).expect(200)
-      expect(saved.body).toEqual({ ...PROFILE, email: 'owner@example.com' })
+      expect(saved.body).toEqual({ ...PROFILE, email: 'owner@example.com', onboarded: false })
 
       const res = await asOwner().get().expect(200)
       expect(res.body).toEqual(saved.body)

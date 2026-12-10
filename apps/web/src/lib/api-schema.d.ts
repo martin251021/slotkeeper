@@ -388,6 +388,8 @@ export interface components {
       slotDurationMinutes: 15 | 30 | 45 | 60
       /** @example jana@example.com */
       email: string
+      /** @description Whether onboarding is finished: false until the weekly hours are first saved. */
+      onboarded: boolean
     }
     SaveOwnerProfileDto: {
       /** @example Jana Nováková */
@@ -864,7 +866,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description Signed in, but onboarding is not finished yet. */
+      /** @description Signed in, but the profile is not created yet (first onboarding step). */
       404: {
         headers: {
           [name: string]: unknown
@@ -955,7 +957,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description Signed in, but onboarding is not finished yet. */
+      /** @description Signed in, but the profile is not created yet (first onboarding step). */
       404: {
         headers: {
           [name: string]: unknown
@@ -1006,7 +1008,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description Signed in, but onboarding is not finished yet. */
+      /** @description Signed in, but the profile is not created yet (first onboarding step). */
       404: {
         headers: {
           [name: string]: unknown
@@ -1049,7 +1051,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description Signed in, but onboarding is not finished yet. */
+      /** @description Signed in, but the profile is not created yet (first onboarding step). */
       404: {
         headers: {
           [name: string]: unknown

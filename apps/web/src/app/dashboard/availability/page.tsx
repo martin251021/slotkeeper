@@ -26,10 +26,11 @@ export default function AvailabilityPage() {
 }
 
 async function Availability() {
-  // Signed-out visitors are sent to sign-in here, owners without a profile to onboarding.
+  // Signed-out visitors are sent to sign-in here, owners who did not finish onboarding back to it.
   const result = await getOwnerProfile()
   if (result.status === 'unavailable') return <SignInUnavailable />
-  if (result.status === 'not-onboarded') redirect('/onboarding')
+  if (result.status === 'needs-profile') redirect('/onboarding')
+  if (result.status === 'needs-hours') redirect('/onboarding/hours')
 
   const rules = await getAvailability()
   return <AvailabilityCard timezone={result.profile.timezone} rules={rules} />

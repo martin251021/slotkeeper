@@ -73,7 +73,10 @@ export const resetDemoData = async (
     const users = em.getRepository(User)
 
     let user = await users.findOneBy({ slug: DEMO_USER.slug })
-    user = users.merge(user ?? users.create(), DEMO_USER)
+    user = users.merge(user ?? users.create(), {
+      ...DEMO_USER,
+      onboardedAt: user?.onboardedAt ?? now.toJSDate(),
+    })
     user = await users.save(user)
 
     await em.delete(Booking, { userId: user.id })

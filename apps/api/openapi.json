@@ -371,7 +371,7 @@
             "description": "Missing or invalid internal key or session token."
           },
           "404": {
-            "description": "Signed in, but onboarding is not finished yet."
+            "description": "Signed in, but the profile is not created yet (first onboarding step)."
           },
           "503": {
             "description": "Owner sign-in is not configured on this server."
@@ -450,7 +450,7 @@
             "description": "Missing or invalid internal key or session token."
           },
           "404": {
-            "description": "Signed in, but onboarding is not finished yet."
+            "description": "Signed in, but the profile is not created yet (first onboarding step)."
           },
           "503": {
             "description": "Owner sign-in is not configured on this server."
@@ -495,7 +495,7 @@
             "description": "Missing or invalid internal key or session token."
           },
           "404": {
-            "description": "Signed in, but onboarding is not finished yet."
+            "description": "Signed in, but the profile is not created yet (first onboarding step)."
           },
           "503": {
             "description": "Owner sign-in is not configured on this server."
@@ -541,7 +541,7 @@
             "description": "Missing or invalid internal key or session token."
           },
           "404": {
-            "description": "Signed in, but onboarding is not finished yet."
+            "description": "Signed in, but the profile is not created yet (first onboarding step)."
           },
           "503": {
             "description": "Owner sign-in is not configured on this server."
@@ -982,9 +982,13 @@
           "email": {
             "type": "string",
             "example": "jana@example.com"
+          },
+          "onboarded": {
+            "type": "boolean",
+            "description": "Whether onboarding is finished: false until the weekly hours are first saved."
           }
         },
-        "required": ["name", "slug", "timezone", "slotDurationMinutes", "email"]
+        "required": ["name", "slug", "timezone", "slotDurationMinutes", "email", "onboarded"]
       },
       "SaveOwnerProfileDto": {
         "type": "object",

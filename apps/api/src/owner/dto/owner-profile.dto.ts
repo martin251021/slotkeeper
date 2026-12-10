@@ -7,7 +7,12 @@ export class OwnerProfileDto extends PublicProfileDto {
   @ApiProperty({ example: 'jana@example.com' })
   email: string
 
+  @ApiProperty({
+    description: 'Whether onboarding is finished: false until the weekly hours are first saved.',
+  })
+  onboarded: boolean
+
   static override from(user: User): OwnerProfileDto {
-    return { ...PublicProfileDto.from(user), email: user.email }
+    return { ...PublicProfileDto.from(user), email: user.email, onboarded: !!user.onboardedAt }
   }
 }

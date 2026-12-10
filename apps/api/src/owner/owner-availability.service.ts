@@ -24,7 +24,8 @@ export class OwnerAvailabilityService {
 
   /**
    * Replaces the whole schedule. Bookings stay as they are, also those that the new
-   * schedule no longer covers; the owner decides about them.
+   * schedule no longer covers; the owner decides about them. The first save finishes
+   * onboarding and must have at least one window; later an empty week is fine (a vacation).
    */
   async replace(owner: OwnerIdentity, dto: WeeklyAvailabilityDto): Promise<WeeklyAvailabilityDto> {
     const problem = findScheduleProblem(dto.rules)
@@ -34,12 +35,18 @@ export class OwnerAvailabilityService {
     await this.dataSource.transaction(async (manager) => {
       // Locking the owner makes concurrent saves run one after the other; otherwise both
       // could delete first and then both insert, mixing two schedules.
-      await manager
+      const locked = await manager
         .getRepository(User)
         .createQueryBuilder('user')
         .setLock('pessimistic_write')
         .where('user.id = :id', { id: user.id })
-        .getOne()
+        .getOneOrFail()
+      if (!locked.onboardedAt) {
+        if (dto.rules.length === 0) {
+          throw new BadRequestException('Add at least one time window to finish onboarding')
+        }
+        await manager.update(User, { id: user.id }, { onboardedAt: () => 'now()' })
+      }
       await manager.delete(AvailabilityRule, { userId: user.id })
       if (dto.rules.length > 0) {
         await manager.insert(
