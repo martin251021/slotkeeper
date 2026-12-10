@@ -7,7 +7,9 @@ services:
     plan: free
     region: frankfurt
     # Built from the repository root: the pnpm workspace needs the root lockfile.
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter api build
+    # pnpm runs through `corepack pnpm` (version from packageManager): `corepack enable` would
+    # write shims to /usr/bin, which is read-only on Render.
+    buildCommand: corepack pnpm install --frozen-lockfile && corepack pnpm --filter api build
     # Pending migrations run on startup (migrationsRun in AppModule).
     startCommand: node apps/api/dist/main.js
     # Liveness without the database, so that Neon can suspend while the API runs.
