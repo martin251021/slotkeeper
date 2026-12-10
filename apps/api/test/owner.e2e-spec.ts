@@ -128,4 +128,46 @@ describe('owner API (/me)', () => {
       expect(email.body.message).toMatch(/already uses this email/)
     })
   })
+
+  describe('email changed in Clerk', () => {
+    const storedEmail = async () =>
+      (await dataSource.getRepository(User).findOneByOrFail({ slug: 'jana' })).email
+
+    it('is stored on the next request of the owner', async () => {
+      await asOwner().put(PROFILE).expect(200)
+
+      const res = await asOwner(ownerToken({ email: 'new@example.com' }))
+        .get()
+        .expect(200)
+
+      expect(res.body.email).toBe('new@example.com')
+      expect(await storedEmail()).toBe('new@example.com')
+    })
+
+    it('is stored by other owner routes as well', async () => {
+      await asOwner().put(PROFILE).expect(200)
+
+      await request(app.getHttpServer())
+        .get('/me/availability')
+        .set(INTERNAL_KEY_HEADER, INTERNAL_KEY)
+        .set('authorization', `Bearer ${ownerToken({ email: 'new@example.com' })}`)
+        .expect(200)
+
+      expect(await storedEmail()).toBe('new@example.com')
+    })
+
+    it('keeps the old email when another owner already uses the new one', async () => {
+      await asOwner(ownerToken({ sub: 'user_other', email: 'other@example.com' }))
+        .put({ ...PROFILE, slug: 'other' })
+        .expect(200)
+      await asOwner().put(PROFILE).expect(200)
+
+      const res = await asOwner(ownerToken({ email: 'other@example.com' }))
+        .get()
+        .expect(200)
+
+      expect(res.body.email).toBe('owner@example.com')
+      expect(await storedEmail()).toBe('owner@example.com')
+    })
+  })
 })

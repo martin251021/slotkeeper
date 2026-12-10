@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { QueryFailedError, type Repository } from 'typeorm'
 import type { OwnerIdentity } from '../auth/owner-auth.guard.js'
@@ -14,12 +14,19 @@ const TAKEN: Record<string, string> = {
 
 @Injectable()
 export class OwnerService {
+  private readonly logger = new Logger(OwnerService.name)
+
   constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
 
-  /** The owner's profile; 404 until they have finished onboarding. */
+  /**
+   * The owner's profile; 404 until they have finished onboarding. Every owner route reads
+   * it, so a primary email changed in Clerk is stored here on the owner's next request,
+   * and booking emails go to the new address.
+   */
   async get(owner: OwnerIdentity): Promise<User> {
     const user = await this.users.findOneBy({ authProviderId: owner.authProviderId })
     if (!user) throw new NotFoundException('Owner profile is not set up yet')
+    if (user.email !== owner.email) await this.syncEmail(user, owner.email)
     return user
   }
 
@@ -37,6 +44,21 @@ export class OwnerService {
       return await this.users.save(user)
     } catch (error) {
       throw toConflict(error) ?? error
+    }
+  }
+
+  /**
+   * Stores the email from the session token. Clerk does not give one address to two users,
+   * so a conflict means stale data in our table: the owner keeps the old email and can
+   * still use the app, and the log says which profile to look at (without the address).
+   */
+  private async syncEmail(user: User, email: string): Promise<void> {
+    try {
+      await this.users.update({ id: user.id }, { email })
+      user.email = email
+    } catch (error) {
+      if (pgErrorCode(error) !== PG_ERROR.UNIQUE_VIOLATION) throw error
+      this.logger.warn(`Email of owner ${user.id} not synced: another owner uses it`)
     }
   }
 }
