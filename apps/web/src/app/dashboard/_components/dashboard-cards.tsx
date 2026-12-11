@@ -100,15 +100,25 @@ export function DashboardCards({ profile, upcoming, rules, origin, demo = false 
         <CardHeader>
           <CardTitle>Settings</CardTitle>
         </CardHeader>
-        <CardContent>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+        <CardContent className="flex flex-col gap-3 text-sm">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+            <dt className="text-muted-foreground">Name</dt>
+            <dd>{profile.name}</dd>
+            <dt className="text-muted-foreground">Address</dt>
+            <dd>/u/{profile.slug}</dd>
             <dt className="text-muted-foreground">Time zone</dt>
             <dd>{profile.timezone.replaceAll('_', ' ')}</dd>
             <dt className="text-muted-foreground">Booking length</dt>
             <dd>{profile.slotDurationMinutes} minutes</dd>
             <dt className="text-muted-foreground">Email</dt>
-            <dd>{profile.email}</dd>
+            <dd className="break-all">{profile.email}</dd>
           </dl>
+          {/* The demo's settings cannot be changed, so it has no settings page. */}
+          {!demo && (
+            <Link href="/dashboard/settings" className="font-medium underline underline-offset-4">
+              Edit settings
+            </Link>
+          )}
         </CardContent>
       </Card>
     </>
