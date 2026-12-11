@@ -99,6 +99,17 @@ describe('owner API (/me)', () => {
       expect(await dataSource.getRepository(User).count()).toBe(1)
     })
 
+    it('keeps onboarding finished when the settings change the profile', async () => {
+      await asOwner().put(PROFILE).expect(200)
+      // As the first save of the hours does it.
+      await dataSource.getRepository(User).update({ slug: 'jana' }, { onboardedAt: new Date() })
+
+      const res = await asOwner()
+        .put({ ...PROFILE, timezone: 'Europe/London', slotDurationMinutes: 30 })
+        .expect(200)
+      expect(res.body).toMatchObject({ timezone: 'Europe/London', onboarded: true })
+    })
+
     it('rejects invalid input', async () => {
       for (const body of [
         { ...PROFILE, slug: 'Jana Nováková' },

@@ -3,10 +3,11 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/page-skeleton'
+import { ProfileForm } from '@/components/profile-form'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { getOwnerProfile, type OwnerProfile } from '@/lib/owner'
-import { ProfileForm } from './_components/profile-form'
+import { saveProfile } from './actions'
 
 export const metadata: Metadata = { title: 'Set up your booking page · Slotkeeper' }
 
@@ -36,6 +37,8 @@ async function Onboarding() {
       </CardHeader>
       <CardContent>
         <ProfileForm
+          action={saveProfile}
+          submitLabel="Continue"
           initial={
             result.status === 'needs-hours'
               ? savedProfile(result.profile)

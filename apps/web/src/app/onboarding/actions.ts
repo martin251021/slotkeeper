@@ -1,28 +1,17 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import type { ProfileFormState } from '@/components/profile-form'
 import { failureMessage } from '@/lib/api'
-import { type OwnerProfileInput, saveOwnerProfile } from '@/lib/owner'
-
-export type ProfileFormState =
-  | { status: 'idle' }
-  // The submitted values come back so the form can show them again after an error.
-  | { status: 'error'; message: string; values: OwnerProfileInput }
+import { saveOwnerProfile } from '@/lib/owner'
+import { profileFromForm } from '@/lib/profile'
 
 /** Saves the profile through the API, then opens the next onboarding step. */
 export async function saveProfile(
   _previous: ProfileFormState,
   formData: FormData,
 ): Promise<ProfileFormState> {
-  const values: OwnerProfileInput = {
-    name: String(formData.get('name') ?? ''),
-    slug: String(formData.get('slug') ?? '')
-      .trim()
-      .toLowerCase(),
-    timezone: String(formData.get('timezone') ?? ''),
-    slotDurationMinutes: Number(formData.get('slotDurationMinutes')) as 15 | 30 | 45 | 60,
-  }
-
+  const values = profileFromForm(formData)
   const result = await saveOwnerProfile(values)
   if (result.ok) redirect('/onboarding/hours')
 
