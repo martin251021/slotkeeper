@@ -85,6 +85,37 @@ describe('booking emails', () => {
     expect(email.text).toContain('https://slotkeeper.dev/u/owner')
   })
 
+  it('tells both sides where to meet: the call link or the address', () => {
+    const video = { ...owner, locationKind: 'video', locationDetails: 'https://meet.example.com/x' }
+    const inPerson = {
+      ...owner,
+      locationKind: 'in_person',
+      locationDetails: 'Main St 1, Bratislava',
+    }
+    for (const build of [bookingConfirmedEmail, newBookingEmail]) {
+      const call = build({ booking: booking(), owner: video as User, webUrl })
+      expect(call.text).toContain('Join the video call: https://meet.example.com/x')
+      expect(call.html).toContain('<a href="https://meet.example.com/x">Join the video call</a>')
+
+      const office = build({ booking: booking(), owner: inPerson as User, webUrl })
+      expect(office.text).toContain('Where: Main St 1, Bratislava')
+    }
+  })
+
+  it('says who sends the link of a video call without one', () => {
+    const video = { ...owner, locationKind: 'video', locationDetails: null } as User
+    const context = { booking: booking(), owner: video, webUrl }
+    expect(bookingConfirmedEmail(context).text).toContain(
+      'Owner <Ltd> will send you the video call link.',
+    )
+    expect(newBookingEmail(context).text).toContain('Video call: send Jana the link.')
+  })
+
+  it('says nothing about the place when the owner has not set it', () => {
+    const email = bookingConfirmedEmail({ booking: booking(), owner, webUrl })
+    expect(email.text).not.toMatch(/Where:|video call/)
+  })
+
   it('escapes names in the HTML, not in the text', () => {
     const email = newBookingEmail({
       booking: booking({ guestName: '<script>x</script>' }),

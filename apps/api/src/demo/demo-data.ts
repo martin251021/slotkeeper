@@ -10,6 +10,8 @@ export const DEMO_USER = {
   name: 'Demo Owner',
   timezone: 'Europe/Bratislava',
   slotDurationMinutes: 30,
+  locationKind: 'video',
+  locationDetails: 'https://meet.example.com/slotkeeper-demo',
 } as const
 
 /** Mon–Fri 9:00–12:00 and 13:00–17:00 (lunch break in between). */

@@ -7,6 +7,7 @@ import { BookingCancellation1796541265311 } from './migrations/1796541265311-Boo
 import { DemoSampleBookings1796554671850 } from './migrations/1796554671850-DemoSampleBookings.js'
 import { GuestTimezone1796827144906 } from './migrations/1796827144906-GuestTimezone.js'
 import { OnboardedAt1796891373254 } from './migrations/1796891373254-OnboardedAt.js'
+import { MeetingLocation1797064664112 } from './migrations/1797064664112-MeetingLocation.js'
 
 export const entities = [User, AvailabilityRule, Booking]
 
@@ -17,6 +18,7 @@ export const migrations = [
   DemoSampleBookings1796554671850,
   GuestTimezone1796827144906,
   OnboardedAt1796891373254,
+  MeetingLocation1797064664112,
 ]
 
 export interface DatabaseEnv {

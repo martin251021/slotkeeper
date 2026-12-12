@@ -38,7 +38,10 @@ export class OwnerService {
    */
   async save(owner: OwnerIdentity, dto: SaveOwnerProfileDto): Promise<User> {
     const { authProviderId } = owner
-    const profile = { ...dto, email: owner.email }
+    const locationKind = dto.locationKind ?? null
+    // Details without a kind mean nothing; both are stored or neither (`users_location`).
+    const locationDetails = locationKind ? (dto.locationDetails ?? null) : null
+    const profile = { ...dto, locationKind, locationDetails, email: owner.email }
     try {
       const updated = await this.users.update({ authProviderId }, profile)
       if (!updated.affected) await this.users.insert({ ...profile, authProviderId })

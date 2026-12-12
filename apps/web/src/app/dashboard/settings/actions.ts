@@ -1,7 +1,7 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import type { ProfileFormState } from '@/components/profile-form'
+import type { ProfileFormState } from '@/components/profile-form/profile-form'
 import { failureMessage } from '@/lib/api'
 import { saveOwnerProfile } from '@/lib/owner'
 import { profileFromForm } from '@/lib/profile'

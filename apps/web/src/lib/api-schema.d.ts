@@ -297,6 +297,11 @@ export interface components {
        * @enum {number}
        */
       slotDurationMinutes: 15 | 30 | 45 | 60
+      /**
+       * @description Video call or in person, null when not set. The link or address is not public.
+       * @enum {string|null}
+       */
+      locationKind: 'video' | 'in_person' | null
     }
     SlotDto: {
       /**
@@ -386,10 +391,20 @@ export interface components {
        * @enum {number}
        */
       slotDurationMinutes: 15 | 30 | 45 | 60
+      /**
+       * @description Video call or in person, null when not set. The link or address is not public.
+       * @enum {string|null}
+       */
+      locationKind: 'video' | 'in_person' | null
       /** @example jana@example.com */
       email: string
       /** @description Whether onboarding is finished: false until the weekly hours are first saved. */
       onboarded: boolean
+      /**
+       * @description The address, or the video call link (null: the owner sends one to each guest). Private: never on the public page.
+       * @example https://meet.google.com/abc-defg-hij
+       */
+      locationDetails: string | null
     }
     SaveOwnerProfileDto: {
       /** @example Jana Nováková */
@@ -409,6 +424,16 @@ export interface components {
        * @enum {number}
        */
       slotDurationMinutes: 15 | 30 | 45 | 60
+      /**
+       * @description Where the owner meets guests. Left out or null: no location.
+       * @enum {string|null}
+       */
+      locationKind?: 'video' | 'in_person' | null
+      /**
+       * @description The address (required in person) or the video call link (https, optional: without it the owner sends a link to each guest). Ignored without a location kind.
+       * @example https://meet.google.com/abc-defg-hij
+       */
+      locationDetails?: string | null
     }
     AvailabilityWindowDto: {
       /**

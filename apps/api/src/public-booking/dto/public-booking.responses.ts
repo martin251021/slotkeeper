@@ -7,7 +7,13 @@ import {
   type CancelledBy,
 } from '../../bookings/booking.entity.js'
 import type { TimeRange } from '../../slots/slot-calculator.js'
-import { SLOT_DURATIONS, type SlotDuration, type User } from '../../users/user.entity.js'
+import {
+  LOCATION_KINDS,
+  type LocationKind,
+  SLOT_DURATIONS,
+  type SlotDuration,
+  type User,
+} from '../../users/user.entity.js'
 
 export class PublicProfileDto {
   @ApiProperty({ example: 'Demo Owner' })
@@ -22,12 +28,20 @@ export class PublicProfileDto {
   @ApiProperty({ enum: SLOT_DURATIONS, example: 30 })
   slotDurationMinutes: SlotDuration
 
+  @ApiProperty({
+    enum: LOCATION_KINDS,
+    nullable: true,
+    description: 'Video call or in person, null when not set. The link or address is not public.',
+  })
+  locationKind: LocationKind | null
+
   static from(user: User): PublicProfileDto {
     return {
       name: user.name,
       slug: user.slug,
       timezone: user.timezone,
       slotDurationMinutes: user.slotDurationMinutes,
+      locationKind: user.locationKind,
     }
   }
 }

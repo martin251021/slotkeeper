@@ -843,9 +843,15 @@
             "type": "number",
             "enum": [15, 30, 45, 60],
             "example": 30
+          },
+          "locationKind": {
+            "type": "string",
+            "enum": ["video", "in_person"],
+            "nullable": true,
+            "description": "Video call or in person, null when not set. The link or address is not public."
           }
         },
-        "required": ["name", "slug", "timezone", "slotDurationMinutes"]
+        "required": ["name", "slug", "timezone", "slotDurationMinutes", "locationKind"]
       },
       "SlotDto": {
         "type": "object",
@@ -979,6 +985,12 @@
             "enum": [15, 30, 45, 60],
             "example": 30
           },
+          "locationKind": {
+            "type": "string",
+            "enum": ["video", "in_person"],
+            "nullable": true,
+            "description": "Video call or in person, null when not set. The link or address is not public."
+          },
           "email": {
             "type": "string",
             "example": "jana@example.com"
@@ -986,9 +998,24 @@
           "onboarded": {
             "type": "boolean",
             "description": "Whether onboarding is finished: false until the weekly hours are first saved."
+          },
+          "locationDetails": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://meet.google.com/abc-defg-hij",
+            "description": "The address, or the video call link (null: the owner sends one to each guest). Private: never on the public page."
           }
         },
-        "required": ["name", "slug", "timezone", "slotDurationMinutes", "email", "onboarded"]
+        "required": [
+          "name",
+          "slug",
+          "timezone",
+          "slotDurationMinutes",
+          "locationKind",
+          "email",
+          "onboarded",
+          "locationDetails"
+        ]
       },
       "SaveOwnerProfileDto": {
         "type": "object",
@@ -1014,6 +1041,19 @@
             "type": "number",
             "enum": [15, 30, 45, 60],
             "example": 30
+          },
+          "locationKind": {
+            "type": "string",
+            "enum": ["video", "in_person"],
+            "nullable": true,
+            "description": "Where the owner meets guests. Left out or null: no location."
+          },
+          "locationDetails": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "example": "https://meet.google.com/abc-defg-hij",
+            "description": "The address (required in person) or the video call link (https, optional: without it the owner sends a link to each guest). Ignored without a location kind."
           }
         },
         "required": ["name", "slug", "timezone", "slotDurationMinutes"]

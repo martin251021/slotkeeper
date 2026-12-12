@@ -12,7 +12,22 @@ export class OwnerProfileDto extends PublicProfileDto {
   })
   onboarded: boolean
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'https://meet.google.com/abc-defg-hij',
+    description:
+      'The address, or the video call link (null: the owner sends one to each guest). ' +
+      'Private: never on the public page.',
+  })
+  locationDetails: string | null
+
   static override from(user: User): OwnerProfileDto {
-    return { ...PublicProfileDto.from(user), email: user.email, onboarded: !!user.onboardedAt }
+    return {
+      ...PublicProfileDto.from(user),
+      email: user.email,
+      onboarded: !!user.onboardedAt,
+      locationDetails: user.locationDetails,
+    }
   }
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
+import { LOCATION_LABELS } from '@/lib/profile'
 import { getPublicProfile, getUpcomingSlots } from '@/lib/public-booking'
 import { SlotPicker } from './_components/slot-picker'
 
@@ -32,6 +33,7 @@ async function Booking({ params }: Pick<PageProps<'/u/[slug]'>, 'params'>) {
         <h1 className="font-heading text-3xl font-semibold tracking-tight">{profile.name}</h1>
         <p className="text-sm text-muted-foreground">
           {profile.slotDurationMinutes}-minute meeting
+          {profile.locationKind && ` · ${LOCATION_LABELS[profile.locationKind]}`}
         </p>
       </header>
       {slots.status === 'rate-limited' ? (
