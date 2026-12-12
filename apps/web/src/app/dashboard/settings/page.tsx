@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/page-skeleton'
-import { ProfileForm } from '@/components/profile-form'
+import { ProfileForm } from '@/components/profile-form/profile-form'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInEnabled } from '@/lib/clerk'
@@ -34,7 +34,8 @@ async function Settings() {
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'needs-profile') redirect('/onboarding')
   if (result.status === 'needs-hours') redirect('/onboarding/hours')
-  const { name, slug, timezone, slotDurationMinutes, email } = result.profile
+  const { name, slug, timezone, slotDurationMinutes, locationKind, locationDetails, email } =
+    result.profile
 
   return (
     <>
@@ -42,14 +43,21 @@ async function Settings() {
         <CardHeader>
           <CardTitle>Settings</CardTitle>
           <CardDescription>
-            Your name, booking page address, time zone and booking length.
+            Your name, booking page address, time zone, booking length and where you meet.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <ProfileForm
             action={saveSettings}
             submitLabel="Save"
-            initial={{ name, slug, timezone, slotDurationMinutes }}
+            initial={{
+              name,
+              slug,
+              timezone,
+              slotDurationMinutes,
+              locationKind,
+              locationDetails,
+            }}
             saved={{ slug, timezone }}
             timezones={Intl.supportedValuesOf('timeZone')}
           />

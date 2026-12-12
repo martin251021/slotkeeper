@@ -85,7 +85,20 @@ describe('public booking API', () => {
         slug: 'owner',
         timezone: ZONE,
         slotDurationMinutes: 30,
+        locationKind: null,
       })
+    })
+
+    it('says how the owner meets, but keeps the call link private', async () => {
+      await dataSource
+        .getRepository(User)
+        .update(
+          { slug: 'owner' },
+          { locationKind: 'video', locationDetails: 'https://meet.example.com/secret' },
+        )
+      const res = await api().get('/public/users/owner').expect(200)
+      expect(res.body.locationKind).toBe('video')
+      expect(JSON.stringify(res.body)).not.toContain('meet.example.com')
     })
 
     it('returns 404 for an unknown slug', async () => {

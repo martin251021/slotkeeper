@@ -80,7 +80,13 @@ describe('owner API (/me)', () => {
       await asOwner().get().expect(404)
 
       const saved = await asOwner().put(PROFILE).expect(200)
-      expect(saved.body).toEqual({ ...PROFILE, email: 'owner@example.com', onboarded: false })
+      expect(saved.body).toEqual({
+        ...PROFILE,
+        email: 'owner@example.com',
+        onboarded: false,
+        locationKind: null,
+        locationDetails: null,
+      })
 
       const res = await asOwner().get().expect(200)
       expect(res.body).toEqual(saved.body)
@@ -118,9 +124,41 @@ describe('owner API (/me)', () => {
         { ...PROFILE, slotDurationMinutes: 20 },
         { ...PROFILE, name: '   ' },
         { ...PROFILE, email: 'other@example.com' },
+        { ...PROFILE, locationKind: 'phone', locationDetails: '+421 900 000 000' },
+        { ...PROFILE, locationKind: 'video', locationDetails: 'http://meet.example.com/x' },
+        { ...PROFILE, locationKind: 'video', locationDetails: 'meet with me' },
+        { ...PROFILE, locationKind: 'in_person' },
+        { ...PROFILE, locationKind: 'in_person', locationDetails: '   ' },
+        { ...PROFILE, locationKind: 'in_person', locationDetails: 'x'.repeat(301) },
       ]) {
         await asOwner().put(body).expect(400)
       }
+    })
+
+    it('saves the meeting location, and clears it', async () => {
+      const video = { locationKind: 'video', locationDetails: 'https://meet.example.com/jana' }
+      const saved = await asOwner()
+        .put({ ...PROFILE, ...video })
+        .expect(200)
+      expect(saved.body).toMatchObject(video)
+
+      const address = { locationKind: 'in_person', locationDetails: 'Main St 1, Prague' }
+      const moved = await asOwner()
+        .put({ ...PROFILE, ...address, locationDetails: '  Main St 1, Prague  ' })
+        .expect(200)
+      expect(moved.body).toMatchObject(address)
+
+      // A video call without a link: the owner sends one to each guest.
+      const noLink = await asOwner()
+        .put({ ...PROFILE, locationKind: 'video', locationDetails: '  ' })
+        .expect(200)
+      expect(noLink.body).toMatchObject({ locationKind: 'video', locationDetails: null })
+
+      // No kind: the details are dropped with it, as the settings form leaves them out.
+      const cleared = await asOwner()
+        .put({ ...PROFILE, locationKind: null, locationDetails: 'Main St 1, Prague' })
+        .expect(200)
+      expect(cleared.body).toMatchObject({ locationKind: null, locationDetails: null })
     })
 
     it("explains a conflict with another owner's slug or email", async () => {

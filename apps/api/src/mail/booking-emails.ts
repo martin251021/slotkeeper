@@ -15,6 +15,7 @@ export const bookingConfirmedEmail = ({ booking, owner, webUrl }: BookingEmailCo
       `Hi ${booking.guestName},`,
       `your booking with ${owner.name} is confirmed:`,
       { strong: formatSlot(booking, guestZone(booking, owner)) },
+      ...where(owner, `${owner.name} will send you the video call link.`),
       'Need to cancel? Keep this email: the link below is the only way to do it.',
       { label: 'Manage your booking', href: `${webUrl}/bookings/${booking.cancelToken}` },
       `Reply to this email to reach ${owner.name}.`,
@@ -30,6 +31,7 @@ export const newBookingEmail = ({ booking, owner, webUrl }: BookingEmailContext)
     paragraphs: [
       `${booking.guestName} (${booking.guestEmail}) booked a time with you:`,
       { strong: formatSlot(booking, owner.timezone) },
+      ...where(owner, `Video call: send ${booking.guestName} the link.`),
       { label: 'Your bookings', href: `${webUrl}/dashboard/bookings` },
       `Reply to this email to reach ${booking.guestName}.`,
     ],
@@ -64,6 +66,16 @@ export const cancelledByOwnerEmail = ({ booking, owner, webUrl }: BookingEmailCo
       `Reply to this email to reach ${owner.name}.`,
     ],
   })
+
+/**
+ * Where the meeting takes place, when the owner has set it: the call link or the address.
+ * `noLink` is said for a video call without a link, which the owner sends to the guest.
+ */
+const where = ({ locationKind, locationDetails }: User, noLink: string): Paragraph[] => {
+  if (locationKind === 'in_person' && locationDetails) return [`Where: ${locationDetails}`]
+  if (locationKind !== 'video') return []
+  return [locationDetails ? { label: 'Join the video call', href: locationDetails } : noLink]
+}
 
 const guestZone = (booking: Booking, owner: User): string => booking.guestTimezone ?? owner.timezone
 

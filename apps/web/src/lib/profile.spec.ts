@@ -1,23 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { profileChangeWarnings, profileFromForm } from './profile'
+import { profileFromForm, slugChangeWarning, timezoneChangeWarning } from './profile'
 
-const saved = { slug: 'jana', timezone: 'Europe/Bratislava' }
-
-describe('profileChangeWarnings', () => {
-  it('warns about nothing while the slug and the zone are unchanged', () => {
-    expect(profileChangeWarnings(saved, { slug: ' Jana ', timezone: 'Europe/Bratislava' })).toEqual(
-      { slug: undefined, timezone: undefined },
-    )
+describe('slugChangeWarning', () => {
+  it('warns about nothing while the slug is unchanged', () => {
+    expect(slugChangeWarning('jana', ' Jana ')).toBeUndefined()
   })
 
   it('names the old link when the slug changes', () => {
-    expect(profileChangeWarnings(saved, { ...saved, slug: 'jana-n' }).slug).toContain('/u/jana ')
+    expect(slugChangeWarning('jana', 'jana-n')).toContain('/u/jana ')
+  })
+})
+
+describe('timezoneChangeWarning', () => {
+  it('warns about nothing while the zone is unchanged', () => {
+    expect(timezoneChangeWarning('Europe/Bratislava', 'Europe/Bratislava')).toBeUndefined()
   })
 
   it('warns that the hours move when the zone changes', () => {
-    const warnings = profileChangeWarnings(saved, { ...saved, timezone: 'Europe/London' })
-    expect(warnings.timezone).toContain('move to the new zone')
-    expect(warnings.slug).toBeUndefined()
+    expect(timezoneChangeWarning('Europe/Bratislava', 'Europe/London')).toContain(
+      'move to the new zone',
+    )
   })
 })
 
@@ -33,6 +35,32 @@ describe('profileFromForm', () => {
       slug: 'jana-n',
       timezone: 'Europe/Bratislava',
       slotDurationMinutes: 45,
+      locationKind: null,
+      locationDetails: null,
     })
+  })
+
+  it('reads the meeting location, trimmed', () => {
+    const form = new FormData()
+    form.set('locationKind', 'in_person')
+    form.set('locationDetails', '  Main St 1  ')
+    expect(profileFromForm(form)).toMatchObject({
+      locationKind: 'in_person',
+      locationDetails: 'Main St 1',
+    })
+  })
+
+  it('sends no link for a video call with an empty field', () => {
+    const form = new FormData()
+    form.set('locationKind', 'video')
+    form.set('locationDetails', '  ')
+    expect(profileFromForm(form)).toMatchObject({ locationKind: 'video', locationDetails: null })
+  })
+
+  it('drops the details when no location is chosen', () => {
+    const form = new FormData()
+    form.set('locationKind', '')
+    form.set('locationDetails', 'https://meet.example.com/x')
+    expect(profileFromForm(form)).toMatchObject({ locationKind: null, locationDetails: null })
   })
 })

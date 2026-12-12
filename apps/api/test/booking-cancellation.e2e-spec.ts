@@ -174,7 +174,13 @@ describe('booking cancellation', () => {
         guestName: 'Peter',
         status: 'confirmed',
         cancelledBy: null,
-        owner: { name: 'Jana', slug: 'jana', timezone: 'Europe/Prague', slotDurationMinutes: 30 },
+        owner: {
+          name: 'Jana',
+          slug: 'jana',
+          timezone: 'Europe/Prague',
+          slotDurationMinutes: 30,
+          locationKind: null,
+        },
       })
     })
 

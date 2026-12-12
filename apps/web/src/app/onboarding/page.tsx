@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/page-skeleton'
-import { ProfileForm } from '@/components/profile-form'
+import { ProfileForm } from '@/components/profile-form/profile-form'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { getOwnerProfile, type OwnerProfile } from '@/lib/owner'
@@ -52,8 +52,15 @@ async function Onboarding() {
 }
 
 /** The saved profile, when the owner comes back from step 2. */
-const savedProfile = ({ name, slug, timezone, slotDurationMinutes }: OwnerProfile) => {
-  return { name, slug, timezone, slotDurationMinutes }
+const savedProfile = ({
+  name,
+  slug,
+  timezone,
+  slotDurationMinutes,
+  locationKind,
+  locationDetails,
+}: OwnerProfile) => {
+  return { name, slug, timezone, slotDurationMinutes, locationKind, locationDetails }
 }
 
 /** Suggestions from the Clerk account for a new profile; the time zone comes from the browser. */
