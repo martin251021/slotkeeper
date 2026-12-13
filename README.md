@@ -6,7 +6,7 @@ A scheduling app: an owner sets weekly availability, guests book a time slot on 
 
 **Live demo:** [slotkeeper.dev/u/demo](https://slotkeeper.dev/u/demo) to book a slot, [slotkeeper.dev/demo](https://slotkeeper.dev/demo) for a read-only owner dashboard without signing in. The demo resets every night, so bookings made there do not stay long.
 
-> Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data, owner sign-in with onboarding, the weekly availability editor, the owner's bookings list, cancelling by the owner or by the guest through their link, booking emails, and a read-only demo of the owner dashboard. See [Roadmap](#roadmap).
+> Work in progress. Currently in place: the public booking page `/u/:slug` with its API, database schema, migrations and demo data, owner sign-in with onboarding, the weekly availability editor, the owner's bookings list, cancelling by the owner or by the guest through their link, booking emails, per-owner booking rules (how far ahead and how soon guests can book), and a read-only demo of the owner dashboard. See [Roadmap](#roadmap).
 
 ## Stack
 
@@ -107,3 +107,4 @@ Web on Vercel, API on Render, Postgres on Neon, all in Frankfurt. Every merge in
 - [x] Read-only demo of the owner dashboard at `/demo`: sample bookings, plus visitors' bookings anonymized
 - [x] Booking emails (Resend): confirmation with the cancel link to the guest, new and cancelled bookings to the other side, times in the guest's own time zone
 - [x] Calendar invites (.ics) in booking emails
+- [x] Booking rules: per-owner booking horizon and minimum notice, set in the settings

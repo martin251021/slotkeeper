@@ -18,7 +18,7 @@ describe('public booking API', () => {
   let app: INestApplication
   let dataSource: DataSource
 
-  // Two days ahead: inside the default 14-day horizon and past the 2-hour notice.
+  // Two days ahead: inside the default 60-day horizon and past the 2-hour notice.
   const day = DateTime.now().setZone(ZONE).plus({ days: 2 }).startOf('day')
   const at = (hour: number, minute = 0) =>
     day.set({ hour, minute }).toUTC().toISO({ suppressMilliseconds: false }) as string
@@ -86,6 +86,7 @@ describe('public booking API', () => {
         timezone: ZONE,
         slotDurationMinutes: 30,
         locationKind: null,
+        bookingHorizonDays: 60,
       })
     })
 
@@ -191,6 +192,32 @@ describe('public booking API', () => {
         .post('/public/users/nobody/bookings')
         .send({ startsAt: at(10), guestName: 'Jana', guestEmail: 'jana@example.com' })
         .expect(404)
+    })
+  })
+
+  describe("owner's booking rules", () => {
+    const setRules = (rules: Partial<User>) =>
+      dataSource.getRepository(User).update({ slug: 'owner' }, rules)
+    const slotsOn = (date: DateTime) =>
+      api()
+        .get('/public/users/owner/slots')
+        .query({ from: date.toUTC().toISO(), to: date.plus({ days: 1 }).toUTC().toISO() })
+
+    it('offers and books nothing beyond the horizon', async () => {
+      const later = day.plus({ days: 8 }) // 10 days ahead
+      expect((await slotsOn(later).expect(200)).body).toHaveLength(6)
+
+      await setRules({ bookingHorizonDays: 7 })
+      expect((await slotsOn(later).expect(200)).body).toEqual([])
+      await book(later.set({ hour: 10 }).toUTC().toISO() as string).expect(400)
+    })
+
+    it('offers and books nothing sooner than the minimum notice', async () => {
+      // Tomorrow's slots all start less than two days from now.
+      const tomorrow = day.minus({ days: 1 })
+      await setRules({ minNoticeMinutes: 2880 })
+      expect((await slotsOn(tomorrow).expect(200)).body).toEqual([])
+      await book(tomorrow.set({ hour: 10 }).toUTC().toISO() as string).expect(400)
     })
   })
 

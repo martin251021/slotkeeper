@@ -28,6 +28,7 @@ describe('owner API (/me)', () => {
     return {
       get: () => server.get('/me').set(auth),
       put: (body: object) => server.put('/me').set(auth).send(body),
+      putRules: (body: object) => server.put('/me/booking-rules').set(auth).send(body),
     }
   }
 
@@ -86,6 +87,8 @@ describe('owner API (/me)', () => {
         onboarded: false,
         locationKind: null,
         locationDetails: null,
+        bookingHorizonDays: 60,
+        minNoticeMinutes: 120,
       })
 
       const res = await asOwner().get().expect(200)
@@ -175,6 +178,41 @@ describe('owner API (/me)', () => {
         .put(PROFILE)
         .expect(409)
       expect(email.body.message).toMatch(/already uses this email/)
+    })
+  })
+
+  describe('booking rules', () => {
+    it('needs the profile first', async () => {
+      await asOwner().putRules({ bookingHorizonDays: 30, minNoticeMinutes: 60 }).expect(404)
+    })
+
+    it('saves them and returns them with the profile', async () => {
+      await asOwner().put(PROFILE).expect(200)
+      const rules = { bookingHorizonDays: 14, minNoticeMinutes: 1440 }
+      const saved = await asOwner().putRules(rules).expect(200)
+      expect(saved.body).toEqual(rules)
+
+      const res = await asOwner().get().expect(200)
+      expect(res.body).toMatchObject(rules)
+    })
+
+    it('keeps them when the profile is saved again', async () => {
+      await asOwner().put(PROFILE).expect(200)
+      await asOwner().putRules({ bookingHorizonDays: 90, minNoticeMinutes: 30 }).expect(200)
+      const res = await asOwner().put(PROFILE).expect(200)
+      expect(res.body).toMatchObject({ bookingHorizonDays: 90, minNoticeMinutes: 30 })
+    })
+
+    it('accepts only the offered options', async () => {
+      await asOwner().put(PROFILE).expect(200)
+      for (const body of [
+        { bookingHorizonDays: 45, minNoticeMinutes: 60 },
+        { bookingHorizonDays: 30, minNoticeMinutes: 0 },
+        { bookingHorizonDays: '30', minNoticeMinutes: 60 },
+        { bookingHorizonDays: 30 },
+      ]) {
+        await asOwner().putRules(body).expect(400)
+      }
     })
   })
 

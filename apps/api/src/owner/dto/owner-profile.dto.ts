@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { PublicProfileDto } from '../../public-booking/dto/public-booking.responses.js'
-import type { User } from '../../users/user.entity.js'
+import { MIN_NOTICES, type MinNotice, type User } from '../../users/user.entity.js'
 
 /** The signed-in owner's own profile: the public one plus the email. */
 export class OwnerProfileDto extends PublicProfileDto {
@@ -22,12 +22,20 @@ export class OwnerProfileDto extends PublicProfileDto {
   })
   locationDetails: string | null
 
+  @ApiProperty({
+    enum: MIN_NOTICES,
+    example: 120,
+    description: 'How long before its start a meeting can still be booked, in minutes.',
+  })
+  minNoticeMinutes: MinNotice
+
   static override from(user: User): OwnerProfileDto {
     return {
       ...PublicProfileDto.from(user),
       email: user.email,
       onboarded: !!user.onboardedAt,
       locationDetails: user.locationDetails,
+      minNoticeMinutes: user.minNoticeMinutes,
     }
   }
 }

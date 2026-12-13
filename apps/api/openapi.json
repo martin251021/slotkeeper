@@ -510,6 +510,53 @@
         "tags": ["owner"]
       }
     },
+    "/me/booking-rules": {
+      "put": {
+        "operationId": "BookingRulesController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRulesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingRulesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A value that is not one of the offered options."
+          },
+          "401": {
+            "description": "Missing or invalid internal key or session token."
+          },
+          "404": {
+            "description": "Signed in, but the profile is not created yet (first onboarding step)."
+          },
+          "503": {
+            "description": "Owner sign-in is not configured on this server."
+          }
+        },
+        "security": [
+          {
+            "internal-key": [],
+            "bearer": []
+          }
+        ],
+        "tags": ["owner"]
+      }
+    },
     "/me/bookings": {
       "get": {
         "operationId": "BookingsController_list",
@@ -849,9 +896,22 @@
             "enum": ["video", "in_person"],
             "nullable": true,
             "description": "Video call or in person, null when not set. The link or address is not public."
+          },
+          "bookingHorizonDays": {
+            "type": "number",
+            "enum": [7, 14, 30, 60, 90],
+            "example": 60,
+            "description": "How far ahead guests can book, in days."
           }
         },
-        "required": ["name", "slug", "timezone", "slotDurationMinutes", "locationKind"]
+        "required": [
+          "name",
+          "slug",
+          "timezone",
+          "slotDurationMinutes",
+          "locationKind",
+          "bookingHorizonDays"
+        ]
       },
       "SlotDto": {
         "type": "object",
@@ -991,6 +1051,12 @@
             "nullable": true,
             "description": "Video call or in person, null when not set. The link or address is not public."
           },
+          "bookingHorizonDays": {
+            "type": "number",
+            "enum": [7, 14, 30, 60, 90],
+            "example": 60,
+            "description": "How far ahead guests can book, in days."
+          },
           "email": {
             "type": "string",
             "example": "jana@example.com"
@@ -1004,6 +1070,12 @@
             "nullable": true,
             "example": "https://meet.google.com/abc-defg-hij",
             "description": "The address, or the video call link (null: the owner sends one to each guest). Private: never on the public page."
+          },
+          "minNoticeMinutes": {
+            "type": "number",
+            "enum": [30, 60, 120, 240, 720, 1440, 2880],
+            "example": 120,
+            "description": "How long before its start a meeting can still be booked, in minutes."
           }
         },
         "required": [
@@ -1012,9 +1084,11 @@
           "timezone",
           "slotDurationMinutes",
           "locationKind",
+          "bookingHorizonDays",
           "email",
           "onboarded",
-          "locationDetails"
+          "locationDetails",
+          "minNoticeMinutes"
         ]
       },
       "SaveOwnerProfileDto": {
@@ -1094,6 +1168,24 @@
           }
         },
         "required": ["rules"]
+      },
+      "BookingRulesDto": {
+        "type": "object",
+        "properties": {
+          "bookingHorizonDays": {
+            "type": "number",
+            "enum": [7, 14, 30, 60, 90],
+            "example": 60,
+            "description": "How far ahead guests can book, in days."
+          },
+          "minNoticeMinutes": {
+            "type": "number",
+            "enum": [30, 60, 120, 240, 720, 1440, 2880],
+            "example": 120,
+            "description": "How long before its start a meeting can still be booked, in minutes."
+          }
+        },
+        "required": ["bookingHorizonDays", "minNoticeMinutes"]
       },
       "OwnerBookingDto": {
         "type": "object",

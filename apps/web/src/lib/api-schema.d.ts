@@ -148,6 +148,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/me/booking-rules': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['BookingRulesController_save']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/me/bookings': {
     parameters: {
       query?: never
@@ -302,6 +318,12 @@ export interface components {
        * @enum {string|null}
        */
       locationKind: 'video' | 'in_person' | null
+      /**
+       * @description How far ahead guests can book, in days.
+       * @example 60
+       * @enum {number}
+       */
+      bookingHorizonDays: 7 | 14 | 30 | 60 | 90
     }
     SlotDto: {
       /**
@@ -396,6 +418,12 @@ export interface components {
        * @enum {string|null}
        */
       locationKind: 'video' | 'in_person' | null
+      /**
+       * @description How far ahead guests can book, in days.
+       * @example 60
+       * @enum {number}
+       */
+      bookingHorizonDays: 7 | 14 | 30 | 60 | 90
       /** @example jana@example.com */
       email: string
       /** @description Whether onboarding is finished: false until the weekly hours are first saved. */
@@ -405,6 +433,12 @@ export interface components {
        * @example https://meet.google.com/abc-defg-hij
        */
       locationDetails: string | null
+      /**
+       * @description How long before its start a meeting can still be booked, in minutes.
+       * @example 120
+       * @enum {number}
+       */
+      minNoticeMinutes: 30 | 60 | 120 | 240 | 720 | 1440 | 2880
     }
     SaveOwnerProfileDto: {
       /** @example Jana Nováková */
@@ -454,6 +488,20 @@ export interface components {
     }
     WeeklyAvailabilityDto: {
       rules: components['schemas']['AvailabilityWindowDto'][]
+    }
+    BookingRulesDto: {
+      /**
+       * @description How far ahead guests can book, in days.
+       * @example 60
+       * @enum {number}
+       */
+      bookingHorizonDays: 7 | 14 | 30 | 60 | 90
+      /**
+       * @description How long before its start a meeting can still be booked, in minutes.
+       * @example 120
+       * @enum {number}
+       */
+      minNoticeMinutes: 30 | 60 | 120 | 240 | 720 | 1440 | 2880
     }
     OwnerBookingDto: {
       /** Format: uuid */
@@ -1020,6 +1068,57 @@ export interface operations {
         }
       }
       /** @description Invalid times, or windows that overlap. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Missing or invalid internal key or session token. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Signed in, but the profile is not created yet (first onboarding step). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Owner sign-in is not configured on this server. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  BookingRulesController_save: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BookingRulesDto']
+      }
+    }
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BookingRulesDto']
+        }
+      }
+      /** @description A value that is not one of the offered options. */
       400: {
         headers: {
           [name: string]: unknown

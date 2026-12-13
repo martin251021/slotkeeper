@@ -22,11 +22,6 @@ export interface SlotPolicy {
   horizonDays: number
 }
 
-export const DEFAULT_SLOT_POLICY: SlotPolicy = {
-  minNoticeMinutes: 120,
-  horizonDays: 14,
-}
-
 export interface SlotQuery {
   rules: WeeklyRule[]
   /** Owner's IANA time zone; the rules are in this zone. */
@@ -38,7 +33,8 @@ export interface SlotQuery {
   from: Date
   to: Date
   now: Date
-  policy?: SlotPolicy
+  /** The owner's booking rules. */
+  policy: SlotPolicy
 }
 
 /**
@@ -51,8 +47,7 @@ export interface SlotQuery {
  * that occurs twice is offered once.
  */
 export const calculateSlots = (query: SlotQuery): TimeRange[] => {
-  const { rules, timezone, slotDurationMinutes, busy, now } = query
-  const policy = query.policy ?? DEFAULT_SLOT_POLICY
+  const { rules, timezone, slotDurationMinutes, busy, now, policy } = query
 
   if (!Number.isInteger(slotDurationMinutes) || slotDurationMinutes <= 0) {
     throw new RangeError(`Invalid slot duration: ${slotDurationMinutes}`)

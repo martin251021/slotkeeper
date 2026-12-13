@@ -4,6 +4,7 @@ import { QueryFailedError, type Repository } from 'typeorm'
 import type { OwnerIdentity } from '../auth/owner-auth.guard.js'
 import { PG_ERROR, pgErrorCode } from '../common/filters/database-exception.filter.js'
 import { User } from '../users/user.entity.js'
+import type { BookingRulesDto } from './dto/booking-rules.dto.js'
 import type { SaveOwnerProfileDto } from './dto/save-owner-profile.dto.js'
 
 /** Unique constraints an owner can run into, with a message they can act on. */
@@ -49,6 +50,14 @@ export class OwnerService {
       throw toConflict(error) ?? error
     }
     return this.users.findOneByOrFail({ authProviderId })
+  }
+
+  /** Updates only the booking rules; 404 without a profile, as on every other owner route. */
+  async saveBookingRules(owner: OwnerIdentity, dto: BookingRulesDto): Promise<User> {
+    const user = await this.get(owner)
+    const { bookingHorizonDays, minNoticeMinutes } = dto
+    await this.users.update({ id: user.id }, { bookingHorizonDays, minNoticeMinutes })
+    return Object.assign(user, { bookingHorizonDays, minNoticeMinutes })
   }
 
   /**
