@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -35,6 +36,14 @@ async function Booking({ params }: Pick<PageProps<'/u/[slug]'>, 'params'>) {
           {profile.slotDurationMinutes}-minute meeting
           {profile.locationKind && ` · ${LOCATION_LABELS[profile.locationKind]}`}
         </p>
+        {slug === 'demo' && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            This is a demo calendar.{' '}
+            <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">
+              See the owner&apos;s side
+            </Link>
+          </p>
+        )}
       </header>
       {slots.status === 'rate-limited' ? (
         <Card>
