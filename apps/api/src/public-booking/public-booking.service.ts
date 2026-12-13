@@ -9,8 +9,11 @@ import { calculateSlots, type SlotPolicy, type TimeRange } from '../slots/slot-c
 import { User } from '../users/user.entity.js'
 import type { CreateBookingDto } from './dto/create-booking.dto.js'
 
-/** Longest range the slots endpoint accepts in one request. */
-export const MAX_SLOT_RANGE_DAYS = 31
+/**
+ * Longest range the slots endpoint accepts in one request: a month, padded by a day on
+ * each side for the guest's time zone, with room to spare (six weeks, a full month grid).
+ */
+export const MAX_SLOT_RANGE_DAYS = 42
 
 @Injectable()
 export class PublicBookingService {

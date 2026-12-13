@@ -80,58 +80,64 @@ export function BookingForm({ slug, slot, onBack }: Props) {
   const previous = state.status === 'error' ? state.values : undefined
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Your details</CardTitle>
-        <CardDescription>{formatRange(slot.startsAt, slot.endsAt)}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form action={formAction} className="flex flex-col gap-4">
-          <input type="hidden" name="startsAt" value={slot.startsAt} />
-          {/* Rendered on the client only (see SlotPicker), so this is the guest's own zone. */}
-          <input
-            type="hidden"
-            name="guestTimezone"
-            value={Intl.DateTimeFormat().resolvedOptions().timeZone}
-          />
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="guestName">Name</Label>
-            <Input
-              id="guestName"
-              name="guestName"
-              required
-              maxLength={100}
-              autoComplete="name"
-              defaultValue={previous?.guestName}
+    <div className="flex flex-col gap-4">
+      {/* The same back link as on the dashboard pages, as a button: it only closes the form. */}
+      <button
+        type="button"
+        onClick={onBack}
+        disabled={pending}
+        className="self-start text-sm text-muted-foreground hover:underline disabled:opacity-50"
+      >
+        ← All times
+      </button>
+      <Card>
+        <CardHeader>
+          <CardTitle>Your details</CardTitle>
+          <CardDescription>{formatRange(slot.startsAt, slot.endsAt)}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form action={formAction} className="flex flex-col gap-4">
+            <input type="hidden" name="startsAt" value={slot.startsAt} />
+            {/* Rendered on the client only (see SlotPicker), so this is the guest's own zone. */}
+            <input
+              type="hidden"
+              name="guestTimezone"
+              value={Intl.DateTimeFormat().resolvedOptions().timeZone}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="guestEmail">Email</Label>
-            <Input
-              id="guestEmail"
-              name="guestEmail"
-              type="email"
-              required
-              maxLength={254}
-              autoComplete="email"
-              defaultValue={previous?.guestEmail}
-            />
-          </div>
-          {state.status === 'error' && (
-            <p role="alert" className="text-sm text-destructive">
-              {state.message}
-            </p>
-          )}
-          <div className="flex gap-2">
-            <Button type="submit" disabled={pending}>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="guestName">Name</Label>
+              <Input
+                id="guestName"
+                name="guestName"
+                required
+                maxLength={100}
+                autoComplete="name"
+                defaultValue={previous?.guestName}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="guestEmail">Email</Label>
+              <Input
+                id="guestEmail"
+                name="guestEmail"
+                type="email"
+                required
+                maxLength={254}
+                autoComplete="email"
+                defaultValue={previous?.guestEmail}
+              />
+            </div>
+            {state.status === 'error' && (
+              <p role="alert" className="text-sm text-destructive">
+                {state.message}
+              </p>
+            )}
+            <Button type="submit" disabled={pending} className="self-start">
               {pending ? 'Booking…' : 'Book'}
             </Button>
-            <Button type="button" variant="ghost" onClick={onBack} disabled={pending}>
-              Back
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
   )
 }

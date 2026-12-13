@@ -3,29 +3,34 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
+import { parseMonth } from '@/lib/month'
 import { LOCATION_LABELS } from '@/lib/profile'
-import { getPublicProfile, getUpcomingSlots } from '@/lib/public-booking'
-import { SlotPicker } from './_components/slot-picker'
+import { getMonthSlots, getPublicProfile } from '@/lib/public-booking'
+import { SlotPicker, SlotPickerSkeleton } from './_components/slot-picker'
 
 export async function generateMetadata({ params }: PageProps<'/u/[slug]'>): Promise<Metadata> {
   const profile = await getPublicProfile((await params).slug)
   return { title: profile ? `Book a time with ${profile.name} · Slotkeeper` : 'Slotkeeper' }
 }
 
-export default function BookingPage({ params }: PageProps<'/u/[slug]'>) {
+export default function BookingPage({ params, searchParams }: PageProps<'/u/[slug]'>) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-12 sm:px-6">
       <Suspense fallback={<BookingSkeleton />}>
-        <Booking params={params} />
+        <Booking params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   )
 }
 
-async function Booking({ params }: Pick<PageProps<'/u/[slug]'>, 'params'>) {
-  const { slug } = await params
-  const [profile, slots] = await Promise.all([getPublicProfile(slug), getUpcomingSlots(slug)])
-  if (!profile || slots.status === 'not-found') notFound()
+async function Booking({ params, searchParams }: PageProps<'/u/[slug]'>) {
+  const [{ slug }, { month }] = await Promise.all([params, searchParams])
+  // The profile is cached, so loading it before the slots costs little; its horizon bounds
+  // the search for the next free time.
+  const profile = await getPublicProfile(slug)
+  if (!profile) notFound()
+  const slots = await getMonthSlots(slug, parseMonth(month), profile.bookingHorizonDays)
+  if (slots.status === 'not-found') notFound()
 
   return (
     <>
@@ -52,7 +57,14 @@ async function Booking({ params }: Pick<PageProps<'/u/[slug]'>, 'params'>) {
           </CardContent>
         </Card>
       ) : (
-        <SlotPicker slug={slug} slots={slots.slots} durationMinutes={profile.slotDurationMinutes} />
+        <SlotPicker
+          slug={slug}
+          month={slots.month}
+          slots={slots.slots}
+          nextSlot={slots.nextSlot}
+          durationMinutes={profile.slotDurationMinutes}
+          horizonDays={profile.bookingHorizonDays}
+        />
       )}
     </>
   )
@@ -65,7 +77,7 @@ function BookingSkeleton() {
         <div className="h-4 w-28 rounded bg-muted" />
         <div className="h-8 w-56 rounded bg-muted" />
       </div>
-      <div className="h-64 rounded-xl bg-muted" />
+      <SlotPickerSkeleton />
     </div>
   )
 }

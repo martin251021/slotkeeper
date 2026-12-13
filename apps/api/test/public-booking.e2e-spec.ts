@@ -118,6 +118,14 @@ describe('public booking API', () => {
       expect(res.body[0]).toEqual({ startsAt: at(9), endsAt: at(9, 30) })
     })
 
+    it('accepts a range of six weeks, enough for a padded month', async () => {
+      await api()
+        .get('/public/users/owner/slots')
+        // Exactly 42 × 24 hours, also when a DST change falls inside the range.
+        .query({ from: at(0), to: day.toUTC().plus({ days: 42 }).toISO() })
+        .expect(200)
+    })
+
     it('rejects a range that is reversed, too long or has no offset', async () => {
       await api()
         .get('/public/users/owner/slots')
@@ -125,7 +133,7 @@ describe('public booking API', () => {
         .expect(400)
       await api()
         .get('/public/users/owner/slots')
-        .query({ from: at(9), to: day.plus({ days: 40 }).toUTC().toISO() })
+        .query({ from: at(9), to: day.plus({ days: 43 }).toUTC().toISO() })
         .expect(400)
       await api()
         .get('/public/users/owner/slots')
