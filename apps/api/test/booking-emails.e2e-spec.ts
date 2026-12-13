@@ -150,9 +150,16 @@ describe('booking emails', () => {
     await cancel().expect(200)
     await cancel().expect(200) // already cancelled: changes nothing, sends nothing
 
-    expect(sent).toEqual([
-      expect.objectContaining({ id: `cancelled-by-guest/${body.id}`, to: 'owner@example.com' }),
-    ])
+    expect(sent).toHaveLength(2)
+    expect(sent).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: `cancelled-by-guest/${body.id}`, to: 'owner@example.com' }),
+        expect.objectContaining({
+          id: `guest-cancellation-receipt/${body.id}`,
+          to: 'jana@example.com',
+        }),
+      ]),
+    )
   })
 
   it('tells the guest when the owner cancels', async () => {
@@ -164,13 +171,40 @@ describe('booking emails', () => {
       .set({ [INTERNAL_KEY_HEADER]: INTERNAL_KEY, authorization: `Bearer ${ownerToken()}` })
       .expect(200)
 
-    expect(sent).toHaveLength(1)
-    expect(sent[0]).toMatchObject({
+    expect(sent).toHaveLength(2)
+    const toGuest = sent.find((e) => e.to === 'jana@example.com')
+    expect(toGuest).toMatchObject({
       id: `cancelled-by-owner/${body.id}`,
-      to: 'jana@example.com',
       replyTo: 'owner@example.com',
     })
-    expect(sent[0].text).toContain('(Asia/Tokyo)')
-    expect(sent[0].text).toContain(`${WEB_URL}/u/owner`)
+    expect(toGuest?.text).toContain('(Asia/Tokyo)')
+    expect(toGuest?.text).toContain(`${WEB_URL}/u/owner`)
+    expect(sent.find((e) => e.to === 'owner@example.com')).toMatchObject({
+      id: `owner-cancellation-receipt/${body.id}`,
+    })
+  })
+
+  it('cancels in the calendars the same event the booking added', async () => {
+    const { body } = await book().expect(201)
+    const added = sent.map((e) => e.attachments?.[0]?.content ?? '')
+    sent.length = 0
+
+    await request(app.getHttpServer())
+      .post(`/public/bookings/${body.cancelToken}/cancel`)
+      .set({ [INTERNAL_KEY_HEADER]: INTERNAL_KEY, [CLIENT_IP_HEADER]: '10.1.1.2' })
+      .expect(200)
+    const removed = sent.map((e) => e.attachments?.[0]?.content ?? '')
+
+    const uid = `UID:${body.id}@slotkeeper.test`
+    expect(added).toHaveLength(2)
+    expect(removed).toHaveLength(2)
+    for (const ics of added) {
+      expect(ics).toContain('METHOD:REQUEST')
+      expect(ics).toContain(uid)
+    }
+    for (const ics of removed) {
+      expect(ics).toContain('METHOD:CANCEL')
+      expect(ics).toContain(uid)
+    }
   })
 })
