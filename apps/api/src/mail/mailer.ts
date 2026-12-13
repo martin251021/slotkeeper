@@ -16,7 +16,10 @@ export type Email = {
   subject: string
   text: string
   html: string
+  attachments?: Attachment[]
 }
+
+export type Attachment = { filename: string; content: string; contentType: string }
 
 /** A slow Resend must not hold up the booking that triggered the email. */
 const SEND_TIMEOUT_MS = 5_000
@@ -48,9 +51,20 @@ export class Mailer {
     }
 
     try {
-      const { id, ...message } = email
+      const { id, attachments, ...message } = email
       const { error } = await withTimeout(
-        this.resend.emails.send({ from: this.from, ...message }, { idempotencyKey: id }),
+        this.resend.emails.send(
+          {
+            from: this.from,
+            ...message,
+            // Resend reads a string as base64; a Buffer is sent as it is.
+            attachments: attachments?.map((file) => ({
+              ...file,
+              content: Buffer.from(file.content),
+            })),
+          },
+          { idempotencyKey: id },
+        ),
         SEND_TIMEOUT_MS,
       )
       if (error) {

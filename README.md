@@ -57,7 +57,7 @@ Owners sign in with [Clerk](https://clerk.com). Without Clerk keys everything el
 
 ### Booking emails (optional)
 
-The API emails the guest a confirmation with the cancel link and tells the owner about new and cancelled bookings, through [Resend](https://resend.com). Without `RESEND_API_KEY` it only logs that an email was not sent. Nothing is sent for the demo calendar `/u/demo`, where anyone can enter any address. To send for real locally, put an API key with sending access into `apps/api/.env` as `RESEND_API_KEY`, next to `MAIL_FROM` (on a domain verified in Resend) and `WEB_URL`. The e2e tests never use the key from `.env`.
+The API emails the guest a confirmation with the cancel link and tells the owner about new and cancelled bookings, through [Resend](https://resend.com). Each email carries a calendar invite (`invite.ics`), and a cancellation removes the event from both sides' calendars: the side that cancelled gets a short receipt with the cancel. Without `RESEND_API_KEY` it only logs that an email was not sent. Nothing is sent for the demo calendar `/u/demo`, where anyone can enter any address. To send for real locally, put an API key with sending access into `apps/api/.env` as `RESEND_API_KEY`, next to `MAIL_FROM` (on a domain verified in Resend) and `WEB_URL`. The e2e tests never use the key from `.env`.
 
 ### Other commands
 
@@ -106,3 +106,4 @@ Web on Vercel, API on Render, Postgres on Neon, all in Frankfurt. Every merge in
 - [x] Cancelling bookings: by the owner, and by the guest through a secret link
 - [x] Read-only demo of the owner dashboard at `/demo`: sample bookings, plus visitors' bookings anonymized
 - [x] Booking emails (Resend): confirmation with the cancel link to the guest, new and cancelled bookings to the other side, times in the guest's own time zone
+- [x] Calendar invites (.ics) in booking emails

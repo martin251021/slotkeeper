@@ -9,7 +9,9 @@ import {
   bookingConfirmedEmail,
   cancelledByGuestEmail,
   cancelledByOwnerEmail,
+  guestCancellationReceiptEmail,
   newBookingEmail,
+  ownerCancellationReceiptEmail,
 } from './booking-emails.js'
 import { Mailer } from './mailer.js'
 
@@ -44,15 +46,18 @@ export class BookingNotifier {
     return confirmed
   }
 
-  /** A booking was cancelled: tells the side that did not cancel it. */
+  /**
+   * A booking was cancelled: tells the other side, and sends the side that cancelled a receipt.
+   * Both carry a calendar cancel, so the event leaves both calendars.
+   */
   async bookingCancelled(booking: Booking, owner: User): Promise<void> {
     if (!this.notifies(owner)) return
     const context = this.context(booking, owner)
-    await this.mailer.send(
+    const emails =
       booking.cancelledBy === 'guest'
-        ? cancelledByGuestEmail(context)
-        : cancelledByOwnerEmail(context),
-    )
+        ? [cancelledByGuestEmail(context), guestCancellationReceiptEmail(context)]
+        : [cancelledByOwnerEmail(context), ownerCancellationReceiptEmail(context)]
+    await Promise.all(emails.map((email) => this.mailer.send(email)))
   }
 
   private notifies(owner: User): boolean {

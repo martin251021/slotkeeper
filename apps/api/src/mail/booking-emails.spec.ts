@@ -5,7 +5,9 @@ import {
   cancelledByGuestEmail,
   cancelledByOwnerEmail,
   formatSlot,
+  guestCancellationReceiptEmail,
   newBookingEmail,
+  ownerCancellationReceiptEmail,
 } from './booking-emails.js'
 
 const owner = {
@@ -125,5 +127,52 @@ describe('booking emails', () => {
     expect(email.html).not.toContain('<script>')
     expect(email.html).toContain('&#60;script&#62;')
     expect(email.text).toContain('<script>x</script> (jana@example.com) booked')
+  })
+
+  it('attaches a calendar invite to both confirmations, titled for each side', () => {
+    const context = { booking: booking(), owner, webUrl }
+    const toGuest = bookingConfirmedEmail(context).attachments?.[0]
+    const toOwner = newBookingEmail(context).attachments?.[0]
+    expect(toGuest).toMatchObject({
+      filename: 'invite.ics',
+      contentType: 'text/calendar; charset=utf-8; method=REQUEST',
+    })
+    expect(toGuest?.content).toContain('SUMMARY:Meeting with Owner <Ltd>')
+    expect(toGuest?.content).toContain('To cancel\\, use the link in your confirmation email.')
+    expect(toGuest?.content).not.toContain('token-1')
+    expect(toOwner?.content).toContain('SUMMARY:Meeting with Jana')
+    expect(toOwner?.content).toContain('Guest: Jana (jana@example.com)')
+  })
+
+  it('attaches a calendar cancel to every cancellation email, to both sides', () => {
+    const context = { booking: booking(), owner, webUrl }
+    const emails = [
+      cancelledByGuestEmail(context),
+      guestCancellationReceiptEmail(context),
+      cancelledByOwnerEmail(context),
+      ownerCancellationReceiptEmail(context),
+    ]
+    for (const email of emails) {
+      expect(email.attachments?.[0]?.contentType).toBe(
+        'text/calendar; charset=utf-8; method=CANCEL',
+      )
+      expect(email.attachments?.[0]?.content).toContain('UID:b1@slotkeeper.dev')
+    }
+  })
+
+  it('sends the side that cancelled a receipt', () => {
+    const context = { booking: booking(), owner, webUrl }
+    expect(guestCancellationReceiptEmail(context)).toMatchObject({
+      id: 'guest-cancellation-receipt/b1',
+      to: 'jana@example.com',
+      replyTo: 'owner@example.com',
+      subject: 'You cancelled: Owner <Ltd>, Tue 12 Jan, 10:00',
+    })
+    expect(ownerCancellationReceiptEmail(context)).toMatchObject({
+      id: 'owner-cancellation-receipt/b1',
+      to: 'owner@example.com',
+      replyTo: 'jana@example.com',
+      subject: 'You cancelled: Jana, Tue 12 Jan, 10:00',
+    })
   })
 })
