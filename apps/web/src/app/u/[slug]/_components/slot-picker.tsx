@@ -38,7 +38,7 @@ export function SlotPicker({ slug, slots, durationMinutes }: Props) {
     return (
       <Card>
         <CardContent className="text-muted-foreground">
-          There are no free times in the next two weeks.
+          There are no free times to book right now.
         </CardContent>
       </Card>
     )

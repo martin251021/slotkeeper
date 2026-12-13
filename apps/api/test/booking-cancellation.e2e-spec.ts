@@ -180,6 +180,7 @@ describe('booking cancellation', () => {
           timezone: 'Europe/Prague',
           slotDurationMinutes: 30,
           locationKind: null,
+          bookingHorizonDays: 60,
         },
       })
     })

@@ -8,8 +8,9 @@ import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInEnabled } from '@/lib/clerk'
 import { getOwnerProfile } from '@/lib/owner'
+import { BookingRulesForm } from './_components/booking-rules-form'
 import { ChangeEmail } from './_components/change-email'
-import { saveSettings } from './actions'
+import { saveRules, saveSettings } from './actions'
 
 export const metadata: Metadata = { title: 'Settings · Slotkeeper' }
 
@@ -21,7 +22,7 @@ export default function SettingsPage() {
       <Link href="/dashboard" className="text-sm text-muted-foreground hover:underline">
         ← Dashboard
       </Link>
-      <Suspense fallback={<PageSkeleton cards={2} />}>
+      <Suspense fallback={<PageSkeleton cards={3} />}>
         <Settings />
       </Suspense>
     </main>
@@ -36,6 +37,7 @@ async function Settings() {
   if (result.status === 'needs-hours') redirect('/onboarding/hours')
   const { name, slug, timezone, slotDurationMinutes, locationKind, locationDetails, email } =
     result.profile
+  const { bookingHorizonDays, minNoticeMinutes } = result.profile
 
   return (
     <>
@@ -61,6 +63,16 @@ async function Settings() {
             saved={{ slug, timezone }}
             timezones={Intl.supportedValuesOf('timeZone')}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Booking rules</CardTitle>
+          <CardDescription>When guests can book a time with you.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <BookingRulesForm action={saveRules} initial={{ bookingHorizonDays, minNoticeMinutes }} />
         </CardContent>
       </Card>
 

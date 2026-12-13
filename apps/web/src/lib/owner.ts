@@ -3,6 +3,7 @@ import 'server-only'
 import { auth } from '@clerk/nextjs/server'
 import { api, apiError, type SaveResult, toSaveResult } from './api'
 import type { components } from './api-schema'
+import type { BookingRules } from './booking-rules'
 
 export type OwnerProfile = components['schemas']['OwnerProfileDto']
 export type OwnerProfileInput = components['schemas']['SaveOwnerProfileDto']
@@ -43,6 +44,12 @@ export const saveOwnerProfile = async (
 ): Promise<SaveResult<OwnerProfile>> => {
   const headers = await ownerHeaders()
   return toSaveResult('Saving the owner profile', api.PUT('/me', { headers, body }))
+}
+
+/** Saves how far ahead and how soon guests can book. They are read with the profile. */
+export const saveBookingRules = async (body: BookingRules): Promise<SaveResult<BookingRules>> => {
+  const headers = await ownerHeaders()
+  return toSaveResult('Saving the booking rules', api.PUT('/me/booking-rules', { headers, body }))
 }
 
 /** The owner's weekly schedule, sorted by day and start; empty until it is first saved. */

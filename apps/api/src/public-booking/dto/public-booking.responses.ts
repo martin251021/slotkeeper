@@ -8,6 +8,8 @@ import {
 } from '../../bookings/booking.entity.js'
 import type { TimeRange } from '../../slots/slot-calculator.js'
 import {
+  BOOKING_HORIZONS,
+  type BookingHorizon,
   LOCATION_KINDS,
   type LocationKind,
   SLOT_DURATIONS,
@@ -35,6 +37,13 @@ export class PublicProfileDto {
   })
   locationKind: LocationKind | null
 
+  @ApiProperty({
+    enum: BOOKING_HORIZONS,
+    example: 60,
+    description: 'How far ahead guests can book, in days.',
+  })
+  bookingHorizonDays: BookingHorizon
+
   static from(user: User): PublicProfileDto {
     return {
       name: user.name,
@@ -42,6 +51,7 @@ export class PublicProfileDto {
       timezone: user.timezone,
       slotDurationMinutes: user.slotDurationMinutes,
       locationKind: user.locationKind,
+      bookingHorizonDays: user.bookingHorizonDays,
     }
   }
 }

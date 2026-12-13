@@ -5,7 +5,7 @@ import { LessThan, MoreThan, type Repository } from 'typeorm'
 import { AvailabilityRule } from '../availability/availability-rule.entity.js'
 import { Booking } from '../bookings/booking.entity.js'
 import { BookingNotifier } from '../mail/booking-notifier.js'
-import { calculateSlots, type TimeRange } from '../slots/slot-calculator.js'
+import { calculateSlots, type SlotPolicy, type TimeRange } from '../slots/slot-calculator.js'
 import { User } from '../users/user.entity.js'
 import type { CreateBookingDto } from './dto/create-booking.dto.js'
 
@@ -57,6 +57,7 @@ export class PublicBookingService {
       from,
       to,
       now: new Date(),
+      policy: policyOf(owner),
     })
   }
 
@@ -82,6 +83,8 @@ export class PublicBookingService {
       from: startsAt,
       to: new Date(startsAt.getTime() + 1),
       now: new Date(),
+      // Rejects a time that is too soon or beyond the owner's horizon, as the slot list does.
+      policy: policyOf(owner),
     })
     if (!slot) throw new BadRequestException('The requested time is not an available slot')
 
@@ -98,6 +101,11 @@ export class PublicBookingService {
     return { booking, confirmationEmailed }
   }
 }
+
+const policyOf = (owner: User): SlotPolicy => ({
+  minNoticeMinutes: owner.minNoticeMinutes,
+  horizonDays: owner.bookingHorizonDays,
+})
 
 /** The zone if the server knows it, otherwise null (emails then use the owner's zone). */
 const knownZone = (zone: string | undefined): string | null =>

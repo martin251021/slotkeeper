@@ -13,8 +13,11 @@ import {
   toSaveResult,
 } from './api'
 
-/** How far ahead the booking page lists slots; matches the API's default horizon. */
-const LISTED_DAYS = 14
+/**
+ * How far ahead the booking page asks for slots: the most one request of the API allows
+ * (31 days, with the extra day below). The owner's booking horizon cuts the list in the API.
+ */
+const LISTED_DAYS = 30
 
 /**
  * The owner's public profile, or null for an unknown slug. Rarely changes, so it is cached.
@@ -37,7 +40,7 @@ export type UpcomingSlots =
   | { status: 'not-found' }
   | { status: 'rate-limited' }
 
-/** Free slots from now until the end of the booking horizon. Always fresh. */
+/** Free slots from now until the owner's booking horizon, at most 30 days. Always fresh. */
 export const getUpcomingSlots = async (slug: string): Promise<UpcomingSlots> => {
   await connection() // read the current time per request, not at build time
   const now = Date.now()
