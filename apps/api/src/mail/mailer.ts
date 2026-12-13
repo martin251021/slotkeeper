@@ -52,20 +52,17 @@ export class Mailer {
 
     try {
       const { id, attachments, ...message } = email
-      const { error } = await withTimeout(
-        this.resend.emails.send(
-          {
-            from: this.from,
-            ...message,
-            // Resend reads a string as base64; a Buffer is sent as it is.
-            attachments: attachments?.map((file) => ({
-              ...file,
-              content: Buffer.from(file.content),
-            })),
-          },
-          { idempotencyKey: id },
-        ),
-        SEND_TIMEOUT_MS,
+      const { error } = await this.resend.emails.send(
+        {
+          from: this.from,
+          ...message,
+          // Resend reads a string as base64; a Buffer is sent as it is.
+          attachments: attachments?.map((file) => ({
+            ...file,
+            content: Buffer.from(file.content),
+          })),
+        },
+        { idempotencyKey: id, signal: AbortSignal.timeout(SEND_TIMEOUT_MS) },
       )
       if (error) {
         this.logger.error(`Email ${id} failed: ${error.name}: ${error.message}`)
@@ -77,12 +74,4 @@ export class Mailer {
       return false
     }
   }
-}
-
-const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> => {
-  let timer: NodeJS.Timeout | undefined
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`Timed out after ${ms} ms`)), ms)
-  })
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
