@@ -164,7 +164,7 @@
             "name": "to",
             "required": true,
             "in": "query",
-            "description": "End of the range (exclusive). At most 31 days after `from`.",
+            "description": "End of the range (exclusive). At most 42 days after `from`.",
             "schema": {
               "format": "date-time",
               "example": "2026-01-05T08:00:00Z",

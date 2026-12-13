@@ -714,7 +714,7 @@ export interface operations {
       query: {
         /** @description Start of the range (inclusive). */
         from: string
-        /** @description End of the range (exclusive). At most 31 days after `from`. */
+        /** @description End of the range (exclusive). At most 42 days after `from`. */
         to: string
       }
       header?: never

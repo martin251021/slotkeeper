@@ -12,12 +12,15 @@ import {
   type Slot,
   toSaveResult,
 } from './api'
+import { paddedMonthRange, pickMonth } from './month'
 
 /**
- * How far ahead the booking page asks for slots: the most one request of the API allows
- * (31 days, with the extra day below). The owner's booking horizon cuts the list in the API.
+ * Longest range one slots request may span. Keep it equal to `MAX_SLOT_RANGE_DAYS` in
+ * apps/api/src/public-booking/public-booking.service.ts: a longer range is rejected with 400.
  */
-const LISTED_DAYS = 30
+const MAX_RANGE_DAYS = 42
+
+const DAY_MS = 86_400_000
 
 /**
  * The owner's public profile, or null for an unknown slug. Rarely changes, so it is cached.
@@ -35,25 +38,75 @@ export const getPublicProfile = async (slug: string): Promise<PublicProfile | nu
   return data
 }
 
-export type UpcomingSlots =
+export type MonthSlots =
+  | {
+      status: 'ok'
+      /** The month fetched, "YYYY-MM": the one asked for, kept within the months any guest can book (see `pickMonth`). */
+      month: string
+      /** Free slots of the month, padded by a day on each side (see `paddedMonthRange`). */
+      slots: Slot[]
+      /** The first free slot after the month, looked up only when the month may have none. */
+      nextSlot: Slot | null
+    }
+  | { status: 'not-found' }
+  | { status: 'rate-limited' }
+
+/**
+ * Free slots of one month for the booking page's calendar. Always fresh. When the month may be
+ * empty for the guest, also finds the first free slot after it, so the page can jump there.
+ */
+export const getMonthSlots = async (
+  slug: string,
+  requested: string | null,
+  horizonDays: number,
+): Promise<MonthSlots> => {
+  await connection() // read the current time per request, not at build time
+  const now = Date.now()
+  const month = pickMonth(requested, now, horizonDays)
+  const { start, end } = paddedMonthRange(month)
+
+  const result = await fetchSlots(slug, Math.max(start, now), end)
+  if (result.status !== 'ok') return result
+
+  // A slot a day into the month is in the guest's month or after it, in any time zone, so
+  // the page has something to show or to jump to without another request.
+  const dayIntoMonth = start + 2 * DAY_MS
+  if (result.slots.some((slot) => Date.parse(slot.startsAt) >= dayIntoMonth)) {
+    return { status: 'ok', month, slots: result.slots, nextSlot: null }
+  }
+  const next = await findFirstSlot(slug, end, now + (horizonDays + 1) * DAY_MS)
+  if (next.status !== 'ok') return next
+  return { status: 'ok', month, slots: result.slots, nextSlot: next.slot }
+}
+
+/**
+ * The first free slot between two instants (null when there is none), asked for in ranges the
+ * API allows: at most three for the longest horizon. A 429 is passed on, not taken for "none".
+ */
+const findFirstSlot = async (
+  slug: string,
+  from: number,
+  until: number,
+): Promise<{ status: 'ok'; slot: Slot | null } | Exclude<SlotsResult, { status: 'ok' }>> => {
+  for (let start = from; start < until; start += MAX_RANGE_DAYS * DAY_MS) {
+    const result = await fetchSlots(slug, start, Math.min(start + MAX_RANGE_DAYS * DAY_MS, until))
+    if (result.status !== 'ok') return result
+    if (result.slots[0]) return { status: 'ok', slot: result.slots[0] }
+  }
+  return { status: 'ok', slot: null }
+}
+
+type SlotsResult =
   | { status: 'ok'; slots: Slot[] }
   | { status: 'not-found' }
   | { status: 'rate-limited' }
 
-/** Free slots from now until the owner's booking horizon, at most 30 days. Always fresh. */
-export const getUpcomingSlots = async (slug: string): Promise<UpcomingSlots> => {
-  await connection() // read the current time per request, not at build time
-  const now = Date.now()
-
+const fetchSlots = async (slug: string, from: number, to: number): Promise<SlotsResult> => {
   const { data, error, response } = await api.GET('/public/users/{slug}/slots', {
     headers: await guestHeaders(),
     params: {
       path: { slug },
-      query: {
-        from: new Date(now).toISOString(),
-        // One extra day so the last listed day is complete in any time zone.
-        to: new Date(now + (LISTED_DAYS + 1) * 86_400_000).toISOString(),
-      },
+      query: { from: new Date(from).toISOString(), to: new Date(to).toISOString() },
     },
   })
   if (response.status === 404) return { status: 'not-found' }

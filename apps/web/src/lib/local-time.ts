@@ -1,51 +1,62 @@
-// Formatting in the browser's time zone (these run in Client Components only).
+// Dates in the browser's time zone (these run in Client Components only). date-fns works on
+// local `Date`s, so every key and label here is in the guest's own zone.
+import { addDays, format, parse } from 'date-fns'
+import type { Slot } from './api'
 
-/** Local calendar date of an instant, as YYYY-MM-DD. */
-export const dayKey = (iso: string): string => {
-  const date = new Date(iso)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+/** Local calendar date of an instant or `Date`, as YYYY-MM-DD. */
+export const dayKey = (instant: string | Date): string => {
+  return format(instant, 'yyyy-MM-dd')
 }
 
-/** "Mon 8", or "Fri 1 Jan" with `withMonth`, for a YYYY-MM-DD key. */
-export const formatDay = (key: string, withMonth = false): string => {
-  return keyToDate(key).toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: withMonth ? 'short' : undefined,
-  })
+/** Local month of an instant or `Date`, as YYYY-MM. */
+export const monthKey = (instant: string | Date): string => {
+  return format(instant, 'yyyy-MM')
 }
 
-/** "December 2026", or "December 2026 – January 2027" when the keys span two months. */
-export const formatMonths = (firstKey: string, lastKey: string): string => {
-  const month = (key: string) =>
-    keyToDate(key).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
-  const first = month(firstKey)
-  const last = month(lastKey)
-  return first === last ? first : `${first} – ${last}`
+/** Local month `days` days from now, as YYYY-MM: the last month within the booking horizon. */
+export const monthInDays = (days: number): string => {
+  return monthKey(addDays(new Date(), days))
 }
 
-/** "YYYY-MM" part of a day key. */
-export const monthOf = (key: string): string => {
-  return key.slice(0, 7)
+/** Local midnight of a YYYY-MM-DD key. */
+export const dayKeyToDate = (key: string): Date => {
+  return parse(key, 'yyyy-MM-dd', new Date())
 }
 
-const keyToDate = (key: string): Date => {
-  const [year, month, day] = key.split('-').map(Number)
-  return new Date(year, month - 1, day)
+/** Local midnight of the first day of a YYYY-MM key. */
+export const monthKeyToDate = (key: string): Date => {
+  return parse(key, 'yyyy-MM', new Date())
+}
+
+/** Slots by local day, in order, keeping only the days of the given local month. */
+export const groupByDay = (slots: Slot[], month: string): Map<string, Slot[]> => {
+  const byDay = new Map<string, Slot[]>()
+  for (const slot of slots) {
+    const key = dayKey(slot.startsAt)
+    if (!key.startsWith(month)) continue
+    const list = byDay.get(key)
+    if (list) list.push(slot)
+    else byDay.set(key, [slot])
+  }
+  return byDay
+}
+
+/** "December 2026" for a YYYY-MM key. */
+export const formatMonth = (key: string): string => {
+  return format(monthKeyToDate(key), 'MMMM yyyy')
+}
+
+/** "Monday 14 December" for a YYYY-MM-DD key. */
+export const formatDay = (key: string): string => {
+  return format(dayKeyToDate(key), 'EEEE d MMMM')
 }
 
 /** "10:30" in the browser's time zone. */
 export const formatTime = (iso: string): string => {
-  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return format(iso, 'HH:mm')
 }
 
 /** "Monday 8 December, 10:00–10:30". */
 export const formatRange = (startsAt: string, endsAt: string): string => {
-  const date = new Date(startsAt).toLocaleDateString('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  })
-  return `${date}, ${formatTime(startsAt)}–${formatTime(endsAt)}`
+  return `${format(startsAt, 'EEEE d MMMM')}, ${formatTime(startsAt)}–${formatTime(endsAt)}`
 }

@@ -4,6 +4,6 @@ export class SlotsQueryDto {
   @IsIsoDateTime('Start of the range (inclusive).')
   from: string
 
-  @IsIsoDateTime('End of the range (exclusive). At most 31 days after `from`.')
+  @IsIsoDateTime('End of the range (exclusive). At most 42 days after `from`.')
   to: string
 }
