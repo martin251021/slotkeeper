@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/page-skeleton'
+import { TextLink } from '@/components/text-link'
 import { signInEnabled } from '@/lib/clerk'
 import { getDemoAvailability, getDemoBookings, getDemoProfile } from '@/lib/demo'
 import { siteOrigin } from '@/lib/site'
@@ -42,13 +42,8 @@ async function Demo() {
           {signInEnabled && (
             <>
               {' '}
-              <Link
-                href="/sign-up"
-                className="font-medium text-foreground underline underline-offset-4"
-              >
-                Create your own booking page
-              </Link>{' '}
-              to manage bookings and set your hours.
+              <TextLink href="/sign-up">Create your own booking page</TextLink> to manage bookings
+              and set your hours.
             </>
           )}
         </p>

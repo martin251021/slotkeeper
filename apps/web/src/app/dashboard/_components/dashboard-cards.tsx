@@ -1,5 +1,5 @@
-import Link from 'next/link'
 import { CopyLink } from '@/components/copy-link'
+import { TextLink } from '@/components/text-link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { AvailabilityWindow, OwnerProfile } from '@/lib/owner'
 import { summarizeSchedule } from '@/lib/schedule'
@@ -39,9 +39,7 @@ export function DashboardCards({ profile, upcoming, rules, origin, demo = false 
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
           <CopyLink url={bookingPageUrl} label="Booking page link" />
-          <Link href={`/u/${profile.slug}`} className="font-medium underline underline-offset-4">
-            Open the booking page
-          </Link>
+          <TextLink href={`/u/${profile.slug}`}>Open the booking page</TextLink>
         </CardContent>
       </Card>
 
@@ -67,9 +65,7 @@ export function DashboardCards({ profile, upcoming, rules, origin, demo = false 
               readOnly={demo}
             />
           )}
-          <Link href={`${base}/bookings`} className="font-medium underline underline-offset-4">
-            See all bookings
-          </Link>
+          <TextLink href={`${base}/bookings`}>See all bookings</TextLink>
         </CardContent>
       </Card>
 
@@ -90,9 +86,9 @@ export function DashboardCards({ profile, upcoming, rules, origin, demo = false 
               ))}
             </ul>
           )}
-          <Link href={`${base}/availability`} className="font-medium underline underline-offset-4">
+          <TextLink href={`${base}/availability`}>
             {hours.length > 0 ? 'Edit hours' : 'Set your hours'}
-          </Link>
+          </TextLink>
         </CardContent>
       </Card>
 
@@ -114,11 +110,7 @@ export function DashboardCards({ profile, upcoming, rules, origin, demo = false 
             <dd className="break-all">{profile.email}</dd>
           </dl>
           {/* The demo's settings cannot be changed, so it has no settings page. */}
-          {!demo && (
-            <Link href="/dashboard/settings" className="font-medium underline underline-offset-4">
-              Edit settings
-            </Link>
-          )}
+          {!demo && <TextLink href="/dashboard/settings">Edit settings</TextLink>}
         </CardContent>
       </Card>
     </>

@@ -35,7 +35,7 @@ export function BookingList({ bookings, owner, now, readOnly = false }: Props) {
       {groupByDay(bookings, owner.timeZone, now).map((day) => (
         <section key={day.key} className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-muted-foreground">{day.label}</h2>
-          <ul className="flex flex-col divide-y rounded-lg ring-1 ring-foreground/10">
+          <ul className="flex flex-col divide-y rounded-lg ring-1 ring-border">
             {day.bookings.map((booking) => (
               <BookingRow
                 key={booking.id}

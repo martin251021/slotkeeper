@@ -31,8 +31,8 @@ export const viewport: Viewport = {
   ],
 }
 
-// Same colour as the ring around our cards (`ring-foreground/10` in Card).
-const cardBorder = 'color-mix(in oklab, var(--foreground) 10%, transparent)'
+// The colour of all our borders and card outlines (`border-border`, `ring-border`).
+const cardBorder = 'var(--border)'
 
 // Clerk's components read our CSS variables, so they switch with the device setting too.
 const clerkAppearance = {

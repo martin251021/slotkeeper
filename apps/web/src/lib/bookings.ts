@@ -3,6 +3,8 @@
  * render the same on the server as anywhere else and can be unit-tested.
  */
 
+import { formatDate } from './date-format'
+
 export type BookingTimes = { startsAt: string; endsAt: string }
 export type BookingDay<T> = { key: string; label: string; bookings: T[] }
 
@@ -26,7 +28,7 @@ const daysBetween = (from: string, to: string): number => {
   return Math.round((utc(to) - utc(from)) / 86_400_000)
 }
 
-/** "Today", "Tomorrow", "Yesterday", or "Monday 8 December" (with the year when not this one). */
+/** "Today", "Tomorrow", "Yesterday", or "Monday, December 8" (with the year when not this one). */
 export const dayLabel = (instant: string, timeZone: string, now: Date): string => {
   const today = dayKey(now, timeZone)
   const relative = { [-1]: 'Yesterday', 0: 'Today', 1: 'Tomorrow' }[
@@ -34,16 +36,7 @@ export const dayLabel = (instant: string, timeZone: string, now: Date): string =
   ]
   if (relative) return relative
   const sameYear = dayKey(instant, timeZone).slice(0, 4) === today.slice(0, 4)
-  const date = new Date(instant)
-  // Formatted apart, because en-GB adds a comma after the weekday when the year is shown.
-  const weekday = date.toLocaleDateString('en-GB', { timeZone, weekday: 'long' })
-  const day = date.toLocaleDateString('en-GB', {
-    timeZone,
-    day: 'numeric',
-    month: 'long',
-    year: sameYear ? undefined : 'numeric',
-  })
-  return `${weekday} ${day}`
+  return formatDate(instant, { timeZone, withYear: !sameYear })
 }
 
 /** Consecutive bookings on the same day, in the order given. */
@@ -69,16 +62,6 @@ export const formatTimeRange = ({ startsAt, endsAt }: BookingTimes, timeZone: st
   return `${time(startsAt)}–${time(endsAt)}`
 }
 
-/** Weekday and date of an instant in a time zone, e.g. "Tuesday 8 December". */
-const formatDate = (instant: string, timeZone: string): string => {
-  return new Date(instant).toLocaleDateString('en-GB', {
-    timeZone,
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  })
-}
-
 /**
  * An email address as the address part of a mailto: link. Encoded, because a valid
  * address may contain `?`, `&`, `%` or `#`, which would otherwise end the address.
@@ -95,9 +78,10 @@ export const cancellationMailto = (
   booking: BookingTimes & { guestName: string; guestEmail: string },
   owner: { name: string; timeZone: string; bookingPageUrl: string },
 ): string => {
-  const when = `${formatDate(booking.startsAt, owner.timeZone)}, ${formatTimeRange(booking, owner.timeZone)}`
+  const date = formatDate(booking.startsAt, { timeZone: owner.timeZone })
+  const when = `${date}, ${formatTimeRange(booking, owner.timeZone)}`
   const zone = owner.timeZone.replaceAll('_', ' ')
-  const subject = `Your booking on ${formatDate(booking.startsAt, owner.timeZone)} is cancelled`
+  const subject = `Your booking on ${date} is cancelled`
   const body = [
     `Hi ${booking.guestName},`,
     '',

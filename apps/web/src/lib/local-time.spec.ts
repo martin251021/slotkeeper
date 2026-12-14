@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { dayKey, formatRange, groupByDay } from './local-time'
+import { dayKey, formatDay, formatRange, groupByDay } from './local-time'
 
 const slot = (startsAt: string) => ({
   startsAt,
@@ -47,9 +47,13 @@ describe('local time', () => {
     })
   })
 
+  it('formats a day as weekday, month and day', () => {
+    expect(formatDay('2026-12-14')).toBe('Monday, December 14')
+  })
+
   it('formats a range in local time', () => {
     expect(formatRange('2026-12-14T15:00:00.000Z', '2026-12-14T15:30:00.000Z')).toBe(
-      'Monday 14 December, 10:00–10:30',
+      'Monday, December 14, 10:00–10:30',
     )
   })
 })

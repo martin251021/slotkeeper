@@ -9,7 +9,7 @@ const buttonCva = cva(
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/80',
         outline:
-          'border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+          'border-input bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30 dark:hover:bg-input/50',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
         ghost:
@@ -43,7 +43,7 @@ type ButtonVariantProps = VariantProps<typeof buttonCva>
 
 /**
  * The button classes, merged with tailwind-merge: cva only joins them, so a variant's class
- * (e.g. outline's `border-border`) would lose to the base's `border-transparent`.
+ * (e.g. outline's `border-input`) would lose to the base's `border-transparent`.
  */
 const buttonVariants = (props?: Parameters<typeof buttonCva>[0]) => cn(buttonCva(props))
 

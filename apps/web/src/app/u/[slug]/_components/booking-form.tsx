@@ -1,14 +1,14 @@
 'use client'
 
-import Link from 'next/link'
 import { useActionState, useEffectEvent, useLayoutEffect } from 'react'
+import { TextLink } from '@/components/text-link'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { Slot } from '@/lib/api'
 import { formatRange } from '@/lib/local-time'
 import { type BookingState, bookSlot } from '../actions'
+import { BookingCardSection } from './booking-card'
 
 type Props = { slug: string; slot: Slot; onBack: () => void }
 
@@ -31,48 +31,34 @@ export function BookingForm({ slug, slot, onBack }: Props) {
 
   if (booked) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>You are booked</CardTitle>
-          <CardDescription>
-            {formatRange(state.booking.startsAt, state.booking.endsAt)}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-start gap-4">
-          <p className="text-sm text-muted-foreground">
-            Need to cancel?{' '}
-            <Link
-              href={`/bookings/${state.booking.cancelToken}`}
-              className="font-medium text-foreground underline underline-offset-4"
-            >
-              Manage your booking
-            </Link>
-            .{' '}
-            {state.booking.confirmationEmailed
-              ? 'We have also emailed you this link.'
-              : 'Bookmark that page: no email was sent, and it is the only way to cancel.'}
-          </p>
-          <Button variant="outline" onClick={onBack}>
-            Book another time
-          </Button>
-        </CardContent>
-      </Card>
+      <BookingCardSection className={STEP}>
+        <StepTitle
+          title="You are booked"
+          description={formatRange(state.booking.startsAt, state.booking.endsAt)}
+        />
+        <p className="text-sm text-muted-foreground">
+          Need to cancel?{' '}
+          <TextLink href={`/bookings/${state.booking.cancelToken}`}>Manage your booking</TextLink>.{' '}
+          {state.booking.confirmationEmailed
+            ? 'We have also emailed you this link.'
+            : 'Bookmark that page: no email was sent, and it is the only way to cancel.'}
+        </p>
+        <Button variant="outline" onClick={onBack}>
+          Book another time
+        </Button>
+      </BookingCardSection>
     )
   }
 
   if (state.status === 'taken') {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>This time was just taken</CardTitle>
-          <CardDescription>
-            Someone booked it a moment ago. Please pick another time.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button onClick={onBack}>Choose another time</Button>
-        </CardContent>
-      </Card>
+      <BookingCardSection className={STEP}>
+        <StepTitle
+          title="This time was just taken"
+          description="Someone booked it a moment ago. Please pick another time."
+        />
+        <Button onClick={onBack}>Choose another time</Button>
+      </BookingCardSection>
     )
   }
 
@@ -80,7 +66,7 @@ export function BookingForm({ slug, slot, onBack }: Props) {
   const previous = state.status === 'error' ? state.values : undefined
 
   return (
-    <div className="flex flex-col gap-4">
+    <BookingCardSection className={STEP}>
       {/* The same back link as on the dashboard pages, as a button: it only closes the form. */}
       <button
         type="button"
@@ -90,54 +76,59 @@ export function BookingForm({ slug, slot, onBack }: Props) {
       >
         ← All times
       </button>
-      <Card>
-        <CardHeader>
-          <CardTitle>Your details</CardTitle>
-          <CardDescription>{formatRange(slot.startsAt, slot.endsAt)}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form action={formAction} className="flex flex-col gap-4">
-            <input type="hidden" name="startsAt" value={slot.startsAt} />
-            {/* Rendered on the client only (see SlotPicker), so this is the guest's own zone. */}
-            <input
-              type="hidden"
-              name="guestTimezone"
-              value={Intl.DateTimeFormat().resolvedOptions().timeZone}
-            />
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="guestName">Name</Label>
-              <Input
-                id="guestName"
-                name="guestName"
-                required
-                maxLength={100}
-                autoComplete="name"
-                defaultValue={previous?.guestName}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="guestEmail">Email</Label>
-              <Input
-                id="guestEmail"
-                name="guestEmail"
-                type="email"
-                required
-                maxLength={254}
-                autoComplete="email"
-                defaultValue={previous?.guestEmail}
-              />
-            </div>
-            {state.status === 'error' && (
-              <p role="alert" className="text-sm text-destructive">
-                {state.message}
-              </p>
-            )}
-            <Button type="submit" disabled={pending} className="self-start">
-              {pending ? 'Booking…' : 'Book'}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+      <StepTitle title="Your details" description={formatRange(slot.startsAt, slot.endsAt)} />
+      <form action={formAction} className="flex w-full max-w-sm flex-col gap-4">
+        <input type="hidden" name="startsAt" value={slot.startsAt} />
+        {/* Rendered on the client only (see SlotPicker), so this is the guest's own zone. */}
+        <input
+          type="hidden"
+          name="guestTimezone"
+          value={Intl.DateTimeFormat().resolvedOptions().timeZone}
+        />
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="guestName">Name</Label>
+          <Input
+            id="guestName"
+            name="guestName"
+            required
+            maxLength={100}
+            autoComplete="name"
+            defaultValue={previous?.guestName}
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="guestEmail">Email</Label>
+          <Input
+            id="guestEmail"
+            name="guestEmail"
+            type="email"
+            required
+            maxLength={254}
+            autoComplete="email"
+            defaultValue={previous?.guestEmail}
+          />
+        </div>
+        {state.status === 'error' && (
+          <p role="alert" className="text-sm text-destructive">
+            {state.message}
+          </p>
+        )}
+        <Button type="submit" disabled={pending} className="self-start">
+          {pending ? 'Booking…' : 'Book'}
+        </Button>
+      </form>
+    </BookingCardSection>
+  )
+}
+
+/** Each step of the booking fills the card below the owner's header. */
+const STEP = 'flex flex-col items-start gap-4'
+
+function StepTitle({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h2 className="font-heading text-base font-medium">{title}</h2>
+      <p className="text-sm text-muted-foreground">{description}</p>
     </div>
   )
 }

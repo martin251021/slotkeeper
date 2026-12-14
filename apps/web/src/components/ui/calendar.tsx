@@ -23,28 +23,30 @@ function Calendar({ className, classNames, components, ...props }: CalendarProps
       className={cn(
         'group/calendar bg-background p-2',
         '[--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)]',
+        // The month row stays this height however large the days grow.
+        '[--caption-size:--spacing(8)]',
         className,
       )}
       classNames={{
         root: cn('w-fit', defaults.root),
         months: cn('relative flex flex-col gap-4', defaults.months),
-        month: cn('flex w-full flex-col gap-4', defaults.month),
+        month: cn('flex w-full flex-col gap-6', defaults.month),
         nav: cn(
           'absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1',
           defaults.nav,
         ),
         button_previous: cn(
           buttonVariants({ variant: 'ghost' }),
-          'size-(--cell-size) p-0 select-none aria-disabled:opacity-50',
+          'size-(--caption-size) p-0 select-none aria-disabled:opacity-50',
           defaults.button_previous,
         ),
         button_next: cn(
           buttonVariants({ variant: 'ghost' }),
-          'size-(--cell-size) p-0 select-none aria-disabled:opacity-50',
+          'size-(--caption-size) p-0 select-none aria-disabled:opacity-50',
           defaults.button_next,
         ),
         month_caption: cn(
-          'flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)',
+          'flex h-(--caption-size) w-full items-center justify-center px-(--caption-size)',
           defaults.month_caption,
         ),
         caption_label: cn('text-sm font-medium select-none', defaults.caption_label),
@@ -97,7 +99,8 @@ function CalendarDayButton({ className, day, modifiers, ...props }: DayButtonPro
   return (
     <Button
       ref={ref}
-      variant="ghost"
+      // No variant: days have no hover background, only the selected day is filled.
+      variant={null}
       size="icon"
       data-day={day.isoDate}
       data-selected={modifiers.selected}
@@ -108,8 +111,10 @@ function CalendarDayButton({ className, day, modifiers, ...props }: DayButtonPro
         'data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground',
         // Days that cannot be picked are muted by the cell (`disabled`), not faded like a button.
         'disabled:opacity-100',
-        // The dot for today, in the text colour so it also shows on the selected day.
-        'data-[today=true]:after:absolute data-[today=true]:after:bottom-1',
+        // The dot for today, in the text colour so it also shows on the selected day. Halfway
+        // between the number (~10px tall, centred) and the cell's edge: its centre at 25% less
+        // half the number's height, so its bottom at 25% less 4px, at every cell size.
+        'data-[today=true]:after:absolute data-[today=true]:after:bottom-[calc(25%-4px)]',
         'data-[today=true]:after:size-1 data-[today=true]:after:rounded-full',
         'data-[today=true]:after:bg-current',
         defaults.day_button,
