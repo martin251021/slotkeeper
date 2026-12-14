@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
+import { TextLink } from '@/components/text-link'
 import { parseMonth } from '@/lib/month'
 import { LOCATION_LABELS } from '@/lib/profile'
 import { getMonthSlots, getPublicProfile } from '@/lib/public-booking'
+import { BookingCard, BookingCardSection } from './_components/booking-card'
 import { SlotPicker, SlotPickerSkeleton } from './_components/slot-picker'
 
 export async function generateMetadata({ params }: PageProps<'/u/[slug]'>): Promise<Metadata> {
@@ -33,29 +33,28 @@ async function Booking({ params, searchParams }: PageProps<'/u/[slug]'>) {
   if (slots.status === 'not-found') notFound()
 
   return (
-    <>
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground">Book a time with</p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">{profile.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          {profile.slotDurationMinutes}-minute meeting
-          {profile.locationKind && ` · ${LOCATION_LABELS[profile.locationKind]}`}
-        </p>
-        {slug === 'demo' && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            This is a demo calendar.{' '}
-            <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">
-              See the owner&apos;s side
-            </Link>
+    <BookingCard>
+      <BookingCardSection className="border-b">
+        <header className="flex flex-col gap-1">
+          <p className="text-sm text-muted-foreground">Book a time with</p>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight">{profile.name}</h1>
+          <p className="text-sm text-muted-foreground">
+            {profile.slotDurationMinutes}-minute meeting
+            {profile.locationKind && ` · ${LOCATION_LABELS[profile.locationKind]}`}
           </p>
-        )}
-      </header>
+          {slug === 'demo' && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              This is a demo calendar. <TextLink href="/demo">See the owner&apos;s side</TextLink>
+            </p>
+          )}
+        </header>
+      </BookingCardSection>
       {slots.status === 'rate-limited' ? (
-        <Card>
-          <CardContent className="text-muted-foreground">
+        <BookingCardSection>
+          <p className="text-muted-foreground">
             Too many requests. Please wait a minute and reload the page.
-          </CardContent>
-        </Card>
+          </p>
+        </BookingCardSection>
       ) : (
         <SlotPicker
           slug={slug}
@@ -66,18 +65,18 @@ async function Booking({ params, searchParams }: PageProps<'/u/[slug]'>) {
           horizonDays={profile.bookingHorizonDays}
         />
       )}
-    </>
+    </BookingCard>
   )
 }
 
 function BookingSkeleton() {
   return (
-    <div className="flex animate-pulse flex-col gap-8" aria-busy="true">
-      <div className="flex flex-col gap-2">
+    <BookingCard aria-busy="true">
+      <BookingCardSection className="flex animate-pulse flex-col gap-2 border-b">
         <div className="h-4 w-28 rounded bg-muted" />
         <div className="h-8 w-56 rounded bg-muted" />
-      </div>
+      </BookingCardSection>
       <SlotPickerSkeleton />
-    </div>
+    </BookingCard>
   )
 }

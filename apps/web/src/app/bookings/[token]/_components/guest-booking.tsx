@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useSyncExternalStore } from 'react'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { TextLink } from '@/components/text-link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { GuestBooking as Booking } from '@/lib/api'
@@ -31,9 +31,7 @@ export function GuestBooking({ token, booking }: Props) {
   const started = new Date(booking.startsAt) <= now
   const ended = new Date(booking.endsAt) <= now
   const bookAgain = (
-    <Link href={`/u/${owner.slug}`} className="font-medium underline underline-offset-4">
-      Book another time with {owner.name}
-    </Link>
+    <TextLink href={`/u/${owner.slug}`}>Book another time with {owner.name}</TextLink>
   )
 
   return (

@@ -2,6 +2,7 @@
 // local `Date`s, so every key and label here is in the guest's own zone.
 import { addDays, format, parse } from 'date-fns'
 import type { Slot } from './api'
+import { formatDate } from './date-format'
 
 /** Local calendar date of an instant or `Date`, as YYYY-MM-DD. */
 export const dayKey = (instant: string | Date): string => {
@@ -46,9 +47,9 @@ export const formatMonth = (key: string): string => {
   return format(monthKeyToDate(key), 'MMMM yyyy')
 }
 
-/** "Monday 14 December" for a YYYY-MM-DD key. */
+/** "Monday, December 14" for a YYYY-MM-DD key. */
 export const formatDay = (key: string): string => {
-  return format(dayKeyToDate(key), 'EEEE d MMMM')
+  return formatDate(dayKeyToDate(key))
 }
 
 /** "10:30" in the browser's time zone. */
@@ -56,7 +57,7 @@ export const formatTime = (iso: string): string => {
   return format(iso, 'HH:mm')
 }
 
-/** "Monday 8 December, 10:00–10:30". */
+/** "Monday, December 8, 10:00–10:30". */
 export const formatRange = (startsAt: string, endsAt: string): string => {
-  return `${format(startsAt, 'EEEE d MMMM')}, ${formatTime(startsAt)}–${formatTime(endsAt)}`
+  return `${formatDate(startsAt)}, ${formatTime(startsAt)}–${formatTime(endsAt)}`
 }

@@ -10,7 +10,7 @@ import {
 
 // Central European Time, UTC+1 in December.
 const ZONE = 'Europe/Bratislava'
-const NOW = new Date('2026-12-08T10:00:00Z') // Tuesday 8 December
+const NOW = new Date('2026-12-08T10:00:00Z') // Tuesday, December 8
 
 const booking = (startsAt: string, endsAt: string) => ({ startsAt, endsAt })
 
@@ -35,8 +35,8 @@ describe('dayLabel', () => {
   })
 
   it('shows weekday and date, with the year only when it is not this one', () => {
-    expect(dayLabel('2026-12-15T10:00:00Z', ZONE, NOW)).toBe('Tuesday 15 December')
-    expect(dayLabel('2027-01-04T10:00:00Z', ZONE, NOW)).toBe('Monday 4 January 2027')
+    expect(dayLabel('2026-12-15T10:00:00Z', ZONE, NOW)).toBe('Tuesday, December 15')
+    expect(dayLabel('2027-01-04T10:00:00Z', ZONE, NOW)).toBe('Monday, January 4, 2027')
   })
 })
 
@@ -109,12 +109,12 @@ describe('cancellationMailto', () => {
   })
 
   it('writes the subject and body in the owner’s time zone', () => {
-    expect(params.get('subject')).toBe('Your booking on Tuesday 8 December is cancelled')
+    expect(params.get('subject')).toBe('Your booking on Tuesday, December 8 is cancelled')
     expect(params.get('body')).toBe(
       [
         'Hi Test Guest,',
         '',
-        'I am sorry, but I had to cancel our booking on Tuesday 8 December, 04:00–04:30 (America/New York time).',
+        'I am sorry, but I had to cancel our booking on Tuesday, December 8, 04:00–04:30 (America/New York time).',
         'If you like, you can book another time here: https://example.com/u/demo',
         '',
         'Demo Owner',

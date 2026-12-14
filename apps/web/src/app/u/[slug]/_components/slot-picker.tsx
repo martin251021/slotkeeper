@@ -20,6 +20,7 @@ import {
   monthKeyToDate,
 } from '@/lib/local-time'
 import { cn } from '@/lib/utils'
+import { BookingCardSection } from './booking-card'
 import { BookingForm } from './booking-form'
 import { DayTimes, DayTimesSkeleton, NoFreeTimes } from './day-times'
 
@@ -96,84 +97,111 @@ function MonthPicker({ slug, month, slots, nextSlot, durationMinutes, horizonDay
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <section aria-label="Choose a time" aria-busy={loading} className={PICKER_GRID}>
-        <Calendar
-          mode="single"
-          required
-          weekStartsOn={1}
-          showOutsideDays={false}
-          month={monthKeyToDate(shownMonth)}
-          onMonthChange={(date) => showMonth(monthKey(date))}
-          startMonth={monthKeyToDate(firstMonth)}
-          endMonth={monthKeyToDate(lastMonth)}
-          selected={selectedDay ? dayKeyToDate(selectedDay) : undefined}
-          onSelect={(date) => setDay(dayKey(date))}
-          disabled={(date) => !byDay.has(dayKey(date))}
-          modifiers={{ bookable: (date) => byDay.has(dayKey(date)) }}
-          modifiersClassNames={{ bookable: BOOKABLE_DAY }}
-          className={cn(
-            'mx-auto rounded-xl border p-3 md:mx-0',
-            CELL_SIZE,
-            loading && 'animate-pulse',
-          )}
-        />
-
-        <div className="relative flex min-w-0 flex-col">
-          {loading ? (
-            <DayTimesSkeleton />
-          ) : selectedDay ? (
-            <DayTimes day={selectedDay} slots={byDay.get(selectedDay) ?? []} onPick={setStartsAt} />
-          ) : (
-            <NoFreeTimes
-              month={month}
-              next={next}
-              isFirstMonth={month === firstMonth}
-              onShowMonth={showMonth}
-            />
-          )}
+        <div className={CALENDAR_CELL}>
+          <Calendar
+            mode="single"
+            required
+            weekStartsOn={1}
+            showOutsideDays={false}
+            // Six rows in every month, the extra ones empty, so the card keeps its height.
+            fixedWeeks
+            month={monthKeyToDate(shownMonth)}
+            onMonthChange={(date) => showMonth(monthKey(date))}
+            startMonth={monthKeyToDate(firstMonth)}
+            endMonth={monthKeyToDate(lastMonth)}
+            selected={selectedDay ? dayKeyToDate(selectedDay) : undefined}
+            onSelect={(date) => setDay(dayKey(date))}
+            disabled={(date) => !byDay.has(dayKey(date))}
+            modifiers={{ bookable: (date) => byDay.has(dayKey(date)) }}
+            modifiersClassNames={{ bookable: BOOKABLE_DAY }}
+            className={cn('bg-transparent p-3', CELL_SIZE, loading && 'animate-pulse')}
+          />
         </div>
+
+        <BookingCardSection className={TIMES_CELL}>
+          <div className="relative flex min-w-0 flex-1 flex-col">
+            {loading ? (
+              <DayTimesSkeleton />
+            ) : selectedDay ? (
+              <DayTimes
+                // Remounted per day, so a new day's times start scrolled to the top.
+                key={selectedDay}
+                day={selectedDay}
+                slots={byDay.get(selectedDay) ?? []}
+                onPick={setStartsAt}
+              />
+            ) : (
+              <NoFreeTimes
+                month={month}
+                next={next}
+                isFirstMonth={month === firstMonth}
+                onShowMonth={showMonth}
+              />
+            )}
+          </div>
+        </BookingCardSection>
       </section>
-      <p className="text-xs text-muted-foreground">
+      {/* Lower than a section, but its text in line with theirs. */}
+      <p className="border-t px-4 py-3 text-xs text-muted-foreground sm:px-6">
         {durationMinutes}-minute slots · times shown in {timeZone}
       </p>
-    </div>
+    </>
   )
 }
 
-/** Stands in for the calendar and the time list while they cannot render yet. */
+/**
+ * Stands in for the calendar and the time list while they cannot render yet. Sized as the
+ * calendar at each cell size (`CELL_SIZE`), which always shows six weeks (`fixedWeeks`).
+ */
 export function SlotPickerSkeleton() {
   return (
     <div aria-busy="true" className={PICKER_GRID}>
-      <div
-        className={cn(
-          'mx-auto h-[22rem] w-[20.5rem] md:mx-0',
-          'sm:h-[26rem] sm:w-[24rem] lg:h-[30rem] lg:w-[27.5rem]',
-          'animate-pulse rounded-xl bg-muted',
-        )}
-      />
-      <DayTimesSkeleton />
+      <div className={CALENDAR_CELL}>
+        <div
+          className={cn(
+            'h-90.5 w-82 sm:h-102.5 sm:w-96 lg:h-114.5 lg:w-110',
+            'animate-pulse rounded-xl bg-muted',
+          )}
+        />
+      </div>
+      <BookingCardSection className={TIMES_CELL}>
+        <DayTimesSkeleton />
+      </BookingCardSection>
     </div>
   )
 }
 
 /**
- * Calendar at its own width, the times in the rest of the row (at least 12rem), so the picker
- * spans the page as the header does; stacked on phones.
+ * Calendar at its own width, the times in the rest of the row (at least 12rem), divided by a
+ * line as the card's sections are; stacked on phones.
  */
-const PICKER_GRID = 'grid gap-6 md:grid-cols-[auto_minmax(12rem,1fr)] md:gap-8'
+const PICKER_GRID = 'grid md:grid-cols-[auto_minmax(12rem,1fr)]'
 
-/** Day cells of 40px on phones, growing with the screen. */
+/**
+ * Pads the calendar so that, with its own padding, its days line up with the card's other
+ * sections (`BookingCardSection`). Centred on phones.
+ */
+const CALENDAR_CELL = 'flex justify-center p-1 sm:p-3'
+
+/**
+ * The times beside the calendar from `md` up, below it on phones. No right padding there: the
+ * list pads itself (`pr-6` in DayTimes), so its scrollbar runs along the card's edge while the
+ * times end as far from it as the other sections.
+ */
+const TIMES_CELL = cn('flex min-w-0 flex-col md:pr-0', 'border-t md:border-t-0 md:border-l')
+
+/**
+ * Day cells of 40px on phones, growing with the screen.
+ */
 const CELL_SIZE = cn(
   '[--cell-size:--spacing(10)] sm:[--cell-size:--spacing(12)]',
   'lg:[--cell-size:--spacing(14)]',
 )
 
 /** Days with free times: tinted and bold (the selected day's own colours still win). */
-const BOOKABLE_DAY = cn(
-  '[&>button]:bg-primary/10 [&>button]:font-semibold [&>button]:text-primary',
-  '[&>button:hover]:bg-primary/20',
-)
+const BOOKABLE_DAY = '[&>button]:bg-primary/10 [&>button]:font-semibold [&>button]:text-primary'
 
 const noop = () => {
   return () => {}

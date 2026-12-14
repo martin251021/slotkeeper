@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { TextLink } from '@/components/text-link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { OwnerProfile } from '@/lib/owner'
 import { BookingList, type ListBooking, type ListOwner } from './booking-list'
@@ -31,11 +31,8 @@ export function BookingsCards({ profile, upcoming, past, origin, readOnly = fals
             <BookingList bookings={upcoming} owner={owner} now={now} readOnly={readOnly} />
           ) : (
             <p className="text-sm text-muted-foreground">
-              No upcoming bookings. Share{' '}
-              <Link href={`/u/${slug}`} className="font-medium underline underline-offset-4">
-                /u/{slug}
-              </Link>{' '}
-              to get some.
+              No upcoming bookings. Share <TextLink href={`/u/${slug}`}>/u/{slug}</TextLink> to get
+              some.
             </p>
           )}
         </CardContent>
