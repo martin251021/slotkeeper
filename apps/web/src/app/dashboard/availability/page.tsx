@@ -4,8 +4,8 @@ import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
+import { getAvailability, getOwnerProfile } from '@/lib/api/owner'
 import { signInEnabled } from '@/lib/clerk'
-import { getAvailability, getOwnerProfile } from '@/lib/owner'
 import { AvailabilityCard } from '../_components/availability-card'
 
 export const metadata: Metadata = { title: 'Available hours · Slotkeeper' }

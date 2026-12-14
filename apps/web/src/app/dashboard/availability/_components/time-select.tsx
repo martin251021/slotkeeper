@@ -1,5 +1,5 @@
 import { NativeSelect } from '@/components/ui/native-select'
-import { formatTime } from '@/lib/schedule'
+import { formatWallTime } from '@/lib/schedule'
 
 type Props = {
   label: string
@@ -18,7 +18,7 @@ export function TimeSelect({ label, value, options, onChange }: Props) {
     >
       {options.map((time) => (
         <option key={time} value={time}>
-          {formatTime(time)}
+          {formatWallTime(time)}
         </option>
       ))}
     </NativeSelect>

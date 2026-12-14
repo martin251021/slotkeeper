@@ -4,7 +4,7 @@ import { CLERK_URLS, signInEnabled } from '@/lib/clerk'
 
 /**
  * Makes the Clerk session available to auth() in Server Components and Server Actions.
- * It does not protect routes itself: each owner page checks the session (see lib/owner.ts).
+ * It does not protect routes itself: each owner page checks the session (see lib/api/owner.ts).
  */
 export default signInEnabled
   ? clerkMiddleware({ signInUrl: CLERK_URLS.signInUrl, signUpUrl: CLERK_URLS.signUpUrl })

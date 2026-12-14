@@ -5,12 +5,9 @@
  */
 import 'server-only'
 import { notFound } from 'next/navigation'
-import { api, apiError, guestHeaders } from './api'
-import type { components } from './api-schema'
-import type { AvailabilityWindow, OwnerProfile } from './owner'
-
-/** A demo booking: a sample in full, or a visitor's with `guestName` and `guestEmail` null. */
-export type DemoBooking = components['schemas']['DemoBookingDto']
+import { api, guestHeaders } from './client'
+import { apiError } from './result'
+import type { AvailabilityWindow, DemoBooking, OwnerProfile } from './types'
 
 /**
  * A 404 means the demo owner is not seeded (only in a fresh local database). Anything

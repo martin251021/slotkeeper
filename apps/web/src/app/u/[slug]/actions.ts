@@ -1,8 +1,9 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import { type BookingCreated, failureMessage, TOO_MANY_ATTEMPTS } from '@/lib/api'
-import { createBooking } from '@/lib/public-booking'
+import { createBooking } from '@/lib/api/public-booking'
+import { failureMessage, TOO_MANY_ATTEMPTS } from '@/lib/api/result'
+import type { BookingCreated } from '@/lib/api/types'
 
 export type GuestValues = { guestName: string; guestEmail: string }
 

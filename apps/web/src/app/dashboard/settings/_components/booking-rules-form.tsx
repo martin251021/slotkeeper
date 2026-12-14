@@ -4,7 +4,8 @@ import { type FormEvent, startTransition, useActionState, useState } from 'react
 import { Field } from '@/components/profile-form/field'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
-import { type BookingRules, HORIZON_LABELS, NOTICE_LABELS } from '@/lib/booking-rules'
+import type { BookingRules } from '@/lib/api/types'
+import { HORIZON_LABELS, NOTICE_LABELS } from '@/lib/booking-rules'
 
 export type BookingRulesFormState =
   | { status: 'idle' }

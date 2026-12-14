@@ -3,8 +3,8 @@
 import { useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { useScrollEdges } from '@/hooks/use-scroll-edges'
-import type { Slot } from '@/lib/api'
-import { dayKey, formatDay, formatMonth, formatTime, monthKey } from '@/lib/local-time'
+import type { Slot } from '@/lib/api/types'
+import { dayKey, formatDay, formatMonth, formatTime, monthKey } from '@/lib/time/local'
 import { cn } from '@/lib/utils'
 
 /**

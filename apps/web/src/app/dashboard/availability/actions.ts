@@ -1,8 +1,9 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { failureMessage } from '@/lib/api'
-import { type AvailabilityWindow, saveAvailability } from '@/lib/owner'
+import { saveAvailability } from '@/lib/api/owner'
+import { failureMessage } from '@/lib/api/result'
+import type { AvailabilityWindow } from '@/lib/api/types'
 
 export type ScheduleState =
   | { status: 'idle' }

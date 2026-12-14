@@ -1,7 +1,6 @@
 /** The owner's booking rules in the settings. Pure helpers, used by the form and its action. */
-import type { components } from './api-schema'
+import type { BookingRules } from './api/types'
 
-export type BookingRules = components['schemas']['BookingRulesDto']
 type Horizon = BookingRules['bookingHorizonDays']
 type Notice = BookingRules['minNoticeMinutes']
 

@@ -1,8 +1,8 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import { failureMessage, TOO_MANY_ATTEMPTS } from '@/lib/api'
-import { cancelGuestBooking } from '@/lib/public-booking'
+import { cancelGuestBooking } from '@/lib/api/public-booking'
+import { failureMessage, TOO_MANY_ATTEMPTS } from '@/lib/api/result'
 
 export type GuestCancelState = { status: 'idle' } | { status: 'error'; message: string }
 

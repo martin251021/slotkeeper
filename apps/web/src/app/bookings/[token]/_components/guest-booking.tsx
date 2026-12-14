@@ -5,8 +5,8 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TextLink } from '@/components/text-link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { GuestBooking as Booking } from '@/lib/api'
-import { formatRange } from '@/lib/local-time'
+import type { GuestBooking as Booking } from '@/lib/api/types'
+import { formatRange } from '@/lib/time/local'
 import { cancelGuestBookingAction } from '../actions'
 
 type Props = { token: string; booking: Booking }

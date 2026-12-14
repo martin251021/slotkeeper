@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/page-skeleton'
-import { getDemoAvailability, getDemoProfile } from '@/lib/demo'
+import { getDemoAvailability, getDemoProfile } from '@/lib/api/demo'
 import { AvailabilityCard } from '../../dashboard/_components/availability-card'
 
 export const metadata: Metadata = { title: 'Available hours · Demo · Slotkeeper' }

@@ -6,7 +6,8 @@ import { PageSkeleton } from '@/components/page-skeleton'
 import { ProfileForm } from '@/components/profile-form/profile-form'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { getOwnerProfile, type OwnerProfile } from '@/lib/owner'
+import { getOwnerProfile } from '@/lib/api/owner'
+import type { OwnerProfile } from '@/lib/api/types'
 import { saveProfile } from './actions'
 
 export const metadata: Metadata = { title: 'Set up your booking page · Slotkeeper' }

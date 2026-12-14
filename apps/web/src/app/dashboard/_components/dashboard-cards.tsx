@@ -1,7 +1,7 @@
 import { CopyLink } from '@/components/copy-link'
 import { TextLink } from '@/components/text-link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { AvailabilityWindow, OwnerProfile } from '@/lib/owner'
+import type { AvailabilityWindow, OwnerProfile } from '@/lib/api/types'
 import { summarizeSchedule } from '@/lib/schedule'
 import { BookingList, type ListBooking } from './booking-list'
 
