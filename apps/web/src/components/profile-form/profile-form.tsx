@@ -4,7 +4,7 @@ import { type FormEvent, startTransition, useActionState, useState } from 'react
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
-import type { OwnerProfileInput } from '@/lib/owner'
+import type { OwnerProfileInput } from '@/lib/api/types'
 import { SLOT_DURATIONS } from '@/lib/profile'
 import { Field } from './field'
 import { LocationFields } from './location-fields'

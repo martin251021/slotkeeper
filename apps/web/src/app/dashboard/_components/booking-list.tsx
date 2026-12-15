@@ -1,7 +1,11 @@
 import { Button } from '@/components/ui/button'
-import { cancellationMailto, formatTimeRange, groupByDay, mailtoAddress } from '@/lib/bookings'
-import type { DemoBooking } from '@/lib/demo'
-import type { OwnerBooking } from '@/lib/owner'
+import type { DemoBooking, OwnerBooking } from '@/lib/api/types'
+import {
+  cancellationMailto,
+  formatTimeRange,
+  groupBookingsByDay,
+  mailtoAddress,
+} from '@/lib/bookings'
 import { cn } from '@/lib/utils'
 import { CancelBooking } from './cancel-booking'
 
@@ -32,7 +36,7 @@ type Props = {
 export function BookingList({ bookings, owner, now, readOnly = false }: Props) {
   return (
     <div className="flex flex-col gap-5">
-      {groupByDay(bookings, owner.timeZone, now).map((day) => (
+      {groupBookingsByDay(bookings, owner.timeZone, now).map((day) => (
         <section key={day.key} className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-muted-foreground">{day.label}</h2>
           <ul className="flex flex-col divide-y rounded-lg ring-1 ring-border">

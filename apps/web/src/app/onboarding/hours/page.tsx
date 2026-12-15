@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
-import { getAvailability, getOwnerProfile } from '@/lib/owner'
+import { getAvailability, getOwnerProfile } from '@/lib/api/owner'
 import { AvailabilityCard } from '../../dashboard/_components/availability-card'
 
 export const metadata: Metadata = { title: 'Set your available hours · Slotkeeper' }

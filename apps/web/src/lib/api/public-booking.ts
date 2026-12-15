@@ -1,18 +1,10 @@
 import 'server-only'
 import { cacheLife } from 'next/cache'
 import { connection } from 'next/server'
-import {
-  api,
-  apiError,
-  type BookingCreated,
-  type GuestBooking,
-  guestHeaders,
-  type PublicProfile,
-  type SaveResult,
-  type Slot,
-  toSaveResult,
-} from './api'
-import { paddedMonthRange, pickMonth } from './month'
+import { paddedMonthRange, pickMonth } from '../time/month'
+import { api, guestHeaders } from './client'
+import { apiError, type SaveResult, toSaveResult } from './result'
+import type { BookingCreated, GuestBooking, PublicProfile, Slot } from './types'
 
 /**
  * Longest range one slots request may span. Keep it equal to `MAX_SLOT_RANGE_DAYS` in

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { dayProblem, formatTime, SUGGESTED_SCHEDULE, summarizeSchedule } from './schedule'
+import { dayProblem, formatWallTime, SUGGESTED_SCHEDULE, summarizeSchedule } from './schedule'
 
-describe('formatTime', () => {
+describe('formatWallTime', () => {
   it('drops the leading zero of the hour only', () => {
-    expect(formatTime('09:00')).toBe('9:00')
-    expect(formatTime('00:15')).toBe('0:15')
-    expect(formatTime('10:30')).toBe('10:30')
-    expect(formatTime('24:00')).toBe('24:00')
+    expect(formatWallTime('09:00')).toBe('9:00')
+    expect(formatWallTime('00:15')).toBe('0:15')
+    expect(formatWallTime('10:30')).toBe('10:30')
+    expect(formatWallTime('24:00')).toBe('24:00')
   })
 })
 

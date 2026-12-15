@@ -1,14 +1,15 @@
 /** API calls made for the signed-in owner (Clerk session token + internal key). */
 import 'server-only'
 import { auth } from '@clerk/nextjs/server'
-import { api, apiError, type SaveResult, toSaveResult } from './api'
-import type { components } from './api-schema'
-import type { BookingRules } from './booking-rules'
-
-export type OwnerProfile = components['schemas']['OwnerProfileDto']
-export type OwnerProfileInput = components['schemas']['SaveOwnerProfileDto']
-export type AvailabilityWindow = components['schemas']['AvailabilityWindowDto']
-export type OwnerBooking = components['schemas']['OwnerBookingDto']
+import { api } from './client'
+import { apiError, type SaveResult, toSaveResult } from './result'
+import type {
+  AvailabilityWindow,
+  BookingRules,
+  OwnerBooking,
+  OwnerProfile,
+  OwnerProfileInput,
+} from './types'
 
 /**
  * The owner's session token for the API. Redirects to sign-in when nobody is signed in,

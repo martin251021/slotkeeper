@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { PageSkeleton } from '@/components/page-skeleton'
-import { getDemoBookings, getDemoProfile } from '@/lib/demo'
+import { getDemoBookings, getDemoProfile } from '@/lib/api/demo'
 import { siteOrigin } from '@/lib/site'
 import { BookingsCards } from '../../dashboard/_components/bookings-cards'
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
-import { getGuestBooking } from '@/lib/public-booking'
+import { getGuestBooking } from '@/lib/api/public-booking'
 import { GuestBooking } from './_components/guest-booking'
 
 export const metadata: Metadata = {

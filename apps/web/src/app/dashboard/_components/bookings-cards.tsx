@@ -1,6 +1,6 @@
 import { TextLink } from '@/components/text-link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { OwnerProfile } from '@/lib/owner'
+import type { OwnerProfile } from '@/lib/api/types'
 import { BookingList, type ListBooking, type ListOwner } from './booking-list'
 
 type Props = {

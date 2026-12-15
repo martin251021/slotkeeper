@@ -32,12 +32,14 @@ export const SUGGESTED_SCHEDULE: WeeklyWindow[] = [1, 2, 3, 4, 5].map((weekday) 
 }))
 
 /** "09:00" → "9:00" */
-export const formatTime = (time: string): string => {
+export const formatWallTime = (time: string): string => {
   return time.replace(/^0(\d)/, '$1')
 }
 
 export const formatWindows = (windows: Window[]): string => {
-  return windows.map((w) => `${formatTime(w.startTime)}–${formatTime(w.endTime)}`).join(', ')
+  return windows
+    .map((w) => `${formatWallTime(w.startTime)}–${formatWallTime(w.endTime)}`)
+    .join(', ')
 }
 
 const minutes = (time: string) => {

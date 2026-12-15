@@ -1,7 +1,7 @@
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { failureMessage } from './api'
+import { failureMessage } from './result'
 
-// api.ts is server-only; the guard package throws outside the React server build.
+// result.ts is server-only; the guard package throws outside the React server build.
 vi.mock('server-only', () => ({}))
 
 const options = {

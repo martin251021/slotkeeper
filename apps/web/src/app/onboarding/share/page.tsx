@@ -7,7 +7,7 @@ import { CopyLink } from '@/components/copy-link'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { SignInUnavailable } from '@/components/sign-in-unavailable'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { getOwnerProfile } from '@/lib/owner'
+import { getOwnerProfile } from '@/lib/api/owner'
 import { siteOrigin } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'Share your booking page · Slotkeeper' }

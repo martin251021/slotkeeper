@@ -3,13 +3,13 @@
  * render the same on the server as anywhere else and can be unit-tested.
  */
 
-import { formatDate } from './date-format'
+import { formatDate } from './time/format'
 
 export type BookingTimes = { startsAt: string; endsAt: string }
 export type BookingDay<T> = { key: string; label: string; bookings: T[] }
 
 /** Calendar date of an instant in a time zone, as YYYY-MM-DD. */
-export const dayKey = (instant: string | Date, timeZone: string): string => {
+export const zonedDayKey = (instant: string | Date, timeZone: string): string => {
   // en-CA formats dates as YYYY-MM-DD.
   return new Date(instant).toLocaleDateString('en-CA', {
     timeZone,
@@ -30,24 +30,24 @@ const daysBetween = (from: string, to: string): number => {
 
 /** "Today", "Tomorrow", "Yesterday", or "Monday, December 8" (with the year when not this one). */
 export const dayLabel = (instant: string, timeZone: string, now: Date): string => {
-  const today = dayKey(now, timeZone)
+  const today = zonedDayKey(now, timeZone)
   const relative = { [-1]: 'Yesterday', 0: 'Today', 1: 'Tomorrow' }[
-    daysBetween(today, dayKey(instant, timeZone))
+    daysBetween(today, zonedDayKey(instant, timeZone))
   ]
   if (relative) return relative
-  const sameYear = dayKey(instant, timeZone).slice(0, 4) === today.slice(0, 4)
+  const sameYear = zonedDayKey(instant, timeZone).slice(0, 4) === today.slice(0, 4)
   return formatDate(instant, { timeZone, withYear: !sameYear })
 }
 
 /** Consecutive bookings on the same day, in the order given. */
-export const groupByDay = <T extends BookingTimes>(
+export const groupBookingsByDay = <T extends BookingTimes>(
   bookings: T[],
   timeZone: string,
   now: Date,
 ): BookingDay<T>[] => {
   const days: BookingDay<T>[] = []
   for (const booking of bookings) {
-    const key = dayKey(booking.startsAt, timeZone)
+    const key = zonedDayKey(booking.startsAt, timeZone)
     const last = days.at(-1)
     if (last?.key === key) last.bookings.push(booking)
     else days.push({ key, label: dayLabel(booking.startsAt, timeZone, now), bookings: [booking] })

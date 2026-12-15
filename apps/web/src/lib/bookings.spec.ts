@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   cancellationMailto,
-  dayKey,
   dayLabel,
   formatTimeRange,
-  groupByDay,
+  groupBookingsByDay,
   mailtoAddress,
+  zonedDayKey,
 } from './bookings'
 
 // Central European Time, UTC+1 in December.
@@ -14,15 +14,15 @@ const NOW = new Date('2026-12-08T10:00:00Z') // Tuesday, December 8
 
 const booking = (startsAt: string, endsAt: string) => ({ startsAt, endsAt })
 
-describe('dayKey', () => {
+describe('zonedDayKey', () => {
   it('gives the date in the time zone, not in UTC', () => {
-    expect(dayKey('2026-12-08T23:30:00Z', 'UTC')).toBe('2026-12-08')
-    expect(dayKey('2026-12-08T23:30:00Z', ZONE)).toBe('2026-12-09')
-    expect(dayKey('2026-12-09T03:00:00Z', 'America/New_York')).toBe('2026-12-08')
+    expect(zonedDayKey('2026-12-08T23:30:00Z', 'UTC')).toBe('2026-12-08')
+    expect(zonedDayKey('2026-12-08T23:30:00Z', ZONE)).toBe('2026-12-09')
+    expect(zonedDayKey('2026-12-09T03:00:00Z', 'America/New_York')).toBe('2026-12-08')
   })
 
   it('accepts a Date', () => {
-    expect(dayKey(NOW, ZONE)).toBe('2026-12-08')
+    expect(zonedDayKey(NOW, ZONE)).toBe('2026-12-08')
   })
 })
 
@@ -40,12 +40,12 @@ describe('dayLabel', () => {
   })
 })
 
-describe('groupByDay', () => {
+describe('groupBookingsByDay', () => {
   it('groups consecutive bookings on the same day in the time zone', () => {
     const first = booking('2026-12-08T09:00:00Z', '2026-12-08T09:30:00Z')
     const second = booking('2026-12-08T13:00:00Z', '2026-12-08T13:30:00Z')
     const lateEvening = booking('2026-12-08T23:30:00Z', '2026-12-09T00:00:00Z')
-    expect(groupByDay([first, second, lateEvening], ZONE, NOW)).toEqual([
+    expect(groupBookingsByDay([first, second, lateEvening], ZONE, NOW)).toEqual([
       { key: '2026-12-08', label: 'Today', bookings: [first, second] },
       { key: '2026-12-09', label: 'Tomorrow', bookings: [lateEvening] },
     ])
@@ -55,15 +55,13 @@ describe('groupByDay', () => {
     const today = booking('2026-12-08T09:00:00Z', '2026-12-08T09:30:00Z')
     const tomorrow = booking('2026-12-09T09:00:00Z', '2026-12-09T09:30:00Z')
     const todayAgain = booking('2026-12-08T13:00:00Z', '2026-12-08T13:30:00Z')
-    expect(groupByDay([today, tomorrow, todayAgain], ZONE, NOW).map((day) => day.key)).toEqual([
-      '2026-12-08',
-      '2026-12-09',
-      '2026-12-08',
-    ])
+    expect(
+      groupBookingsByDay([today, tomorrow, todayAgain], ZONE, NOW).map((day) => day.key),
+    ).toEqual(['2026-12-08', '2026-12-09', '2026-12-08'])
   })
 
   it('returns no days for no bookings', () => {
-    expect(groupByDay([], ZONE, NOW)).toEqual([])
+    expect(groupBookingsByDay([], ZONE, NOW)).toEqual([])
   })
 })
 

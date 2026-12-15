@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { dayKey, formatDay, formatRange, groupByDay } from './local-time'
+import { dayKey, formatDay, formatRange, groupSlotsByDay } from './local'
 
 const slot = (startsAt: string) => ({
   startsAt,
@@ -23,18 +23,18 @@ describe('local time', () => {
     expect(dayKey('2026-12-01T15:00:00.000Z')).toBe('2026-12-01')
   })
 
-  describe('groupByDay', () => {
+  describe('groupSlotsByDay', () => {
     it('groups slots by local day, not by UTC day', () => {
       const late = slot('2026-12-02T03:00:00.000Z') // 1 Dec, 22:00 local
       const morning = slot('2026-12-02T14:00:00.000Z')
-      const byDay = groupByDay([slot('2026-12-01T15:00:00.000Z'), late, morning], '2026-12')
+      const byDay = groupSlotsByDay([slot('2026-12-01T15:00:00.000Z'), late, morning], '2026-12')
       expect([...byDay.keys()]).toEqual(['2026-12-01', '2026-12-02'])
       expect(byDay.get('2026-12-01')).toHaveLength(2)
       expect(byDay.get('2026-12-01')?.[1]).toBe(late)
     })
 
     it("keeps only the days of the guest's month from the padded list", () => {
-      const byDay = groupByDay(
+      const byDay = groupSlotsByDay(
         [
           slot('2026-12-01T02:00:00.000Z'), // 30 Nov local
           slot('2026-12-15T15:00:00.000Z'),

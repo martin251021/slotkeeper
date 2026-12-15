@@ -2,9 +2,9 @@
 
 import { refresh } from 'next/cache'
 import type { ProfileFormState } from '@/components/profile-form/profile-form'
-import { failureMessage } from '@/lib/api'
+import { saveBookingRules, saveOwnerProfile } from '@/lib/api/owner'
+import { failureMessage } from '@/lib/api/result'
 import { bookingRulesFromForm } from '@/lib/booking-rules'
-import { saveBookingRules, saveOwnerProfile } from '@/lib/owner'
 import { profileFromForm } from '@/lib/profile'
 import type { BookingRulesFormState } from './_components/booking-rules-form'
 

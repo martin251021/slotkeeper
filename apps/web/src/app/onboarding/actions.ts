@@ -2,8 +2,8 @@
 
 import { redirect } from 'next/navigation'
 import type { ProfileFormState } from '@/components/profile-form/profile-form'
-import { failureMessage } from '@/lib/api'
-import { saveOwnerProfile } from '@/lib/owner'
+import { saveOwnerProfile } from '@/lib/api/owner'
+import { failureMessage } from '@/lib/api/result'
 import { profileFromForm } from '@/lib/profile'
 
 /** Saves the profile through the API, then opens the next onboarding step. */

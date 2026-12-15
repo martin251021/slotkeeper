@@ -10,15 +10,15 @@ import {
   useTransition,
 } from 'react'
 import { Calendar } from '@/components/ui/calendar'
-import type { Slot } from '@/lib/api'
+import type { Slot } from '@/lib/api/types'
 import {
   dayKey,
   dayKeyToDate,
-  groupByDay,
+  groupSlotsByDay,
   monthInDays,
   monthKey,
   monthKeyToDate,
-} from '@/lib/local-time'
+} from '@/lib/time/local'
 import { cn } from '@/lib/utils'
 import { BookingCardSection } from './booking-card'
 import { BookingForm } from './booking-form'
@@ -90,7 +90,7 @@ function MonthPicker({ slug, month, slots, nextSlot, durationMinutes, horizonDay
   }
 
   const loading = pending || behind || shownMonth !== month
-  const byDay = loading ? new Map<string, Slot[]>() : groupByDay(slots, month)
+  const byDay = loading ? new Map<string, Slot[]>() : groupSlotsByDay(slots, month)
   const selectedDay = day && byDay.has(day) ? day : byDay.keys().next().value
   // The first free time after the month: in the padding past its end, or found by the server.
   const next = slots.find((slot) => monthKey(slot.startsAt) > month) ?? nextSlot

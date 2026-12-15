@@ -2,9 +2,7 @@
  * The owner's profile form, shared by onboarding (`/onboarding`) and the settings
  * (`/dashboard/settings`). Pure helpers only, so both the Server Actions and the form use them.
  */
-import type { components } from './api-schema'
-
-type ProfileInput = components['schemas']['SaveOwnerProfileDto']
+import type { OwnerProfileInput as ProfileInput } from './api/types'
 
 export const SLOT_DURATIONS = [15, 30, 45, 60] as const
 

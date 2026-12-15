@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { AvailabilityWindow } from '@/lib/owner'
+import type { AvailabilityWindow } from '@/lib/api/types'
 import { SUGGESTED_SCHEDULE } from '@/lib/schedule'
 import { AvailabilityEditor } from '../availability/_components/availability-editor'
 

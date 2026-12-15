@@ -1,8 +1,8 @@
 // Dates in the browser's time zone (these run in Client Components only). date-fns works on
 // local `Date`s, so every key and label here is in the guest's own zone.
 import { addDays, format, parse } from 'date-fns'
-import type { Slot } from './api'
-import { formatDate } from './date-format'
+import type { Slot } from '../api/types'
+import { formatDate } from './format'
 
 /** Local calendar date of an instant or `Date`, as YYYY-MM-DD. */
 export const dayKey = (instant: string | Date): string => {
@@ -30,7 +30,7 @@ export const monthKeyToDate = (key: string): Date => {
 }
 
 /** Slots by local day, in order, keeping only the days of the given local month. */
-export const groupByDay = (slots: Slot[], month: string): Map<string, Slot[]> => {
+export const groupSlotsByDay = (slots: Slot[], month: string): Map<string, Slot[]> => {
   const byDay = new Map<string, Slot[]>()
   for (const slot of slots) {
     const key = dayKey(slot.startsAt)
