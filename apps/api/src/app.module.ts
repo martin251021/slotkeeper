@@ -24,7 +24,6 @@ type Config = ConfigService<EnvironmentVariables, true>
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
-    // Cron jobs (the daily demo reset).
     ScheduleModule.forRoot(),
 
     LoggerModule.forRootAsync({
@@ -32,7 +31,6 @@ type Config = ConfigService<EnvironmentVariables, true>
       useFactory: (config: Config) => ({
         pinoHttp: {
           level: config.get('LOG_LEVEL', { infer: true }),
-          // Human-readable logs locally, JSON lines elsewhere.
           transport:
             config.get('NODE_ENV', { infer: true }) === 'development'
               ? { target: 'pino-pretty', options: { singleLine: true } }
@@ -55,13 +53,11 @@ type Config = ConfigService<EnvironmentVariables, true>
           databaseUrl: config.get('DATABASE_URL', { infer: true }),
           ssl: config.get('DB_SSL', { infer: true }),
         }),
-        // Apply pending migrations on startup.
         migrationsRun: true,
       }),
     }),
 
-    // Limits count per guest: the tracker is the IP the web server reports. Requests
-    // the web server makes on its own (e.g. cached profile loads) are not limited.
+    // Requests the web server makes on its own (e.g. cached profile loads) are not limited.
     ThrottlerModule.forRoot({
       throttlers: [{ name: 'default', ttl: 60_000, limit: 60 }],
       getTracker: (req) => clientIp(req as Request) ?? 'web-server',

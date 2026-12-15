@@ -10,7 +10,6 @@ import { AvailabilityCard } from '../_components/availability-card'
 
 export const metadata: Metadata = { title: 'Available hours · Slotkeeper' }
 
-/** The owner's weekly hours; guests can book slots within them. */
 export default function AvailabilityPage() {
   if (!signInEnabled) notFound()
   return (
@@ -26,7 +25,6 @@ export default function AvailabilityPage() {
 }
 
 async function Availability() {
-  // Signed-out visitors are sent to sign-in here, owners who did not finish onboarding back to it.
   const result = await getOwnerProfile()
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'needs-profile') redirect('/onboarding')

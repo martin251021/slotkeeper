@@ -9,16 +9,10 @@ import {
 import { cn } from '@/lib/utils'
 import { CancelBooking } from './cancel-booking'
 
-/**
- * An owner's booking, or one on the demo dashboard. A demo visitor's booking comes
- * anonymized from the API, with the guest's name and email null.
- */
 export type ListBooking = OwnerBooking | DemoBooking
 
-/** What the list needs to know about the owner. */
 export type ListOwner = {
   name: string
-  /** Days and times are shown in it. */
   timeZone: string
   /** The owner's public page, offered to a guest whose booking was cancelled. */
   bookingPageUrl: string
@@ -28,11 +22,9 @@ type Props = {
   bookings: ListBooking[]
   owner: ListOwner
   now: Date
-  /** The demo: the Cancel button is shown, but disabled. */
   readOnly?: boolean
 }
 
-/** Bookings under a heading per day: time, guest and their email, and what can be done. */
 export function BookingList({ bookings, owner, now, readOnly = false }: Props) {
   return (
     <div className="flex flex-col gap-5">

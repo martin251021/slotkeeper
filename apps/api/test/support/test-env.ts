@@ -3,17 +3,11 @@ import { generateKeyPairSync, sign } from 'node:crypto'
 export const INTERNAL_KEY = 'e2e-internal-key-of-at-least-32-chars'
 export const WEB_ORIGIN = 'http://localhost:3300'
 
-/**
- * Stands in for Clerk's signing key (3072-bit RSA, like real Clerk instances): tokens signed
- * here verify against TEST_JWT_PUBLIC_KEY.
- */
+/** Stands in for Clerk's signing key (3072-bit RSA, like real Clerk instances). */
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 3072 })
 const TEST_JWT_PUBLIC_KEY = publicKey.export({ type: 'spki', format: 'pem' }).toString()
 
-/**
- * The environment AppModule validates on import. Set it before importing AppModule:
- * ConfigModule reads process.env at that moment.
- */
+/** Call before importing AppModule: ConfigModule reads process.env at import time. */
 export const setTestEnv = (databaseUrl: string, extra: Record<string, string> = {}): void => {
   Object.assign(process.env, {
     DATABASE_URL: databaseUrl,

@@ -1,4 +1,3 @@
-/** Rules for a weekly schedule as the owner edits it: times in "HH:MM", local to the owner. */
 import { Info } from 'luxon'
 
 export interface ScheduleWindow {
@@ -11,7 +10,7 @@ export interface ScheduleWindow {
 /** More windows than this on one day is almost certainly a mistake. */
 export const MAX_WINDOWS_PER_DAY = 6
 
-/** Monday … Sunday; index 0 is ISO weekday 1, as in Luxon. Messages are in English. */
+/** Index 0 is ISO weekday 1 (Monday), as in Luxon. */
 const DAY_NAMES = Info.weekdays('long', { locale: 'en' })
 
 /** "09:30" → 570; also accepts the seconds Postgres adds ("09:30:00"). */
@@ -21,9 +20,8 @@ export const toMinutes = (time: string): number => {
 }
 
 /**
- * Finds the first problem in a schedule that per-field validation cannot see: a window
- * that ends before it starts, too many windows on a day, or windows that overlap (they
- * would offer the same slot twice). Windows that only touch (9–12 and 12–17) are fine.
+ * Finds what per-field validation cannot see. Overlapping windows would offer the same slot
+ * twice; windows that only touch (9–12 and 12–17) are fine.
  */
 export const findScheduleProblem = (windows: ScheduleWindow[]): string | undefined => {
   for (let weekday = 1; weekday <= 7; weekday++) {

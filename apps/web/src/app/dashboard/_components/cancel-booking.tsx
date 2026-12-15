@@ -4,7 +4,6 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { cancelBookingAction } from '../actions'
 
-/** "Cancel" asks in a dialog first. The list refreshes once the booking is cancelled. */
 export function CancelBooking({ id }: { id: string }) {
   return (
     <ConfirmDialog

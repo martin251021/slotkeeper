@@ -1,6 +1,5 @@
 import { DateTime } from 'luxon'
 
-/** A weekly availability rule in the owner's local time. */
 export interface WeeklyRule {
   /** ISO weekday: 1 = Monday … 7 = Sunday. */
   weekday: number
@@ -16,35 +15,26 @@ export interface TimeRange {
 }
 
 export interface SlotPolicy {
-  /** How long before its start a slot can still be booked. */
   minNoticeMinutes: number
-  /** How far ahead slots are offered, counted from now. */
   horizonDays: number
 }
 
 export interface SlotQuery {
   rules: WeeklyRule[]
-  /** Owner's IANA time zone; the rules are in this zone. */
   timezone: string
   slotDurationMinutes: number
-  /** Ranges that are already taken (confirmed bookings). */
   busy: TimeRange[]
   /** Requested window; only slots that start within [from, to) are returned. */
   from: Date
   to: Date
   now: Date
-  /** The owner's booking rules. */
   policy: SlotPolicy
 }
 
 /**
- * Lists the free slots of one owner, sorted by start time.
- *
- * Slots start at the rule's start time and follow each other every
- * `slotDurationMinutes` of local wall-clock time, so a 9:00–12:00 rule with
- * 30-minute slots offers 9:00, 9:30 … 11:30 on any date. On days when the
- * clocks change, local times that do not exist are skipped, and a local time
- * that occurs twice is offered once.
+ * Slots follow each other every `slotDurationMinutes` of local wall-clock time, so a 9:00–12:00
+ * rule with 30-minute slots offers 9:00 … 11:30 on any date. When the clocks change, local
+ * times that do not exist are skipped, and a local time that occurs twice is offered once.
  */
 export const calculateSlots = (query: SlotQuery): TimeRange[] => {
   const { rules, timezone, slotDurationMinutes, busy, now, policy } = query

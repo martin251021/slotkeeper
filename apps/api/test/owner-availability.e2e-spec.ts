@@ -15,7 +15,6 @@ const window = (weekday: number, startTime: string, endTime: string) => ({
   endTime,
 })
 
-/** The owner's weekly schedule over HTTP, and its effect on the public booking page. */
 describe('owner availability API (/me/availability)', () => {
   let container: StartedPostgreSqlContainer
   let app: INestApplication

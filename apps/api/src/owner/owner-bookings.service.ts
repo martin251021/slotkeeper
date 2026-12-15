@@ -14,7 +14,7 @@ import { OwnerService } from './owner.service.js'
 /** How many past bookings are returned; there is no paging yet. */
 export const MAX_PAST_BOOKINGS = 50
 
-/** The signed-in owner's bookings; the listing is shared with the demo dashboard. */
+/** The listing is shared with the demo dashboard. */
 @Injectable()
 export class OwnerBookingsService {
   constructor(
@@ -30,10 +30,8 @@ export class OwnerBookingsService {
   }
 
   /**
-   * Bookings matching `where` (always one user's). Upcoming are the bookings that have
-   * not ended yet (one in progress included), soonest first. Past are the ended ones,
-   * latest first. Cancelled bookings are included with their status. Entities, so that
-   * the demo can map them to its own, anonymized DTO.
+   * Upcoming: not ended yet (one in progress included), soonest first. Past: ended, latest
+   * first. Returns entities, so that the demo can map them to its own, anonymized DTO.
    */
   findWhere(
     where: FindOptionsWhere<Booking> & { userId: string },
@@ -53,7 +51,7 @@ export class OwnerBookingsService {
     })
   }
 
-  /** Cancels one of the owner's bookings; 404 for a booking that is not theirs. */
+  /** 404 for a booking that is not theirs. */
   async cancel(owner: OwnerIdentity, id: string): Promise<OwnerBookingDto> {
     const user = await this.owners.get(owner)
     const booking = await this.cancellation.cancel({ id, userId: user.id }, 'owner')

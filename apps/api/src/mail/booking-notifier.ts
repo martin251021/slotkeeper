@@ -16,8 +16,6 @@ import {
 import { Mailer } from './mailer.js'
 
 /**
- * Tells both sides of a booking what happened to it, by email.
- *
  * Nothing is sent for the demo calendar: anyone can book there with a stranger's address,
  * and the API would then send email to that stranger from our domain.
  */
@@ -32,10 +30,7 @@ export class BookingNotifier {
     this.webUrl = config.get('WEB_URL', { infer: true }) ?? ''
   }
 
-  /**
-   * A guest booked: a confirmation with the cancel link to the guest, a notice to the owner.
-   * Returns whether the guest's confirmation was sent.
-   */
+  /** Returns whether the guest's confirmation was sent. */
   async bookingCreated(booking: Booking, owner: User): Promise<boolean> {
     if (!this.notifies(owner)) return false
     const context = this.context(booking, owner)
@@ -46,10 +41,7 @@ export class BookingNotifier {
     return confirmed
   }
 
-  /**
-   * A booking was cancelled: tells the other side, and sends the side that cancelled a receipt.
-   * Both carry a calendar cancel, so the event leaves both calendars.
-   */
+  /** Both emails carry a calendar cancel, so the event leaves both calendars. */
   async bookingCancelled(booking: Booking, owner: User): Promise<void> {
     if (!this.notifies(owner)) return
     const context = this.context(booking, owner)

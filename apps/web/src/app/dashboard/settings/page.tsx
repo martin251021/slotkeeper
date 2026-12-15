@@ -14,7 +14,6 @@ import { saveRules, saveSettings } from './actions'
 
 export const metadata: Metadata = { title: 'Settings · Slotkeeper' }
 
-/** The owner's profile from onboarding, to change later, and the email from the account. */
 export default function SettingsPage() {
   if (!signInEnabled) notFound()
   return (
@@ -30,7 +29,6 @@ export default function SettingsPage() {
 }
 
 async function Settings() {
-  // Signed-out visitors are sent to sign-in here, owners who did not finish onboarding back to it.
   const result = await getOwnerProfile()
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'needs-profile') redirect('/onboarding')

@@ -1,7 +1,6 @@
 /**
- * The one way we write a date: "Monday, December 14", or "Monday, December 14, 2027" with the
- * year. In `timeZone` when given (the owner's, on the server), else in the runtime's own zone
- * (the guest's, in the browser).
+ * In `timeZone` when given (the owner's, on the server), else in the runtime's own zone (the
+ * guest's, in the browser).
  */
 export const formatDate = (
   instant: string | Date,

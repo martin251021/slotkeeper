@@ -6,7 +6,7 @@ import { signInEnabled } from '@/lib/clerk'
 
 export const metadata: Metadata = { title: 'Sign in · Slotkeeper' }
 
-/** Clerk's sign-in form; the catch-all segment lets it use sub-paths (e.g. /sign-in/factor-one). */
+/** The catch-all segment lets Clerk's form use sub-paths (e.g. /sign-in/factor-one). */
 export default function SignInPage() {
   if (!signInEnabled) notFound()
   return (

@@ -17,10 +17,7 @@ export type CalendarInviteInput = {
 // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point
 const CONTROL = /[\x00-\x1f\x7f]/g
 
-/**
- * An iCalendar (RFC 5545) invite for one booking. The UID stays the same for the life of the
- * booking, so a cancel (and later a reschedule) replaces the event the invite created.
- */
+/** RFC 5545. The UID is fixed per booking, so a cancel replaces the event the invite created. */
 export const calendarInvite = ({
   method,
   booking,
@@ -60,7 +57,6 @@ export const calendarInvite = ({
 export const inviteUid = (booking: Booking, webUrl: string): string =>
   `${booking.id}@${URL.parse(webUrl)?.hostname || 'slotkeeper.local'}`
 
-/** What a calendar shows as the place: the address, the call link, or just "Video call". */
 export const meetingLocation = ({ locationKind, locationDetails }: User): string | null => {
   if (locationKind === 'video') return locationDetails ?? 'Video call'
   return locationKind === 'in_person' ? locationDetails : null

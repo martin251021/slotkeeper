@@ -27,7 +27,6 @@ type Props = {
   timezones: string[]
 }
 
-/** The owner's profile, shared by onboarding and the settings. */
 export function ProfileForm({ action, submitLabel, initial, saved, timezones }: Props) {
   // Hides "Saved." or the error once the owner edits again.
   const [edited, setEdited] = useState(false)

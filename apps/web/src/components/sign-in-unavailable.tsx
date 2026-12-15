@@ -1,6 +1,5 @@
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-/** Shown on owner pages when the API has owner sign-in switched off. */
 export function SignInUnavailable() {
   return (
     <Card>

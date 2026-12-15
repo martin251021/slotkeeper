@@ -20,8 +20,8 @@ export class HealthController {
   }
 
   /**
-   * Liveness without the database. The host's health check and the uptime pinger that
-   * keeps the free API awake use this one, so that Neon can still suspend when idle.
+   * Without the database: the host's health check and the uptime pinger use this one,
+   * so that Neon can still suspend when idle.
    */
   @Get('live')
   live(): { status: 'ok' } {

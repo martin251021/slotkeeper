@@ -10,7 +10,6 @@ import { INTERNAL_KEY, ownerToken, setTestEnv } from './support/test-env.js'
 const HOUR = 3_600_000
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000'
 
-/** Cancelling bookings: by the owner (signed in) and by the guest (cancel token). */
 describe('booking cancellation', () => {
   let container: StartedPostgreSqlContainer
   let app: INestApplication
@@ -41,7 +40,7 @@ describe('booking cancellation', () => {
     }
   }
 
-  /** What the web server sends for a guest. A fresh IP per test keeps rate limits apart. */
+  /** A fresh IP per test keeps rate limits apart. */
   let guestIp = 0
   const asGuest = () => {
     const headers = { [INTERNAL_KEY_HEADER]: INTERNAL_KEY, [CLIENT_IP_HEADER]: `10.0.0.${guestIp}` }
@@ -65,7 +64,6 @@ describe('booking cancellation', () => {
     }
   }
 
-  /** A booking made through the booking page: its id, cancel token and start. */
   const bookFirstSlot = async (slug: string) => {
     const guest = asGuest()
     const startsAt = await guest.firstSlot(slug)
@@ -118,7 +116,6 @@ describe('booking cancellation', () => {
       })
       expect((await asOwner().list().expect(200)).body.bookings).toEqual([res.body])
 
-      // The slot is offered and can be booked again.
       expect(await asGuest().firstSlot('jana')).toBe(booking.startsAt)
       await asGuest().book('jana', booking.startsAt).expect(201)
     })

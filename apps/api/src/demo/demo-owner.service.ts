@@ -10,14 +10,6 @@ import { User } from '../users/user.entity.js'
 import { DEMO_USER } from './demo-data.js'
 import { DemoBookingDto, type DemoBookingsDto } from './dto/demo-bookings.dto.js'
 
-/**
- * The owner area of the demo owner, for visitors who have not signed in. Read-only,
- * through the same queries as the owner's own endpoints.
- *
- * Privacy: visitors book on the demo page with their real names and emails, so only
- * the seeded sample bookings (`isSample`) are returned in full. Visitors' bookings are
- * anonymized here, before they leave the API (`DemoBookingDto.from`).
- */
 @Injectable()
 export class DemoOwnerService {
   constructor(

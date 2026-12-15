@@ -12,7 +12,6 @@ import { BookingCardSection } from './booking-card'
 
 type Props = { slug: string; slot: Slot; onBack: () => void }
 
-/** Each step of the booking fills the card below the owner's header. */
 const STEP = 'flex flex-col items-start gap-4'
 
 export function BookingForm({ slug, slot, onBack }: Props) {
@@ -70,7 +69,7 @@ export function BookingForm({ slug, slot, onBack }: Props) {
 
   return (
     <BookingCardSection className={STEP}>
-      {/* The same back link as on the dashboard pages, as a button: it only closes the form. */}
+      {/* A button, not a link: it only closes the form. */}
       <button
         type="button"
         onClick={onBack}

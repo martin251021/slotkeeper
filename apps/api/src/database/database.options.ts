@@ -28,7 +28,6 @@ export interface DatabaseEnv {
   ssl: boolean
 }
 
-/** Shared by the Nest app, the TypeORM CLI, the seed script and the tests. */
 export const buildDataSourceOptions = ({ databaseUrl, ssl }: DatabaseEnv): DataSourceOptions => {
   return {
     type: 'postgres',
@@ -36,8 +35,6 @@ export const buildDataSourceOptions = ({ databaseUrl, ssl }: DatabaseEnv): DataS
     ssl: ssl ? { rejectUnauthorized: true } : false,
     entities,
     migrations,
-    // Schema changes only ever happen through reviewed migrations —
-    // including extensions, which TypeORM would otherwise install on connect.
     synchronize: false,
     installExtensions: false,
     // UUID defaults use the built-in gen_random_uuid() (Postgres 13+), so the

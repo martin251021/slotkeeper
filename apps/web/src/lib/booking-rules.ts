@@ -1,10 +1,9 @@
-/** The owner's booking rules in the settings. Pure helpers, used by the form and its action. */
 import type { BookingRules } from './api/types'
 
 type Horizon = BookingRules['bookingHorizonDays']
 type Notice = BookingRules['minNoticeMinutes']
 
-/** The options the API accepts, with their labels, in ascending order (numeric keys). */
+/** The options the API accepts; numeric keys keep them in ascending order. */
 export const HORIZON_LABELS = {
   7: '1 week',
   14: '2 weeks',
@@ -23,7 +22,6 @@ export const NOTICE_LABELS = {
   2880: '2 days',
 } satisfies Record<Notice, string>
 
-/** The submitted form as the API's input; the API rejects anything that is not an option. */
 export const bookingRulesFromForm = (formData: FormData): BookingRules => ({
   bookingHorizonDays: Number(formData.get('bookingHorizonDays')) as Horizon,
   minNoticeMinutes: Number(formData.get('minNoticeMinutes')) as Notice,

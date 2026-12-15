@@ -6,10 +6,7 @@ import { api, guestHeaders } from './client'
 import { apiError, type SaveResult, toSaveResult } from './result'
 import type { BookingCreated, GuestBooking, PublicProfile, Slot } from './types'
 
-/**
- * Longest range one slots request may span. Keep it equal to `MAX_SLOT_RANGE_DAYS` in
- * apps/api/src/public-booking/public-booking.service.ts: a longer range is rejected with 400.
- */
+/** Must equal `MAX_SLOT_RANGE_DAYS` in the API's public-booking.service.ts: longer ranges get 400. */
 const MAX_RANGE_DAYS = 42
 
 const DAY_MS = 86_400_000
@@ -17,11 +14,8 @@ const DAY_MS = 86_400_000
 export type MonthSlots =
   | {
       status: 'ok'
-      /** The month fetched, "YYYY-MM": the one asked for, kept within the months any guest can book (see `pickMonth`). */
       month: string
-      /** Free slots of the month, padded by a day on each side (see `paddedMonthRange`). */
       slots: Slot[]
-      /** The first free slot after the month, looked up only when the month may have none. */
       nextSlot: Slot | null
     }
   | { status: 'not-found' }
@@ -44,10 +38,7 @@ export type BookingInput = {
   guestTimezone?: string
 }
 
-/**
- * The owner's public profile, or null for an unknown slug. Rarely changes, so it is cached.
- * Cached results are shared by all guests, so this call carries no guest IP.
- */
+/** Cached results are shared by all guests, so this call carries no guest IP. */
 export const getPublicProfile = async (slug: string): Promise<PublicProfile | null> => {
   'use cache'
   cacheLife('minutes')
@@ -60,10 +51,6 @@ export const getPublicProfile = async (slug: string): Promise<PublicProfile | nu
   return data
 }
 
-/**
- * Free slots of one month for the booking page's calendar. Always fresh. When the month may be
- * empty for the guest, also finds the first free slot after it, so the page can jump there.
- */
 export const getMonthSlots = async (
   slug: string,
   requested: string | null,
@@ -88,10 +75,7 @@ export const getMonthSlots = async (
   return { status: 'ok', month, slots: result.slots, nextSlot: next.slot }
 }
 
-/**
- * The first free slot between two instants (null when there is none), asked for in ranges the
- * API allows: at most three for the longest horizon. A 429 is passed on, not taken for "none".
- */
+/** A 429 is passed on, not taken for "no slot". */
 const findFirstSlot = async (
   slug: string,
   from: number,
@@ -119,7 +103,7 @@ const fetchSlots = async (slug: string, from: number, to: number): Promise<Slots
   return { status: 'ok', slots: data }
 }
 
-/** The guest's booking behind their cancel link. Never cached: it holds the guest's details. */
+/** Never cached: it holds the guest's details. */
 export const getGuestBooking = async (token: string): Promise<GuestBookingResult> => {
   const { data, error, response } = await api.GET('/public/bookings/{token}', {
     headers: await guestHeaders(),
@@ -131,7 +115,6 @@ export const getGuestBooking = async (token: string): Promise<GuestBookingResult
   throw apiError('Loading the booking', response.status, error)
 }
 
-/** Books a free slot for a guest. A 409 means someone else took the slot first. */
 export const createBooking = async (
   slug: string,
   body: BookingInput,
@@ -143,7 +126,6 @@ export const createBooking = async (
   )
 }
 
-/** Cancels the guest's booking if it has not started yet. */
 export const cancelGuestBooking = async (token: string): Promise<SaveResult<GuestBooking>> => {
   const headers = await guestHeaders()
   return toSaveResult(

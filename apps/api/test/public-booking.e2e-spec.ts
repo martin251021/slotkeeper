@@ -12,7 +12,6 @@ import { INTERNAL_KEY, setTestEnv } from './support/test-env.js'
 
 const ZONE = 'Europe/Bratislava'
 
-/** The whole public booking flow over HTTP, against the real app and a real Postgres. */
 describe('public booking API', () => {
   let container: StartedPostgreSqlContainer
   let app: INestApplication

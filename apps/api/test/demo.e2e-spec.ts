@@ -11,7 +11,6 @@ import { INTERNAL_KEY, setTestEnv } from './support/test-env.js'
 
 const HOUR = 3_600_000
 
-/** The read-only demo dashboard: the demo owner's data; visitors' bookings anonymized. */
 describe('demo dashboard', () => {
   let container: StartedPostgreSqlContainer
   let app: INestApplication
@@ -77,7 +76,6 @@ describe('demo dashboard', () => {
     )
   })
 
-  /** Books the first free demo slot as a visitor would; returns the booking's start and cancel token. */
   const bookAsVisitor = async (guestName: string, guestEmail: string) => {
     const from = new Date(Date.now() + HOUR).toISOString()
     const to = new Date(Date.now() + 14 * 24 * HOUR).toISOString()

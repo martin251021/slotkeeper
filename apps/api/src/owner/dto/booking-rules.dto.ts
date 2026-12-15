@@ -8,7 +8,6 @@ import {
   type User,
 } from '../../users/user.entity.js'
 
-/** When guests can book: from the minimum notice after now up to the horizon. */
 export class BookingRulesDto {
   @ApiProperty({
     enum: BOOKING_HORIZONS,

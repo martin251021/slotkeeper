@@ -20,9 +20,8 @@ export class OwnerService {
   constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
 
   /**
-   * The owner's profile; 404 until they create it in the first onboarding step. Every owner route reads
-   * it, so a primary email changed in Clerk is stored here on the owner's next request,
-   * and booking emails go to the new address.
+   * 404 until onboarding. Every owner route reads it, so a primary email changed in Clerk is
+   * stored on the owner's next request, and booking emails go to the new address.
    */
   async get(owner: OwnerIdentity): Promise<User> {
     const user = await this.users.findOneBy({ authProviderId: owner.authProviderId })
@@ -32,10 +31,8 @@ export class OwnerService {
   }
 
   /**
-   * Creates the profile on onboarding, updates it later. The email always comes from
-   * the session token, so a change of the primary email in Clerk is picked up here.
-   * Only the profile's columns are written: saving the whole loaded user could write back
-   * a stale `onboardedAt` that a concurrent save of the hours has just set.
+   * Writes only the profile's columns: saving the whole loaded user could write back a stale
+   * `onboardedAt` that a concurrent save of the hours has just set.
    */
   async save(owner: OwnerIdentity, dto: SaveOwnerProfileDto): Promise<User> {
     const { authProviderId } = owner
@@ -52,7 +49,6 @@ export class OwnerService {
     return this.users.findOneByOrFail({ authProviderId })
   }
 
-  /** Updates only the booking rules; 404 without a profile, as on every other owner route. */
   async saveBookingRules(owner: OwnerIdentity, dto: BookingRulesDto): Promise<User> {
     const user = await this.get(owner)
     const { bookingHorizonDays, minNoticeMinutes } = dto

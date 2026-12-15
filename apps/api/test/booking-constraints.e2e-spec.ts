@@ -6,7 +6,6 @@ import { PG_ERROR, pgErrorCode } from '../src/common/filters/database-exception.
 import { buildDataSourceOptions } from '../src/database/database.options.js'
 import { User } from '../src/users/user.entity.js'
 
-/** Runs against a real Postgres (Testcontainers): the behaviour under test is the database constraint itself. */
 /** SQLSTATE of a CHECK constraint violation. */
 const CHECK = '23514'
 

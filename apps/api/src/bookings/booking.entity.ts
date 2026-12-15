@@ -19,15 +19,8 @@ export const CANCELLED_BY = ['owner', 'guest'] as const
 export type CancelledBy = (typeof CANCELLED_BY)[number]
 
 /**
- * A concrete booked time range, stored as absolute instants (timestamptz / UTC).
- *
- * `bookings_no_overlap` makes double booking impossible at the database level:
- * two CONFIRMED bookings of the same user can never have overlapping ranges,
- * no matter how many requests race each other. Violations raise SQLSTATE 23P01.
- * The ranges are half-open ('[)'), so 9:00–9:30 and 9:30–10:00 do not overlap.
- *
- * The migration is the source of truth for this constraint; the decorator keeps
- * TypeORM's metadata in sync with it.
+ * `bookings_no_overlap` covers only confirmed bookings, so a cancelled one frees its slot. Its
+ * ranges are half-open ('[)'), so 9:00–9:30 and 9:30–10:00 do not overlap. The migration is its source of truth; the decorator keeps TypeORM's metadata in sync.
  */
 @Entity('bookings')
 @Check('bookings_time_order', `"starts_at" < "ends_at"`)
@@ -59,9 +52,8 @@ export class Booking {
   guestEmail: string
 
   /**
-   * The guest's IANA time zone, from their browser when they booked; emails to the guest
-   * show times in it. Null for bookings made before it was recorded, and when the browser
-   * did not send it: the owner's time zone is used then.
+   * From the guest's browser, for the times in their emails. Null for older bookings and when
+   * the browser did not send it: the owner's time zone is used then.
    */
   @Column({ name: 'guest_timezone', type: 'text', nullable: true })
   guestTimezone: string | null
@@ -82,16 +74,13 @@ export class Booking {
   @Column({ name: 'cancelled_by', type: 'text', nullable: true })
   cancelledBy: CancelledBy | null
 
-  /**
-   * Made-up booking from the demo seed. Only these are shown on the public demo
-   * dashboard; real visitors' bookings on the demo page never are. Only the seed sets it.
-   */
+  /** Set only by the demo seed; only these bookings are shown in full on the demo dashboard. */
   @Column({ name: 'is_sample', type: 'boolean', default: false })
   isSample: boolean
 
   /** Secret sent to the guest so they can cancel without an account. */
   @Column({ name: 'cancel_token', type: 'uuid', unique: true })
-  @Generated('uuid') // DEFAULT gen_random_uuid()
+  @Generated('uuid')
   cancelToken: string
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

@@ -8,7 +8,6 @@ import { bookingRulesFromForm } from '@/lib/booking-rules'
 import { profileFromForm } from '@/lib/profile'
 import type { BookingRulesFormState } from './_components/booking-rules-form'
 
-/** Saves the changed profile and stays on the page, which then shows the saved values. */
 export async function saveSettings(
   _previous: ProfileFormState,
   formData: FormData,
@@ -28,7 +27,6 @@ export async function saveSettings(
   return { status: 'error', message, values }
 }
 
-/** Saves the booking rules and stays on the page. */
 export async function saveRules(
   _previous: BookingRulesFormState,
   formData: FormData,

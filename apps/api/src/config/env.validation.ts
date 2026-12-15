@@ -35,25 +35,17 @@ export class EnvironmentVariables {
   @IsBoolean()
   DB_SSL = false
 
-  /** Shared secret the web server sends with every call; see common/internal-api. */
   @IsString()
   @MinLength(32)
   INTERNAL_API_KEY!: string
 
-  /**
-   * Clerk's JWT public key (PEM): verifies owner session tokens without calling Clerk.
-   * Optional so the public pages run without a Clerk account; owner sign-in is then off.
-   */
   @Transform(({ value }) => (value === '' ? undefined : value))
   @IsOptional()
   @IsString()
   @Contains('BEGIN PUBLIC KEY')
   CLERK_JWT_KEY?: string
 
-  /**
-   * Web origins whose owner tokens are accepted (the token's azp claim), comma-separated.
-   * Exact origins: Clerk compares them as strings, so no path and no trailing slash.
-   */
+  /** Comma-separated exact origins: Clerk compares azp as a string, so no path or trailing slash. */
   @Transform(({ value }) =>
     typeof value === 'string'
       ? value
@@ -76,10 +68,7 @@ export class EnvironmentVariables {
   @IsBoolean()
   DEMO_RESET = false
 
-  /**
-   * Resend API key with sending access. Optional so the app runs without a Resend account;
-   * emails are then only logged, not sent.
-   */
+  /** Needs sending access. Without it, emails are only logged, not sent. */
   @Transform(({ value }) => (value === '' ? undefined : value))
   @IsOptional()
   @IsString()
@@ -102,10 +91,6 @@ export class EnvironmentVariables {
   LOG_LEVEL = 'info'
 }
 
-/**
- * Fails fast on startup when the environment is incomplete or malformed,
- * instead of crashing later on the first request that needs the value.
- */
 export const validateEnv = (config: Record<string, unknown>): EnvironmentVariables => {
   const validated = plainToInstance(EnvironmentVariables, config, {
     exposeDefaultValues: true,

@@ -11,11 +11,7 @@ const STEPS = [
   { path: '/onboarding/share', label: 'Share' },
 ] as const
 
-/**
- * The onboarding steps above the card: done ones with a check, the current one filled.
- * It lives in the layout, so it stays in place while the pages change; the current step
- * comes from the URL.
- */
+/** Lives in the layout so it stays in place between steps; the current step comes from the URL. */
 export function OnboardingSteps() {
   const pathname = usePathname()
   const currentIndex = STEPS.findIndex((step) => step.path === pathname)

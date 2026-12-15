@@ -12,10 +12,7 @@ import { saveProfile } from './actions'
 
 export const metadata: Metadata = { title: 'Set up your booking page · Slotkeeper' }
 
-/**
- * Onboarding step 1, after sign-up: the owner picks a name, an address and a time zone.
- * Until the hours are saved (step 2), the owner can come back here and change them.
- */
+/** Step 1. Until the hours are saved (step 2), the owner can come back here and change it. */
 export default function OnboardingPage() {
   return (
     <Suspense fallback={<PageSkeleton />}>
@@ -25,7 +22,6 @@ export default function OnboardingPage() {
 }
 
 async function Onboarding() {
-  // Signed-out visitors are sent to sign-in here; owners who finished onboarding to the dashboard.
   const result = await getOwnerProfile()
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'ok') redirect('/dashboard')

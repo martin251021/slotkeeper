@@ -5,7 +5,6 @@ import type { AvailabilityWindow, OwnerProfile } from '@/lib/api/types'
 import { summarizeSchedule } from '@/lib/schedule'
 import { BookingList, type ListBooking } from './booking-list'
 
-/** How many upcoming bookings the dashboard shows; the rest are on /dashboard/bookings. */
 const DASHBOARD_BOOKINGS = 5
 
 type Props = {
@@ -18,7 +17,6 @@ type Props = {
   demo?: boolean
 }
 
-/** The cards of the owner dashboard, shared by /dashboard and the demo at /demo. */
 export function DashboardCards({ profile, upcoming, rules, origin, demo = false }: Props) {
   const hours = summarizeSchedule(rules)
   // Cancelled bookings stay in the list (with "Email the guest"), but are not counted.

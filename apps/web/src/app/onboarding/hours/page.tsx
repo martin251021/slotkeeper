@@ -8,7 +8,6 @@ import { AvailabilityCard } from '../../dashboard/_components/availability-card'
 
 export const metadata: Metadata = { title: 'Set your available hours · Slotkeeper' }
 
-/** Onboarding step 2: the owner saves their weekly hours, so guests can book them right away. */
 export default function OnboardingHoursPage() {
   return (
     <Suspense fallback={<PageSkeleton />}>
@@ -18,7 +17,6 @@ export default function OnboardingHoursPage() {
 }
 
 async function OnboardingHours() {
-  // Signed-out visitors are sent to sign-in here; owners go to the step they are at.
   const result = await getOwnerProfile()
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'needs-profile') redirect('/onboarding')

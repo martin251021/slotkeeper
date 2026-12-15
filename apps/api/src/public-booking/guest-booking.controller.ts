@@ -18,7 +18,6 @@ const TOKEN = new ParseUUIDPipe({
   exceptionFactory: () => new NotFoundException('Booking not found'),
 })
 
-/** The guest's own booking, reached through the secret cancel token. No sign-in. */
 @GuestRoute('public')
 @ApiNotFoundResponse({ description: 'No booking with this token.' })
 @Controller('public/bookings/:token')
@@ -31,10 +30,6 @@ export class GuestBookingController {
     return GuestBookingDto.from(await this.cancellation.find({ cancelToken: token }))
   }
 
-  /**
-   * Cancels the booking if it has not started yet; the slot becomes free again.
-   * Cancelling a cancelled booking again returns it unchanged.
-   */
   @Post('cancel')
   @HttpCode(200)
   @Throttle({ default: { ttl: 60_000, limit: 10 } })

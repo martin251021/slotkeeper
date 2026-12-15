@@ -2,10 +2,7 @@ import { applyDecorators } from '@nestjs/common'
 import { ApiProperty } from '@nestjs/swagger'
 import { IsISO8601, Matches } from 'class-validator'
 
-/**
- * An ISO 8601 date-time string with an explicit offset ("Z" or "±HH:MM"),
- * so that it always names a single instant.
- */
+/** ISO 8601 with an explicit offset ("Z" or "±HH:MM"), so that it always names a single instant. */
 export const IsIsoDateTime = (description?: string): PropertyDecorator => {
   return applyDecorators(
     IsISO8601({ strict: true }),

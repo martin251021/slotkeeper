@@ -4,11 +4,7 @@ import { SiteHeader } from '@/components/site-header'
 import { signInEnabled } from '@/lib/clerk'
 import { OnboardingSteps } from './_components/onboarding-steps'
 
-/**
- * The frame of every onboarding step: the site header with the owner's user menu (to sign
- * out), and the steps above the page's card. All steps share one width and start at the top,
- * so the steps do not move between pages whose cards differ in size.
- */
+/** All steps share one width and start at the top, so the steps do not move between pages. */
 export default function Layout({ children }: LayoutProps<'/onboarding'>) {
   // Owner sign-in is off without Clerk (and there is no ClerkProvider for UserButton).
   if (!signInEnabled) notFound()

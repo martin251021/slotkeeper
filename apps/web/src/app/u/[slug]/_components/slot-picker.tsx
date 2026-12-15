@@ -26,7 +26,6 @@ import { DayTimes, DayTimesSkeleton, NoFreeTimes } from './day-times'
 
 type Props = {
   slug: string
-  /** The month fetched, YYYY-MM. */
   month: string
   /** Its free slots, padded by a day on each side for the guest's time zone. */
   slots: Slot[]
@@ -36,40 +35,18 @@ type Props = {
   horizonDays: number
 }
 
-/**
- * Calendar at its own width, the times in the rest of the row (at least 12rem), divided by a
- * line as the card's sections are; stacked on phones.
- */
 const PICKER_GRID = 'grid md:grid-cols-[auto_minmax(12rem,1fr)]'
-
-/**
- * Pads the calendar so that, with its own padding, its days line up with the card's other
- * sections (`BookingCardSection`). Centred on phones.
- */
 const CALENDAR_CELL = 'flex justify-center p-1 sm:p-3'
-
-/**
- * The times beside the calendar from `md` up, below it on phones. No right padding there: the
- * list pads itself (`pr-6` in DayTimes), so its scrollbar runs along the card's edge while the
- * times end as far from it as the other sections.
- */
 const TIMES_CELL = cn('flex min-w-0 flex-col md:pr-0', 'border-t md:border-t-0 md:border-l')
-
-/**
- * Day cells of 40px on phones, growing with the screen.
- */
 const CELL_SIZE = cn(
   '[--cell-size:--spacing(10)] sm:[--cell-size:--spacing(12)]',
   'lg:[--cell-size:--spacing(14)]',
 )
-
-/** Days with free times: tinted and bold (the selected day's own colours still win). */
 const BOOKABLE_DAY = '[&>button]:bg-primary/10 [&>button]:font-semibold [&>button]:text-primary'
 
 /**
- * A month calendar of the days with free times, and the times of the chosen day, in the guest's
- * own time zone. The server does not know that zone, so this renders on the client only (a
- * skeleton before that). Changing the month loads it through the `?month=` search param.
+ * Renders on the client only: the server does not know the guest's time zone. Changing the
+ * month loads it through the `?month=` search param.
  */
 export function SlotPicker(props: Props) {
   const isClient = useSyncExternalStore(
@@ -173,7 +150,6 @@ function MonthPicker({ slug, month, slots, nextSlot, durationMinutes, horizonDay
           </div>
         </BookingCardSection>
       </section>
-      {/* Lower than a section, but its text in line with theirs. */}
       <p className="border-t px-4 py-3 text-xs text-muted-foreground sm:px-6">
         {durationMinutes}-minute slots · times shown in {timeZone}
       </p>
@@ -181,10 +157,7 @@ function MonthPicker({ slug, month, slots, nextSlot, durationMinutes, horizonDay
   )
 }
 
-/**
- * Stands in for the calendar and the time list while they cannot render yet. Sized as the
- * calendar at each cell size (`CELL_SIZE`), which always shows six weeks (`fixedWeeks`).
- */
+/** Sized as the calendar at each cell size, which always shows six weeks (`fixedWeeks`). */
 export function SlotPickerSkeleton() {
   return (
     <div aria-busy="true" className={PICKER_GRID}>

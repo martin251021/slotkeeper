@@ -1,4 +1,3 @@
-/** The week as the editor holds it, and the pure steps it takes on it. No React here. */
 import { QUARTER_HOURS, WEEKDAYS, type WeeklyWindow, type Window } from '@/lib/schedule'
 
 /** Windows per weekday, index 0 = Monday. */
@@ -35,6 +34,5 @@ export const nextWindow = (windows: Window[]): Window => {
   }
 }
 
-/** Monday's hours on Tuesday to Friday; the weekend stays as it is. */
 export const copyMondayToWeekdays = (week: Week): Week =>
   week.map((windows, day) => (day < 5 ? week[0] : windows))

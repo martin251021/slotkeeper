@@ -6,7 +6,6 @@ import { Field } from './field'
 type Props = {
   /** Without one, the browser's zone is chosen. */
   initial?: string
-  /** The saved zone, in the settings. */
   saved?: string
   /** All IANA zones, listed on the server so that both renders match. */
   timezones: string[]

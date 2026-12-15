@@ -16,7 +16,6 @@ import {
 export type ConfirmResult = { status: 'idle' } | { status: 'error'; message: string }
 
 type Props = {
-  /** The button that opens the dialog, e.g. `<Button variant="ghost">Cancel</Button>`. */
   trigger: ReactElement
   title: string
   description: string
@@ -27,10 +26,7 @@ type Props = {
   onConfirm: () => Promise<ConfirmResult>
 }
 
-/**
- * Asks before a destructive action. The dialog stays open while the action runs, closes once
- * it succeeds and shows the error otherwise; it cannot be dismissed while the action runs.
- */
+/** Stays open and cannot be dismissed while the action runs; closes once it succeeds. */
 export function ConfirmDialog({
   trigger,
   title,

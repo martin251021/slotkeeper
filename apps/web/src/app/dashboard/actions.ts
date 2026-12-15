@@ -6,7 +6,6 @@ import { failureMessage } from '@/lib/api/result'
 
 export type CancelState = { status: 'idle' } | { status: 'error'; message: string }
 
-/** Cancels one of the owner's bookings; on success the page shows it as cancelled. */
 export async function cancelBookingAction(id: string): Promise<CancelState> {
   const result = await cancelBooking(id)
   if (result.ok) {

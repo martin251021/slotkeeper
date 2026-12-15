@@ -33,7 +33,6 @@ const invite = (
     ...fields,
   })
 
-/** The content lines, unfolded. */
 const unfold = (ics: string): string[] => ics.replace(/\r\n /g, '').split('\r\n')
 
 describe('calendarInvite', () => {

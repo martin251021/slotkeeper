@@ -17,7 +17,6 @@ type Props = {
   initial: BookingRules
 }
 
-/** How far ahead and how soon guests can book. */
 export function BookingRulesForm({ action, initial }: Props) {
   // Hides "Saved." or the error once the owner edits again.
   const [edited, setEdited] = useState(false)

@@ -9,11 +9,6 @@ import { DashboardCards } from '../dashboard/_components/dashboard-cards'
 
 export const metadata: Metadata = { title: 'Demo dashboard · Slotkeeper' }
 
-/**
- * The owner dashboard of the demo owner, for visitors who want to see the owner area
- * without signing in. Read-only: made-up sample bookings, plus visitors' bookings from
- * /u/demo with the time only.
- */
 export default function DemoPage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-16">
