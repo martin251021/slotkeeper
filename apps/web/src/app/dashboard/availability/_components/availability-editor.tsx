@@ -19,7 +19,6 @@ type Props = {
   onboarding?: boolean
 }
 
-/** The weekly schedule: the week being edited, and saving it as a whole. */
 export function AvailabilityEditor({
   initial,
   suggested,

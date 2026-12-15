@@ -14,7 +14,6 @@ export type BookingState =
   // The submitted values come back so the form can show them again after an error.
   | { status: 'error'; message: string; values: GuestValues }
 
-/** Books a slot through the API. The guest's browser never talks to the API itself. */
 export async function bookSlot(
   slug: string,
   _previous: BookingState,

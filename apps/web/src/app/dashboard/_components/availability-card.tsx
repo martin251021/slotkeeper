@@ -12,9 +12,7 @@ type Props = {
   onboarding?: boolean
 }
 
-/** The weekly hours editor, shared by /dashboard/availability, /demo/availability and onboarding. */
 export function AvailabilityCard({ timezone, rules, demo = false, onboarding = false }: Props) {
-  // An owner without hours starts from a suggestion.
   const suggested = rules.length === 0
   return (
     <Card>

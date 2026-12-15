@@ -23,7 +23,7 @@ export class OwnerBookingsQueryDto {
   scope: BookingScope = 'upcoming'
 }
 
-/** A booking as its owner sees it. The guest's cancel token is not part of it. */
+/** The guest's cancel token is not part of it. */
 export class OwnerBookingDto {
   @ApiProperty({ format: 'uuid' })
   id: string

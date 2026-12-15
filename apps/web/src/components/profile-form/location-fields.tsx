@@ -35,7 +35,6 @@ const DETAILS: Record<
   },
 }
 
-/** How the owner meets guests, and the call link or the address. */
 export function LocationFields({ initialKind, initialDetails }: Props) {
   const [kind, setKind] = useState<LocationKind | ''>(initialKind ?? '')
   const details = kind ? DETAILS[kind] : undefined

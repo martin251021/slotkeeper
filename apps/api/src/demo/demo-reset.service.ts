@@ -6,11 +6,8 @@ import type { EnvironmentVariables } from '../config/env.validation.js'
 import { resetDemoData } from './demo-data.js'
 
 /**
- * Resets the demo calendar when the API starts and every night (DEMO_RESET=true).
- *
- * In production an uptime pinger keeps the free API from sleeping, so a reset on
- * startup alone would rarely run. The nightly reset clears visitors' bookings and
- * moves the sample bookings along with the current date.
+ * Also resets nightly: an uptime pinger keeps the free API from sleeping in production,
+ * so a reset on startup alone would rarely run.
  */
 @Injectable()
 export class DemoResetService implements OnApplicationBootstrap {

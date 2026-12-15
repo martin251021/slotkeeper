@@ -1,10 +1,7 @@
 import Link from 'next/link'
 import { LogoMark } from '@/components/logo'
 
-/**
- * No site header on purpose: the booking page belongs to the owner, and the logo would lead
- * guests away from booking. Slotkeeper is credited below the page instead, in a new tab.
- */
+/** No site header on purpose: the logo would lead guests away from the owner's booking page. */
 export default function Layout({ children }: LayoutProps<'/u'>) {
   return (
     <>

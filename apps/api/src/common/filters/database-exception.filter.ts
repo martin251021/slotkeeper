@@ -3,7 +3,6 @@ import { BaseExceptionFilter } from '@nestjs/core'
 import type { Response } from 'express'
 import { QueryFailedError } from 'typeorm'
 
-/** Postgres SQLSTATE codes we translate into meaningful HTTP responses. */
 export const PG_ERROR = {
   UNIQUE_VIOLATION: '23505',
   EXCLUSION_VIOLATION: '23P01',
@@ -25,7 +24,6 @@ export const pgErrorCode = (error: unknown): string | undefined => {
   return (error.driverError as { code?: string } | undefined)?.code
 }
 
-/** Maps unique and exclusion constraint violations to 409 Conflict instead of a generic 500. */
 @Catch(QueryFailedError)
 export class DatabaseExceptionFilter extends BaseExceptionFilter {
   override catch(exception: QueryFailedError, host: ArgumentsHost): void {

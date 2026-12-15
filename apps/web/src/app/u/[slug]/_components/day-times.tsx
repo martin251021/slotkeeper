@@ -7,18 +7,12 @@ import type { Slot } from '@/lib/api/types'
 import { dayKey, formatDay, formatMonth, formatTime, monthKey } from '@/lib/time/local'
 import { cn } from '@/lib/utils'
 
-/**
- * Beside the calendar, as tall as its month caption (32px, `--caption-size` in Calendar) and
- * centred in it, so the day and the month read on one line.
- */
 const DAY_HEADING = 'font-medium md:flex md:h-8 md:shrink-0 md:items-center'
 
-/** A grid of times on small screens, one column next to the calendar from `md` up. */
 const TIMES_LIST = 'grid grid-cols-2 gap-2 sm:grid-cols-3 md:flex md:flex-col'
 
 type DayTimesProps = { day: string; slots: Slot[]; onPick: (startsAt: string) => void }
 
-/** A fade over the top or bottom of the scrolled times, clear of the scrollbar (`pr-6`). */
 const EDGE_FADE = cn(
   'pointer-events-none absolute left-0 right-6 h-8',
   'from-card to-transparent',
@@ -27,7 +21,6 @@ const EDGE_FADE = cn(
 
 type NoFreeTimesProps = {
   month: string
-  /** The first free time after the month, if there is one within the horizon. */
   next: Slot | null
   /** Whether the guest is looking at the current month (so nothing is free at all). */
   isFirstMonth: boolean
@@ -35,9 +28,8 @@ type NoFreeTimesProps = {
 }
 
 /**
- * The free times of one day, as buttons that open the booking form. Next to the calendar it
- * fills the column without growing it (absolute), and the list scrolls within the calendar's
- * height; the parent must be `relative` there. Its edges fade where more times are hidden.
+ * Next to the calendar the list is absolute, so it scrolls within the calendar's height
+ * without growing the column; the parent must be `relative` there.
  */
 export function DayTimes({ day, slots, onPick }: DayTimesProps) {
   const listRef = useRef<HTMLDivElement>(null)
@@ -91,7 +83,6 @@ export function DayTimesSkeleton() {
   )
 }
 
-/** Shown instead of the times when the month has no free day, with a way to the next one. */
 export function NoFreeTimes({ month, next, isFirstMonth, onShowMonth }: NoFreeTimesProps) {
   return (
     <div className="flex flex-col items-start gap-3 text-sm">

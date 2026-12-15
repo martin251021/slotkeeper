@@ -10,7 +10,7 @@ type Props = {
   children: ReactNode
 }
 
-/** A labelled form field with a hint below. The control describes itself with `${id}-hint`. */
+/** The control describes itself with `${id}-hint`. */
 export function Field({ id, label, hint, warning, children }: Props) {
   return (
     <div className="flex flex-col gap-2">

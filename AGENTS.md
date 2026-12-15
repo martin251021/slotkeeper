@@ -38,6 +38,7 @@ Each app has its own `AGENTS.md` with framework-specific notes — read it befor
 ## Conventions
 
 - English for code, comments, UI text and commit messages.
+- Comments explain why, not what: a non-obvious reason, constraint or trap (time-zone math, concurrency, privacy, a library quirk), in as few lines as it takes. Do not restate a name, type or signature, describe Tailwind classes, refer to details in other files, or repeat a rule from an `AGENTS.md`.
 - Formatting and linting: Biome, configured once in the root `biome.json`. `apps/web` additionally runs ESLint with `eslint-config-next` only for Next.js and React rules. Do not add Prettier or other linters.
 - Functions: React components, hooks and Next.js entry points (pages, layouts, `generateMetadata`, route handlers, Server Actions) are `function` declarations, as Next.js and shadcn write them. Every other function, top-level helpers in both apps and tests included, is an arrow `const`.
 - File layout: top-level types (`type`, `interface`) and constants with fixed values (literals, arrays, objects, regexes, class-name strings, also when built with `cn()`) go at the top of the file, right after the imports, before any function, component or class, also in tests. Values computed by code at runtime (e.g. a decorator from `createParamDecorator`) stay where they are used.

@@ -9,11 +9,9 @@ type Props = {
   past: ListBooking[]
   /** The site's origin, for the booking page link in "Email the guest". */
   origin: string
-  /** The read-only demo: Cancel is disabled. */
   readOnly?: boolean
 }
 
-/** Upcoming and past bookings, shared by /dashboard/bookings and /demo/bookings. */
 export function BookingsCards({ profile, upcoming, past, origin, readOnly = false }: Props) {
   const { name, timezone, slug } = profile
   const owner: ListOwner = { name, timeZone: timezone, bookingPageUrl: `${origin}/u/${slug}` }

@@ -8,7 +8,6 @@ const START = /^([01]\d|2[0-3]):(00|15|30|45)$/
 /** Quarter hours from 00:15 to 24:00 (end of the day). */
 const END = /^(([01]\d|2[0-3]):(00|15|30|45)|24:00)$/
 
-/** One time range of a weekday, in the owner's local time. */
 export class AvailabilityWindowDto {
   @ApiProperty({ minimum: 1, maximum: 7, example: 1, description: 'ISO weekday: 1 = Monday.' })
   @IsInt()
@@ -29,10 +28,7 @@ export class AvailabilityWindowDto {
   endTime: string
 }
 
-/**
- * The owner's weekly schedule, replaced as a whole on save. An object rather than a bare
- * list, so that date-specific exceptions can be added next to `rules` later.
- */
+/** An object rather than a bare list, so that date-specific exceptions can be added next to `rules`. */
 export class WeeklyAvailabilityDto {
   @ApiProperty({ type: [AvailabilityWindowDto] })
   @IsArray()

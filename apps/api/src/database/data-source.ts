@@ -1,4 +1,3 @@
-/** DataSource for the TypeORM CLI and scripts that run outside of Nest. */
 import 'reflect-metadata'
 import { DataSource } from 'typeorm'
 import { buildDataSourceOptions } from './database.options.js'

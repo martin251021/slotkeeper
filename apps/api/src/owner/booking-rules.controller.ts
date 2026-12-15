@@ -5,7 +5,7 @@ import { OwnerRoute } from '../auth/owner-route.decorator.js'
 import { BookingRulesDto } from './dto/booking-rules.dto.js'
 import { OwnerService } from './owner.service.js'
 
-/** The signed-in owner's booking rules. They are read with the profile (`GET /me`). */
+/** No GET: the rules are read with the profile (`GET /me`). */
 @OwnerRoute()
 @Controller('me/booking-rules')
 export class BookingRulesController {

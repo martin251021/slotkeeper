@@ -10,10 +10,7 @@ import {
 } from 'typeorm'
 import { User } from '../users/user.entity.js'
 
-/**
- * Weekly recurring availability, in the owner's LOCAL time (users.timezone).
- * Stored as wall-clock time so that "Mon 9:00–17:00" stays correct across DST changes.
- */
+/** Wall-clock time in the owner's zone, so that "Mon 9:00–17:00" stays correct across DST changes. */
 @Entity('availability_rules')
 @Check('availability_rules_weekday', `"weekday" BETWEEN 1 AND 7`)
 @Check('availability_rules_time_order', `"start_time" < "end_time"`)

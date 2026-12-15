@@ -92,7 +92,6 @@ export class BookingCreatedDto extends SlotDto {
   }
 }
 
-/** A booking as the guest sees it through their cancel link. */
 export class GuestBookingDto extends SlotDto {
   @ApiProperty({ example: 'Jana Nováková' })
   guestName: string

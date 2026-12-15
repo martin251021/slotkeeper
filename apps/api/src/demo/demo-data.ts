@@ -14,16 +14,14 @@ export const DEMO_USER = {
   locationDetails: 'https://meet.example.com/slotkeeper-demo',
 } as const
 
-/** Mon–Fri 9:00–12:00 and 13:00–17:00 (lunch break in between). */
 const WEEKDAY_WINDOWS = [
   ['09:00', '12:00'],
   ['13:00', '17:00'],
 ] as const
 
 /**
- * Sample bookings on working days around today: `day` 1 is the next working day, -1 the
- * last one before today. Some are cancelled, so that the demo dashboard shows both kinds
- * of cancellation. All emails are example.com.
+ * `day` 1 is the next working day after today, -1 the last one before it. Some are cancelled,
+ * so that the demo dashboard shows both kinds of cancellation.
  */
 const SAMPLE_BOOKINGS: readonly {
   day: number
@@ -62,11 +60,7 @@ const SAMPLE_BOOKINGS: readonly {
   { day: -3, time: '09:00', guestName: 'Daniel Weber', guestEmail: 'daniel@example.com' },
 ]
 
-/**
- * Puts the demo calendar into a known state: upserts the demo user and replaces
- * its availability and bookings. Idempotent — safe to run repeatedly
- * (seed script now, a daily reset job later).
- */
+/** Idempotent: upserts the demo user and replaces its availability and bookings. */
 export const resetDemoData = async (
   dataSource: DataSource,
   now = DateTime.utc(),

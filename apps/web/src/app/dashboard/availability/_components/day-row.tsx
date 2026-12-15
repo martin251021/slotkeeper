@@ -8,7 +8,6 @@ type Props = {
   name: string
   short: string
   windows: Window[]
-  /** What is wrong with this day's windows, if anything. */
   problem?: string
   onChange: (windows: Window[]) => void
 }
@@ -19,7 +18,6 @@ const canAddWindow = (windows: Window[]) =>
   windows.length < MAX_WINDOWS_PER_DAY &&
   windows.every((w) => w.endTime !== '24:00')
 
-/** One weekday: on or off, its time ranges, and a button to add one more. */
 export function DayRow({ name, short, windows, problem, onChange }: Props) {
   const update = (index: number, change: Partial<Window>) =>
     onChange(windows.map((w, i) => (i === index ? { ...w, ...change } : w)))

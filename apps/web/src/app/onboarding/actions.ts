@@ -6,7 +6,6 @@ import { saveOwnerProfile } from '@/lib/api/owner'
 import { failureMessage } from '@/lib/api/result'
 import { profileFromForm } from '@/lib/profile'
 
-/** Saves the profile through the API, then opens the next onboarding step. */
 export async function saveProfile(
   _previous: ProfileFormState,
   formData: FormData,

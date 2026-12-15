@@ -12,7 +12,6 @@ const bootstrap = async () => {
   app.useLogger(app.get(Logger))
   app.enableShutdownHooks()
 
-  // Browsable at /docs, raw JSON at /docs-json.
   SwaggerModule.setup('docs', app, () => createOpenApiDocument(app))
 
   const config = app.get(ConfigService<EnvironmentVariables, true>)

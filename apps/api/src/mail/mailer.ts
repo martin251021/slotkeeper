@@ -3,7 +3,6 @@ import { ConfigService } from '@nestjs/config'
 import { Resend } from 'resend'
 import type { EnvironmentVariables } from '../config/env.validation.js'
 
-/** One email, rendered. */
 export type Email = {
   /**
    * Names the email without personal data, e.g. `booking-confirmed/<booking id>`. Used in logs
@@ -24,10 +23,7 @@ export type Attachment = { filename: string; content: string; contentType: strin
 /** A slow Resend must not hold up the booking that triggered the email. */
 const SEND_TIMEOUT_MS = 5_000
 
-/**
- * Sends emails through Resend. Without `RESEND_API_KEY` it only logs that an email was
- * not sent, so the app runs (and its tests pass) without a Resend account.
- */
+/** Without `RESEND_API_KEY` it only logs, so the app and its tests run without a Resend account. */
 @Injectable()
 export class Mailer {
   private readonly logger = new Logger(Mailer.name)

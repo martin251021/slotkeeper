@@ -32,7 +32,6 @@ describe('demo reset', () => {
     await container?.stop()
   })
 
-  /** A demo that visitors have been playing with. */
   const playWithDemo = async (): Promise<void> => {
     const demo = await resetDemoData(dataSource)
     demoId = demo.id

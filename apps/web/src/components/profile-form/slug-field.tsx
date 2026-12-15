@@ -5,7 +5,6 @@ import { Field } from './field'
 
 type Props = {
   initial: string
-  /** The saved slug, in the settings. */
   saved?: string
 }
 

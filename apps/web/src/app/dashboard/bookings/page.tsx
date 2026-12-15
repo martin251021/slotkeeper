@@ -11,7 +11,6 @@ import { BookingsCards } from '../_components/bookings-cards'
 
 export const metadata: Metadata = { title: 'Bookings · Slotkeeper' }
 
-/** The owner's upcoming and past bookings, grouped by day. */
 export default function BookingsPage() {
   if (!signInEnabled) notFound()
   return (
@@ -27,7 +26,6 @@ export default function BookingsPage() {
 }
 
 async function Bookings() {
-  // Signed-out visitors are sent to sign-in here, owners who did not finish onboarding back to it.
   const result = await getOwnerProfile()
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'needs-profile') redirect('/onboarding')

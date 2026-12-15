@@ -13,7 +13,6 @@ import { BookingCreatedDto, PublicProfileDto, SlotDto } from './dto/public-booki
 import { SlotsQueryDto } from './dto/slots-query.dto.js'
 import { PublicBookingService } from './public-booking.service.js'
 
-/** Endpoints behind the public booking page /u/:slug. No sign-in. */
 @GuestRoute('public')
 @ApiNotFoundResponse({ description: 'No owner with this slug.' })
 @Controller('public/users/:slug')

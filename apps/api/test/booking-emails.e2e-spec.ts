@@ -15,7 +15,6 @@ import { INTERNAL_KEY, ownerToken, setTestEnv } from './support/test-env.js'
 const ZONE = 'Europe/Bratislava'
 const WEB_URL = 'https://slotkeeper.test'
 
-/** Emails about bookings: who gets which one, against the real app with a recording mailer. */
 describe('booking emails', () => {
   let container: StartedPostgreSqlContainer
   let app: INestApplication

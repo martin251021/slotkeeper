@@ -12,10 +12,7 @@ import { siteOrigin } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'Share your booking page · Slotkeeper' }
 
-/**
- * Onboarding step 3: the link to share. Onboarding is finished already (step 2 saved the
- * hours), so leaving here is fine: the dashboard shows the same link.
- */
+/** Step 3. Onboarding already finished with step 2, so leaving here is fine. */
 export default function OnboardingSharePage() {
   return (
     <Suspense fallback={<PageSkeleton />}>
@@ -25,7 +22,6 @@ export default function OnboardingSharePage() {
 }
 
 async function OnboardingShare() {
-  // Signed-out visitors are sent to sign-in here; owners who skipped a step back to it.
   const result = await getOwnerProfile()
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'needs-profile') redirect('/onboarding')

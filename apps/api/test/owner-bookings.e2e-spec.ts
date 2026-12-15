@@ -12,7 +12,6 @@ const HOUR = 3_600_000
 const at = (hoursFromNow: number) =>
   new Date(Math.floor((Date.now() + hoursFromNow * HOUR) / 60_000) * 60_000)
 
-/** The bookings list of the signed-in owner. */
 describe('owner bookings API (/me/bookings)', () => {
   let container: StartedPostgreSqlContainer
   let app: INestApplication

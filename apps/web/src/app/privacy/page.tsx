@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 const CONTACT = 'privacy@slotkeeper.dev'
 const UPDATED = '9 December 2026'
 
-/** Privacy notice; linked from the footer and from the Google sign-in consent screen. */
+/** Linked from the Google sign-in consent screen: keep the URL. */
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">

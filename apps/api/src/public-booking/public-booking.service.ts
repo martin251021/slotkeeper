@@ -64,13 +64,6 @@ export class PublicBookingService {
     })
   }
 
-  /**
-   * Books a slot. Only checks that the time is a slot of the owner's availability;
-   * a clash with another booking is rejected by the `bookings_no_overlap`
-   * constraint and turned into 409 Conflict by DatabaseExceptionFilter.
-   * Once saved, the guest and the owner get an email; `confirmationEmailed` says whether
-   * the guest's went out.
-   */
   async book(
     slug: string,
     dto: CreateBookingDto,

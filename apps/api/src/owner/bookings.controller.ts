@@ -18,7 +18,6 @@ import {
 } from './dto/owner-bookings.dto.js'
 import { OwnerBookingsService } from './owner-bookings.service.js'
 
-/** The bookings guests made with the signed-in owner. */
 @OwnerRoute()
 @Controller('me/bookings')
 export class BookingsController {
@@ -33,10 +32,6 @@ export class BookingsController {
     return this.service.list(owner, query.scope)
   }
 
-  /**
-   * Cancels a booking that has not started yet; the slot becomes free again. Cancelling a
-   * cancelled booking again returns it unchanged. The guest gets an email.
-   */
   @Post(':id/cancel')
   @HttpCode(200)
   @ApiOkResponse({ type: OwnerBookingDto })

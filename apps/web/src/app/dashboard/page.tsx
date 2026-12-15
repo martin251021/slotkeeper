@@ -10,7 +10,6 @@ import { DashboardCards } from './_components/dashboard-cards'
 
 export const metadata: Metadata = { title: 'Dashboard · Slotkeeper' }
 
-/** The owner's home: the booking page, upcoming bookings, available hours and settings. */
 export default function DashboardPage() {
   if (!signInEnabled) notFound()
   return (
@@ -23,7 +22,6 @@ export default function DashboardPage() {
 }
 
 async function Dashboard() {
-  // Signed-out visitors are sent to sign-in here, owners who did not finish onboarding back to it.
   const result = await getOwnerProfile()
   if (result.status === 'unavailable') return <SignInUnavailable />
   if (result.status === 'needs-profile') redirect('/onboarding')

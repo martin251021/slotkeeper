@@ -84,7 +84,6 @@ export const cancelledByOwnerEmail = (context: BookingEmailContext): Email => {
   })
 }
 
-/** To the guest who cancelled: the cancel update removes the event from their calendar. */
 export const guestCancellationReceiptEmail = (context: BookingEmailContext): Email => {
   const { booking, owner, webUrl } = context
   return render({
@@ -103,7 +102,6 @@ export const guestCancellationReceiptEmail = (context: BookingEmailContext): Ema
   })
 }
 
-/** To the owner who cancelled: the cancel update removes the event from their calendar. */
 export const ownerCancellationReceiptEmail = (context: BookingEmailContext): Email => {
   const { booking, owner, webUrl } = context
   return render({

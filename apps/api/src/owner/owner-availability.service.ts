@@ -8,7 +8,7 @@ import { User } from '../users/user.entity.js'
 import type { WeeklyAvailabilityDto } from './dto/weekly-availability.dto.js'
 import { OwnerService } from './owner.service.js'
 
-/** The signed-in owner's weekly schedule; `read` is shared with the demo dashboard. */
+/** `read` is shared with the demo dashboard. */
 @Injectable()
 export class OwnerAvailabilityService {
   constructor(
@@ -23,9 +23,8 @@ export class OwnerAvailabilityService {
   }
 
   /**
-   * Replaces the whole schedule. Bookings stay as they are, also those that the new
-   * schedule no longer covers; the owner decides about them. The first save finishes
-   * onboarding and must have at least one window; later an empty week is fine (a vacation).
+   * Bookings the new schedule no longer covers stay; the owner decides about them. The first
+   * save finishes onboarding and must have a window; later an empty week is fine (a vacation).
    */
   async replace(owner: OwnerIdentity, dto: WeeklyAvailabilityDto): Promise<WeeklyAvailabilityDto> {
     const problem = findScheduleProblem(dto.rules)
@@ -58,7 +57,6 @@ export class OwnerAvailabilityService {
     return this.read(user.id)
   }
 
-  /** The saved schedule of a user, sorted by day and start. */
   async read(userId: string): Promise<WeeklyAvailabilityDto> {
     const rules = await this.rules.find({
       where: { userId },

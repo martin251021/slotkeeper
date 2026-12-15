@@ -10,7 +10,6 @@ export type ScheduleState =
   | { status: 'saved'; rules: AvailabilityWindow[] }
   | { status: 'error'; message: string }
 
-/** Saves the whole weekly schedule through the API. */
 export async function saveSchedule(
   _previous: ScheduleState,
   rules: AvailabilityWindow[],

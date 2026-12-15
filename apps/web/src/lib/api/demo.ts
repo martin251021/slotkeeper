@@ -1,8 +1,3 @@
-/**
- * The read-only demo of the owner area; no sign-in. Bookings are made-up samples, plus
- * visitors' bookings from the demo page, anonymized by the API.
- * Like the owner's own calls in `owner.ts`, these return the data and throw otherwise.
- */
 import 'server-only'
 import { notFound } from 'next/navigation'
 import { api, guestHeaders } from './client'
@@ -18,7 +13,6 @@ const unexpected = (action: string, response: Response, error: unknown): never =
   throw apiError(action, response.status, error)
 }
 
-/** The demo owner's profile, as `getOwnerProfile` returns the signed-in owner's. */
 export const getDemoProfile = async (): Promise<OwnerProfile> => {
   const { data, error, response } = await api.GET('/demo/profile', {
     headers: await guestHeaders(),
@@ -26,7 +20,6 @@ export const getDemoProfile = async (): Promise<OwnerProfile> => {
   return data ?? unexpected('Loading the demo profile', response, error)
 }
 
-/** The demo owner's bookings, ordered and capped like `getBookings`. */
 export const getDemoBookings = async (scope: 'upcoming' | 'past'): Promise<DemoBooking[]> => {
   const { data, error, response } = await api.GET('/demo/bookings', {
     headers: await guestHeaders(),
@@ -35,7 +28,6 @@ export const getDemoBookings = async (scope: 'upcoming' | 'past'): Promise<DemoB
   return data?.bookings ?? unexpected('Loading the demo bookings', response, error)
 }
 
-/** The demo owner's weekly schedule. */
 export const getDemoAvailability = async (): Promise<AvailabilityWindow[]> => {
   const { data, error, response } = await api.GET('/demo/availability', {
     headers: await guestHeaders(),

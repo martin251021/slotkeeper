@@ -1,8 +1,3 @@
-/**
- * The owner's weekly schedule as the web app shows and edits it. Times are "HH:MM" in the
- * owner's time zone; the API validates everything again.
- */
-
 export type Window = { startTime: string; endTime: string }
 export type WeeklyWindow = Window & { weekday: number }
 
@@ -24,7 +19,6 @@ export const QUARTER_HOURS = Array.from({ length: 97 }, (_, i) => {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 })
 
-/** What a new owner starts from: Monday to Friday, 9 to 5. */
 export const SUGGESTED_SCHEDULE: WeeklyWindow[] = [1, 2, 3, 4, 5].map((weekday) => ({
   weekday,
   startTime: '09:00',
@@ -47,7 +41,7 @@ const minutes = (time: string) => {
   return h * 60 + m
 }
 
-/** The first problem of one day's windows, as the API would report it; undefined when fine. */
+/** The first problem of one day's windows, as the API would report it. */
 export const dayProblem = (windows: Window[]): string | undefined => {
   const sorted = [...windows].sort((a, b) => minutes(a.startTime) - minutes(b.startTime))
   for (const [index, window] of sorted.entries()) {
@@ -62,10 +56,7 @@ export const dayProblem = (windows: Window[]): string | undefined => {
   return undefined
 }
 
-/**
- * One line per run of days with the same hours, e.g. "Mon–Fri 9:00–17:00".
- * Days without hours are left out.
- */
+/** One line per run of days with the same hours, e.g. "Mon–Fri 9:00–17:00"; days off left out. */
 export const summarizeSchedule = (rules: WeeklyWindow[]): string[] => {
   const hoursOf = (weekday: number) =>
     formatWindows(rules.filter((rule) => rule.weekday === weekday))

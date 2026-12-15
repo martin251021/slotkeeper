@@ -7,11 +7,6 @@ import { WeeklyAvailabilityDto } from '../owner/dto/weekly-availability.dto.js'
 import { DemoOwnerService } from './demo-owner.service.js'
 import { DemoBookingsDto } from './dto/demo-bookings.dto.js'
 
-/**
- * The read-only demo of the owner area: what `/me`, `/me/bookings` and `/me/availability`
- * return, for the demo owner and without sign-in. Sample bookings come in full,
- * visitors' bookings anonymized (time and status only).
- */
 @GuestRoute('demo')
 @ApiNotFoundResponse({ description: 'The demo owner has not been seeded.' })
 @Controller('demo')

@@ -15,13 +15,11 @@ const PROFILE = {
   slotDurationMinutes: 45,
 }
 
-/** Owner sign-in (Clerk session token) and the owner's profile, over HTTP with a real Postgres. */
 describe('owner API (/me)', () => {
   let container: StartedPostgreSqlContainer
   let app: INestApplication
   let dataSource: DataSource
 
-  /** Requests as the web server sends them for a signed-in owner. */
   const asOwner = (token = ownerToken()) => {
     const server = request(app.getHttpServer())
     const auth = { [INTERNAL_KEY_HEADER]: INTERNAL_KEY, authorization: `Bearer ${token}` }

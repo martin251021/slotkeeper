@@ -11,7 +11,7 @@ import { OwnerProfileDto } from './dto/owner-profile.dto.js'
 import { SaveOwnerProfileDto } from './dto/save-owner-profile.dto.js'
 import { OwnerService } from './owner.service.js'
 
-/** The signed-in owner's own profile. It is created here (onboarding), so only GET needs it. */
+/** The profile is created here (onboarding), so only GET requires it. */
 @OwnerRoute({ requiresProfile: false })
 @Controller('me')
 export class MeController {
@@ -26,7 +26,6 @@ export class MeController {
     return OwnerProfileDto.from(await this.service.get(owner))
   }
 
-  /** Onboarding (creates the profile) and settings (updates it). */
   @Put()
   @ApiOkResponse({ type: OwnerProfileDto })
   @ApiBadRequestResponse({ description: 'Invalid input.' })

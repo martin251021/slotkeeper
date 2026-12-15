@@ -6,7 +6,6 @@ import { failureMessage, TOO_MANY_ATTEMPTS } from '@/lib/api/result'
 
 export type GuestCancelState = { status: 'idle' } | { status: 'error'; message: string }
 
-/** Cancels the guest's booking; the page then shows it as cancelled. */
 export async function cancelGuestBookingAction(token: string): Promise<GuestCancelState> {
   const result = await cancelGuestBooking(token)
   // 404: gone meanwhile (e.g. the demo calendar was reset); the page then shows "not found".

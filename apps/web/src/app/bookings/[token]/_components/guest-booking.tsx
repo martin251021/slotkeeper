@@ -11,10 +11,7 @@ import { cancelGuestBookingAction } from '../actions'
 
 type Props = { token: string; booking: Booking }
 
-/**
- * The booking in the guest's own time zone, which only the browser knows, so this renders
- * on the client only (a skeleton before that). Cancelling asks in a dialog first.
- */
+/** Renders on the client only: the guest's time zone is known only to the browser. */
 export function GuestBooking({ token, booking }: Props) {
   const isClient = useSyncExternalStore(
     noop,

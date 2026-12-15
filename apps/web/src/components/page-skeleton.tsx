@@ -2,14 +2,11 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-/** Line widths of a card's body, so the placeholder does not look like a grid. */
 const LINE_WIDTHS = ['w-full', 'w-5/6', 'w-2/3']
 
 /**
- * A generic loading placeholder for pages made of cards: an optional page heading and
- * `cards` cards with a title and a few lines. It does not mirror any card's content,
- * only the layout, so one component serves every page. It fades in after a short delay,
- * so a fast load does not flash it.
+ * Mirrors only the layout, not any card's content, so one component serves every page. It fades
+ * in after a short delay, so a fast load does not flash it.
  */
 export function PageSkeleton({
   cards = 1,
@@ -30,7 +27,6 @@ export function PageSkeleton({
       <span className="sr-only">Loading…</span>
       {heading && <Skeleton className="h-8 w-48" />}
       {Array.from({ length: cards }, (_, card) => (
-        // The cards never reorder, so the index is a stable key.
         // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
         <Card key={card} aria-hidden="true">
           <CardHeader>

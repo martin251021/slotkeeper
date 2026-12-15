@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react'
 import { LogoLink } from '@/components/logo'
 
-/**
- * The header of every page: the logo on the left, optional actions on the right. It has the
- * same width and height everywhere, so the logo does not move between pages, and it sticks
- * to the top while the page scrolls.
- */
+/** Same size on every page, so the logo does not move between pages. */
 export function SiteHeader({ children }: { children?: ReactNode }) {
   return (
     <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur">

@@ -19,7 +19,6 @@ import {
   type SlotDuration,
 } from '../../users/user.entity.js'
 
-/** A video call link must be one guests can open: an https URL. */
 const IsVideoLinkWhenVideo = (): PropertyDecorator =>
   ValidateBy({
     name: 'isVideoLinkWhenVideo',
@@ -35,7 +34,7 @@ const IsVideoLinkWhenVideo = (): PropertyDecorator =>
     },
   })
 
-/** What the owner fills in on onboarding and in settings. The email comes from the session. */
+/** The email is not part of it: it comes from the session token. */
 export class SaveOwnerProfileDto {
   @ApiProperty({ example: 'Jana Nováková', minLength: 1, maxLength: 80 })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -81,7 +80,6 @@ export class SaveOwnerProfileDto {
       'The address (required in person) or the video call link (https, optional: without it ' +
       'the owner sends a link to each guest). Ignored without a location kind.',
   })
-  // Trimmed; an empty field means no link.
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() || null : value))
   @ValidateIf(
     ({ locationKind, locationDetails }: SaveOwnerProfileDto) =>

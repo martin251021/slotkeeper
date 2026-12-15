@@ -7,7 +7,6 @@ import { AvailabilityCard } from '../../dashboard/_components/availability-card'
 
 export const metadata: Metadata = { title: 'Available hours · Demo · Slotkeeper' }
 
-/** The demo owner's weekly hours in the editor. It can be tried out, but not saved. */
 export default function DemoAvailabilityPage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-16">
