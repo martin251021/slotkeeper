@@ -4,6 +4,21 @@
  */
 import 'server-only'
 
+/** Shown to guests when the API's rate limit answers 429. */
+export const TOO_MANY_ATTEMPTS = 'Too many attempts. Please wait a minute and try again.'
+
+/** The outcome of a request that changes something. Network errors come back as status 0. */
+export type SaveResult<T> = { ok: true; data: T } | { ok: false; status: number; error: unknown }
+
+export type FailureMessages = {
+  /** Shown for every other failure. Those are unexpected, so they are logged. */
+  fallback: string
+  /** Statuses where the API's own message is shown, e.g. validation errors (400). */
+  shown?: number[]
+  /** Fixed messages for statuses that mean something to the user, e.g. 429. */
+  messages?: Record<number, string>
+}
+
 /**
  * Error for an unexpected API status, with the API's own message when there is one.
  * A 401 about the internal key almost always means a missing or mismatched key.
@@ -23,9 +38,6 @@ export const apiErrorMessage = (error: unknown, fallback: string): string => {
   return typeof message === 'string' ? message : fallback
 }
 
-/** The outcome of a request that changes something. Network errors come back as status 0. */
-export type SaveResult<T> = { ok: true; data: T } | { ok: false; status: number; error: unknown }
-
 /** Turns an API call into a SaveResult; logs when the API cannot be reached. */
 export const toSaveResult = async <T>(
   action: string,
@@ -38,18 +50,6 @@ export const toSaveResult = async <T>(
   if (!result) return { ok: false, status: 0, error: null }
   if (result.data) return { ok: true, data: result.data }
   return { ok: false, status: result.response.status, error: result.error }
-}
-
-/** Shown to guests when the API's rate limit answers 429. */
-export const TOO_MANY_ATTEMPTS = 'Too many attempts. Please wait a minute and try again.'
-
-export type FailureMessages = {
-  /** Shown for every other failure. Those are unexpected, so they are logged. */
-  fallback: string
-  /** Statuses where the API's own message is shown, e.g. validation errors (400). */
-  shown?: number[]
-  /** Fixed messages for statuses that mean something to the user, e.g. 429. */
-  messages?: Record<number, string>
 }
 
 /**

@@ -12,6 +12,9 @@ import { BookingCardSection } from './booking-card'
 
 type Props = { slug: string; slot: Slot; onBack: () => void }
 
+/** Each step of the booking fills the card below the owner's header. */
+const STEP = 'flex flex-col items-start gap-4'
+
 export function BookingForm({ slug, slot, onBack }: Props) {
   const [state, formAction, pending] = useActionState<BookingState, FormData>(
     bookSlot.bind(null, slug),
@@ -120,9 +123,6 @@ export function BookingForm({ slug, slot, onBack }: Props) {
     </BookingCardSection>
   )
 }
-
-/** Each step of the booking fills the card below the owner's header. */
-const STEP = 'flex flex-col items-start gap-4'
 
 function StepTitle({ title, description }: { title: string; description: string }) {
   return (

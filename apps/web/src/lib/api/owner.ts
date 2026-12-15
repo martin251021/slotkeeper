@@ -11,6 +11,14 @@ import type {
   OwnerProfileInput,
 } from './types'
 
+/** Onboarding has two steps: the profile (`/onboarding`), then the hours (`/onboarding/hours`). */
+export type OwnerProfileResult =
+  | { status: 'ok'; profile: OwnerProfile }
+  | { status: 'needs-profile' }
+  | { status: 'needs-hours'; profile: OwnerProfile }
+  // The API has owner sign-in off (no CLERK_JWT_KEY), e.g. while a deployment is set up.
+  | { status: 'unavailable' }
+
 /**
  * The owner's session token for the API. Redirects to sign-in when nobody is signed in,
  * so every page and action that calls this is protected by it.
@@ -21,14 +29,6 @@ const ownerHeaders = async (): Promise<{ authorization: string }> => {
   if (!token) return redirectToSignIn()
   return { authorization: `Bearer ${token}` }
 }
-
-/** Onboarding has two steps: the profile (`/onboarding`), then the hours (`/onboarding/hours`). */
-export type OwnerProfileResult =
-  | { status: 'ok'; profile: OwnerProfile }
-  | { status: 'needs-profile' }
-  | { status: 'needs-hours'; profile: OwnerProfile }
-  // The API has owner sign-in off (no CLERK_JWT_KEY), e.g. while a deployment is set up.
-  | { status: 'unavailable' }
 
 /** The owner's profile, or the onboarding step that is still to do. */
 export const getOwnerProfile = async (): Promise<OwnerProfileResult> => {

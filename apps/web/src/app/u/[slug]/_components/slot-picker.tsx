@@ -37,6 +37,36 @@ type Props = {
 }
 
 /**
+ * Calendar at its own width, the times in the rest of the row (at least 12rem), divided by a
+ * line as the card's sections are; stacked on phones.
+ */
+const PICKER_GRID = 'grid md:grid-cols-[auto_minmax(12rem,1fr)]'
+
+/**
+ * Pads the calendar so that, with its own padding, its days line up with the card's other
+ * sections (`BookingCardSection`). Centred on phones.
+ */
+const CALENDAR_CELL = 'flex justify-center p-1 sm:p-3'
+
+/**
+ * The times beside the calendar from `md` up, below it on phones. No right padding there: the
+ * list pads itself (`pr-6` in DayTimes), so its scrollbar runs along the card's edge while the
+ * times end as far from it as the other sections.
+ */
+const TIMES_CELL = cn('flex min-w-0 flex-col md:pr-0', 'border-t md:border-t-0 md:border-l')
+
+/**
+ * Day cells of 40px on phones, growing with the screen.
+ */
+const CELL_SIZE = cn(
+  '[--cell-size:--spacing(10)] sm:[--cell-size:--spacing(12)]',
+  'lg:[--cell-size:--spacing(14)]',
+)
+
+/** Days with free times: tinted and bold (the selected day's own colours still win). */
+const BOOKABLE_DAY = '[&>button]:bg-primary/10 [&>button]:font-semibold [&>button]:text-primary'
+
+/**
  * A month calendar of the days with free times, and the times of the chosen day, in the guest's
  * own time zone. The server does not know that zone, so this renders on the client only (a
  * skeleton before that). Changing the month loads it through the `?month=` search param.
@@ -172,36 +202,6 @@ export function SlotPickerSkeleton() {
     </div>
   )
 }
-
-/**
- * Calendar at its own width, the times in the rest of the row (at least 12rem), divided by a
- * line as the card's sections are; stacked on phones.
- */
-const PICKER_GRID = 'grid md:grid-cols-[auto_minmax(12rem,1fr)]'
-
-/**
- * Pads the calendar so that, with its own padding, its days line up with the card's other
- * sections (`BookingCardSection`). Centred on phones.
- */
-const CALENDAR_CELL = 'flex justify-center p-1 sm:p-3'
-
-/**
- * The times beside the calendar from `md` up, below it on phones. No right padding there: the
- * list pads itself (`pr-6` in DayTimes), so its scrollbar runs along the card's edge while the
- * times end as far from it as the other sections.
- */
-const TIMES_CELL = cn('flex min-w-0 flex-col md:pr-0', 'border-t md:border-t-0 md:border-l')
-
-/**
- * Day cells of 40px on phones, growing with the screen.
- */
-const CELL_SIZE = cn(
-  '[--cell-size:--spacing(10)] sm:[--cell-size:--spacing(12)]',
-  'lg:[--cell-size:--spacing(14)]',
-)
-
-/** Days with free times: tinted and bold (the selected day's own colours still win). */
-const BOOKABLE_DAY = '[&>button]:bg-primary/10 [&>button]:font-semibold [&>button]:text-primary'
 
 const noop = () => {
   return () => {}

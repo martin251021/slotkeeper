@@ -6,6 +6,10 @@ import type { Attachment, Email } from './mailer.js'
 
 export type BookingEmailContext = { booking: Booking; owner: User; webUrl: string }
 
+type CalendarEvent = { summary: string; description: string }
+
+type Paragraph = string | { strong: string } | { label: string; href: string }
+
 export const bookingConfirmedEmail = (context: BookingEmailContext): Email => {
   const { booking, owner, webUrl } = context
   return render({
@@ -117,8 +121,6 @@ export const ownerCancellationReceiptEmail = (context: BookingEmailContext): Ema
   })
 }
 
-type CalendarEvent = { summary: string; description: string }
-
 // The cancel link stays in the email: calendars are often shared, and the link cancels.
 const guestEvent = ({ owner }: BookingEmailContext): CalendarEvent => ({
   summary: `Meeting with ${owner.name}`,
@@ -170,8 +172,6 @@ export const formatSlot = (booking: Booking, zone: string): string => {
 
 const formatShort = (booking: Booking, zone: string): string =>
   DateTime.fromJSDate(booking.startsAt, { zone }).setLocale('en-GB').toFormat('ccc d LLL, HH:mm')
-
-type Paragraph = string | { strong: string } | { label: string; href: string }
 
 const plain = (p: Paragraph): string =>
   typeof p === 'string' ? p : 'strong' in p ? p.strong : `${p.label}: ${p.href}`
