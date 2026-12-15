@@ -18,6 +18,22 @@ const TIMES_LIST = 'grid grid-cols-2 gap-2 sm:grid-cols-3 md:flex md:flex-col'
 
 type DayTimesProps = { day: string; slots: Slot[]; onPick: (startsAt: string) => void }
 
+/** A fade over the top or bottom of the scrolled times, clear of the scrollbar (`pr-6`). */
+const EDGE_FADE = cn(
+  'pointer-events-none absolute left-0 right-6 h-8',
+  'from-card to-transparent',
+  'transition-opacity',
+)
+
+type NoFreeTimesProps = {
+  month: string
+  /** The first free time after the month, if there is one within the horizon. */
+  next: Slot | null
+  /** Whether the guest is looking at the current month (so nothing is free at all). */
+  isFirstMonth: boolean
+  onShowMonth: (month: string) => void
+}
+
 /**
  * The free times of one day, as buttons that open the booking form. Next to the calendar it
  * fills the column without growing it (absolute), and the list scrolls within the calendar's
@@ -59,13 +75,6 @@ export function DayTimes({ day, slots, onPick }: DayTimesProps) {
   )
 }
 
-/** A fade over the top or bottom of the scrolled times, clear of the scrollbar (`pr-6`). */
-const EDGE_FADE = cn(
-  'pointer-events-none absolute left-0 right-6 h-8',
-  'from-card to-transparent',
-  'transition-opacity',
-)
-
 export function DayTimesSkeleton() {
   return (
     <div className="flex animate-pulse flex-col gap-4 md:gap-6" aria-hidden="true">
@@ -80,15 +89,6 @@ export function DayTimesSkeleton() {
       </div>
     </div>
   )
-}
-
-type NoFreeTimesProps = {
-  month: string
-  /** The first free time after the month, if there is one within the horizon. */
-  next: Slot | null
-  /** Whether the guest is looking at the current month (so nothing is free at all). */
-  isFirstMonth: boolean
-  onShowMonth: (month: string) => void
 }
 
 /** Shown instead of the times when the month has no free day, with a way to the next one. */

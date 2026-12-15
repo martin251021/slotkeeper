@@ -15,6 +15,10 @@ import { cn } from '@/lib/utils'
 // shadcn's Calendar (react-day-picker), cut down to a single month with a label caption:
 // no ranges, dropdowns or week numbers. Today is marked with a dot under the number.
 
+type CalendarProps = ComponentProps<typeof DayPicker>
+
+type DayButtonProps = ComponentProps<typeof DayButton>
+
 function Calendar({ className, classNames, components, ...props }: CalendarProps) {
   const defaults = getDefaultClassNames()
 
@@ -76,8 +80,6 @@ function Calendar({ className, classNames, components, ...props }: CalendarProps
   )
 }
 
-type CalendarProps = ComponentProps<typeof DayPicker>
-
 function CalendarRoot({ className, rootRef, ...props }: ComponentProps<typeof Root>) {
   return <div data-slot="calendar" ref={rootRef} className={className} {...props} />
 }
@@ -124,7 +126,5 @@ function CalendarDayButton({ className, day, modifiers, ...props }: DayButtonPro
     />
   )
 }
-
-type DayButtonProps = ComponentProps<typeof DayButton>
 
 export { Calendar, CalendarDayButton }

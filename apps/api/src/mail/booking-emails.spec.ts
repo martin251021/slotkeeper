@@ -17,6 +17,8 @@ const owner = {
   timezone: 'Europe/Bratislava',
 } as User
 
+const webUrl = 'https://slotkeeper.dev'
+
 const booking = (fields: Partial<Booking> = {}) =>
   ({
     id: 'b1',
@@ -29,8 +31,6 @@ const booking = (fields: Partial<Booking> = {}) =>
     cancelToken: 'token-1',
     ...fields,
   }) as Booking
-
-const webUrl = 'https://slotkeeper.dev'
 
 describe('formatSlot', () => {
   it('shows the day, the time range and the zone', () => {

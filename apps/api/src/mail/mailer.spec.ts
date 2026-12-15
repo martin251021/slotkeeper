@@ -10,12 +10,6 @@ vi.mock('resend', () => ({
   },
 }))
 
-const config = (env: Partial<EnvironmentVariables>) =>
-  ({ get: (key: keyof EnvironmentVariables) => env[key] }) as ConfigService<
-    EnvironmentVariables,
-    true
-  >
-
 const email: Email = {
   id: 'booking-confirmed/b1',
   to: 'jana@example.com',
@@ -26,6 +20,12 @@ const email: Email = {
     { filename: 'invite.ics', content: 'BEGIN:VCALENDAR', contentType: 'text/calendar' },
   ],
 }
+
+const config = (env: Partial<EnvironmentVariables>) =>
+  ({ get: (key: keyof EnvironmentVariables) => env[key] }) as ConfigService<
+    EnvironmentVariables,
+    true
+  >
 
 describe('Mailer', () => {
   const mailer = new Mailer(

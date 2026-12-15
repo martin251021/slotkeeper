@@ -14,6 +14,9 @@ export type CalendarInviteInput = {
   description: string
 }
 
+// biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point
+const CONTROL = /[\x00-\x1f\x7f]/g
+
 /**
  * An iCalendar (RFC 5545) invite for one booking. The UID stays the same for the life of the
  * booking, so a cancel (and later a reschedule) replaces the event the invite created.
@@ -79,9 +82,6 @@ const escapeText = (value: string): string =>
 
 /** A parameter value such as CN: quoted, as it may hold ":" or ";"; quotes are not allowed in it. */
 const param = (value: string): string => `"${value.replace(CONTROL, '').replace(/"/g, '')}"`
-
-// biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point
-const CONTROL = /[\x00-\x1f\x7f]/g
 
 /** Lines longer than 75 bytes continue on the next line after a space, never inside a character. */
 const fold = (line: string): string => {

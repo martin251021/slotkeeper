@@ -14,6 +14,36 @@ const MAX_RANGE_DAYS = 42
 
 const DAY_MS = 86_400_000
 
+export type MonthSlots =
+  | {
+      status: 'ok'
+      /** The month fetched, "YYYY-MM": the one asked for, kept within the months any guest can book (see `pickMonth`). */
+      month: string
+      /** Free slots of the month, padded by a day on each side (see `paddedMonthRange`). */
+      slots: Slot[]
+      /** The first free slot after the month, looked up only when the month may have none. */
+      nextSlot: Slot | null
+    }
+  | { status: 'not-found' }
+  | { status: 'rate-limited' }
+
+type SlotsResult =
+  | { status: 'ok'; slots: Slot[] }
+  | { status: 'not-found' }
+  | { status: 'rate-limited' }
+
+export type GuestBookingResult =
+  | { status: 'ok'; booking: GuestBooking }
+  | { status: 'not-found' }
+  | { status: 'rate-limited' }
+
+export type BookingInput = {
+  startsAt: string
+  guestName: string
+  guestEmail: string
+  guestTimezone?: string
+}
+
 /**
  * The owner's public profile, or null for an unknown slug. Rarely changes, so it is cached.
  * Cached results are shared by all guests, so this call carries no guest IP.
@@ -29,19 +59,6 @@ export const getPublicProfile = async (slug: string): Promise<PublicProfile | nu
   if (!data) throw apiError('Loading the profile', response.status, error)
   return data
 }
-
-export type MonthSlots =
-  | {
-      status: 'ok'
-      /** The month fetched, "YYYY-MM": the one asked for, kept within the months any guest can book (see `pickMonth`). */
-      month: string
-      /** Free slots of the month, padded by a day on each side (see `paddedMonthRange`). */
-      slots: Slot[]
-      /** The first free slot after the month, looked up only when the month may have none. */
-      nextSlot: Slot | null
-    }
-  | { status: 'not-found' }
-  | { status: 'rate-limited' }
 
 /**
  * Free slots of one month for the booking page's calendar. Always fresh. When the month may be
@@ -88,11 +105,6 @@ const findFirstSlot = async (
   return { status: 'ok', slot: null }
 }
 
-type SlotsResult =
-  | { status: 'ok'; slots: Slot[] }
-  | { status: 'not-found' }
-  | { status: 'rate-limited' }
-
 const fetchSlots = async (slug: string, from: number, to: number): Promise<SlotsResult> => {
   const { data, error, response } = await api.GET('/public/users/{slug}/slots', {
     headers: await guestHeaders(),
@@ -107,11 +119,6 @@ const fetchSlots = async (slug: string, from: number, to: number): Promise<Slots
   return { status: 'ok', slots: data }
 }
 
-export type GuestBookingResult =
-  | { status: 'ok'; booking: GuestBooking }
-  | { status: 'not-found' }
-  | { status: 'rate-limited' }
-
 /** The guest's booking behind their cancel link. Never cached: it holds the guest's details. */
 export const getGuestBooking = async (token: string): Promise<GuestBookingResult> => {
   const { data, error, response } = await api.GET('/public/bookings/{token}', {
@@ -122,13 +129,6 @@ export const getGuestBooking = async (token: string): Promise<GuestBookingResult
   if (response.status === 404) return { status: 'not-found' }
   if (response.status === 429) return { status: 'rate-limited' }
   throw apiError('Loading the booking', response.status, error)
-}
-
-export type BookingInput = {
-  startsAt: string
-  guestName: string
-  guestEmail: string
-  guestTimezone?: string
 }
 
 /** Books a free slot for a guest. A 409 means someone else took the slot first. */
